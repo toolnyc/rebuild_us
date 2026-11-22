@@ -129,7 +129,7 @@ canonical and collapse into the tokens below. Cream `#F1E9DD` is retired.
 | `--color-muted` | `#6B655C` | Secondary / meta text (reads on white) |
 | `--color-accent-yellow` | `#EAF261` | Highlight bands, marker fills |
 | `--color-accent-sage` | `#B5C1AB` | Section bands, muted surfaces, stat labels on dark |
-| `--color-accent-orange` | `#FD683E` | Primary action, focus ring, resource-card border, emphasis marks |
+| `--color-accent-orange` | `#FD683E` | Primary action, focus ring, emphasis marks |
 | `--color-accent-blue` | `#DBF1FE` | Insurance guide-section accent only |
 
 Contrast notes: `--color-ink` on `--color-white` and `--color-white` on
@@ -314,8 +314,8 @@ Sizes: `sm` / `base` / `lg` (padding scale). Primary is the default CTA
 
 `5px` radius. Two documented shapes:
 
-- **Resource card** — 2px `--color-accent-orange` border, image top, `ty-h3` title,
-  a "Download" action with icon. Used in the Resources grid.
+- **Compact card** — horizontal shell with a 1px ink border at 20% opacity,
+  a leading icon or logo, and title. See Guide card below.
 - **Feature card** — white surface, icon/graphic, `ty-h3` title, `ty-body` copy
   (e.g. "Build Community", "Get Advice", "Free Trainings").
 

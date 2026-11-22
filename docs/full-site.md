@@ -17,9 +17,9 @@ Figma file: Rebuild - V2 (`EmtlSAPCMoFBiEl5noWHWZ`).
 
 | What | Node | Link |
 | --- | --- | --- |
-| Sitemap | `1:11` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-11> |
-| Components (layout blocks) | `1:60` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-60> |
-| Wireframes (pages) | `1:480` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-480> |
+| Sitemap | `8:1769` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1769> |
+| Components (layout blocks) | `8:1818` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1818> |
+| Wireframes (pages) | `8:2234` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-2234> |
 
 The wireframes are grayscale and set in a placeholder sans. They define page
 structure, block order, and draft copy only. Color, type, radius, buttons, and
@@ -27,7 +27,7 @@ decorative patterns come from `design-system.md`, not from the wireframes.
 
 ## Sitemap
 
-From the sitemap frame (`1:12`):
+From the sitemap frame (`8:1770`):
 
 - **Homepage**
 - **Rebuild Ready Network**
@@ -50,22 +50,27 @@ Navigation as drawn in the wireframes:
 
 ## Pages
 
-Routes for new pages are **proposed**, not final. Existing routes keep their URLs.
+Routes below are **accepted for implementation**. Existing routes keep their
+URLs; any later route change requires a redirect and a documentation update.
 
 | # | Page | Wireframe node | Route | State today |
 | --- | --- | --- | --- | --- |
-| 01 | Home | `1:481` | `/` | Splash page lives here; to be replaced |
-| 02 | The Rebuild Ready Network | `1:494` | `/network` (proposed) | New |
-| 03 | Resources | `1:532` | `/resources` | Exists; restyle to wireframe |
-| 04 | Membership Hub | `1:571` | `/membership-hub` (proposed) | New |
-| 05 | Get Involved | `1:614` | `/get-involved` (proposed) | New |
-| 06 | Newsroom | `1:580` | `/newsroom` (proposed) | New; frame is flagged "TO BE UPDATED" |
-| 07 | News Archive | `1:710` | `/newsroom/archive` (proposed) | New |
-| 07.1 | News Story | `1:746` | `/newsroom/<slug>` (proposed) | New |
-| 8 | Privacy Policy | `1:633` | `/privacy` | Exists; move to utility-page layout |
-| 9 | Terms of Use | `1:654` | `/terms` (proposed) | New |
-| 10 | Donor Policy & Disclosures | `1:679` | `/donor-policy` (proposed) | New |
-| 11 | Accessibility Statement | `1:699` | `/accessibility` (proposed) | New |
+| 01 | Home | `8:2235` | `/` | Splash page lives here; to be replaced |
+| 02 | The Rebuild Ready Network | `8:2248` | `/network` | New |
+| 03 | Resources | `8:2286` | `/resources` | Exists; restyle to wireframe |
+| 04 | Membership Hub | `8:2325` | `/membership-hub` | New |
+| 05 | Get Involved | `8:2368` | `/get-involved` | New |
+| 06 | Newsroom | `8:2334` | `/newsroom` | New; frame is flagged "TO BE UPDATED" |
+| 07 | News Archive | `8:2464` | `/newsroom/archive` | New |
+| 07.1 | News Story | `8:2500` | `/newsroom/<slug>` | New |
+| 8 | Privacy Policy | `8:2387` | `/privacy` | Exists; move to utility-page layout |
+| 9 | Terms of Use | `8:2408` | `/terms` | New |
+| 10 | Donor Policy & Disclosures | `8:2433` | `/donor-policy` | New |
+| 11 | Accessibility Statement | `8:2453` | `/accessibility` | New |
+
+Archive pages 2+ use `/newsroom/archive/page/<n>` and
+`/es/newsroom/archive/page/<n>`; there is no duplicate `/page/1` route. See the
+static route contract in `v2-standardization-diff.md` §6.1.
 
 Unchanged: `/share/<slug>` (ADR-0011), `/404`, `/sitemap.xml`, `robots.txt`.
 
@@ -106,37 +111,40 @@ Signup block and the footer. Those four are omitted below.
 
 ## Layout blocks
 
-The Figma "components" section is a set of grid-based layout blocks. Names below
-are the Figma names; use them when naming new Astro components.
+The Figma "components" section is a set of grid-based layout blocks. See
+[`v2-standardization-diff.md`](./v2-standardization-diff.md) and
+[ADR-0013](./adr/0013-typed-page-schemas-over-block-builder.md) for how these 28
+blocks consolidate into ~15 parameterized Astro components and typed Sanity
+schemas.
 
 | Figma block | Node | Existing code to start from |
 | --- | --- | --- |
-| navigation bar | `1:61` | `components/Nav.astro` (needs new structure: left wordmark, dropdowns, Donate) |
-| scrolling marquee (announcement bar and tagline band) | `1:395` | `components/sections/Announcement.astro` covers the announcement line and is wired to `siteSettings` fields, but no page renders it today. Tagline band is new |
-| currently watching marquee | `1:72` | New |
-| footer | `1:328` | `components/sections/Footer.astro` (needs link columns and legal row) |
-| Button | `1:414` | `components/Button.astro` |
-| 2x Column (6-6) - Full-bleed Hero | `1:81` | `components/sections/Hero.astro` is the closest |
-| 1x Column (8-4) - Secondary Page Hero | `1:368` | Inline hero in `pages/resources.astro`; extract |
-| 1x Column (12) - Full-bleed img | `1:365` | New |
-| 2x Column (4-8) Lockup | `1:102` | New |
-| 2x Column (4-8) Lockup - Stacked Small | `1:428` | New; not used in any wireframe yet |
-| 2x Column (4-8) Lockup - Utility Pages | `1:301` | New |
-| 2x Column (4-8) - Utility Text Block | `1:307` | `pages/privacy.astro` renders the same content as one rich-text column |
-| 3x Column (4-4-4) Lockup | `1:312` | `components/sections/Stats.astro` is the closest |
-| 1x Column (1-10-1) - Headline | `1:322` | `components/sections/About.astro` is the closest |
-| 1x Column (1-10-1) - Headline Larger Text Block | `1:325` | Same |
-| 3-Up Block | `1:110` | New |
-| 3-Up Block - Photo Cards | `1:130` | New |
-| 4-Up Block - Photo Cards | `1:153` | New |
-| 3-Up Block - Scrolling Photo Carousel | `1:182` | New |
-| 2-Column (6-6) - What We Stand For | `1:208` | New; not used in any wireframe yet |
-| 2-Column (6-6) - Fundraising | `1:260` | New |
-| 2x Column (6-1-5) - Email Signup | `1:371` | `components/sections/GetInvolved.astro` (Solidarity Tech iframe embed) |
-| Resources Block / Resources Card | `1:439` / `1:387` | `components/sections/WrittenGuides.astro` already renders this card grid |
-| 3x Column (4-4-4) - Membership Hub / Membership Hub Card | `1:399` / `1:406` | New |
-| News Article Card | `1:416` | New |
-| Partner Card | `1:472` | New |
+| navigation bar | `8:1819` | `components/Nav.astro` (needs new structure: left wordmark, dropdowns, Donate) |
+| scrolling marquee (announcement bar and tagline band) | `8:2149` | `components/sections/Announcement.astro` covers the announcement line and is wired to `siteSettings` fields, but no page renders it today. Tagline band is new |
+| currently watching marquee | `8:1829` | New |
+| footer | `8:2083` | `components/sections/Footer.astro` (needs link columns and legal row) |
+| Button | `8:2168` | `components/Button.astro` |
+| 2x Column (6-6) - Full-bleed Hero | `8:1838` | `components/sections/Hero.astro` is the closest |
+| 1x Column (8-4) - Secondary Page Hero | `8:2123` | Inline hero in `pages/resources.astro`; extract |
+| 1x Column (12) - Full-bleed img | `8:2120` | New |
+| 2x Column (4-8) Lockup | `8:1858` | New |
+| 2x Column (4-8) Lockup - Stacked Small | `8:2182` | New; not used in any wireframe yet |
+| 2x Column (4-8) Lockup - Utility Pages | `8:2056` | New |
+| 2x Column (4-8) - Utility Text Block | `8:2062` | `pages/privacy.astro` renders the same content as one rich-text column |
+| 3x Column (4-4-4) Lockup | `8:2067` | `components/sections/Stats.astro` is the closest |
+| 1x Column (1-10-1) - Headline | `8:2077` | `components/sections/About.astro` is the closest |
+| 1x Column (1-10-1) - Headline Larger Text Block | `8:2080` | Same |
+| 3-Up Block | `8:1865` | New |
+| 3-Up Block - Photo Cards | `8:1885` | New |
+| 4-Up Block - Photo Cards | `8:1908` | New |
+| 3-Up Block - Scrolling Photo Carousel | `8:1937` | New |
+| 2-Column (6-6) - What We Stand For | `8:1963` | New; not used in any wireframe yet |
+| 2-Column (6-6) - Fundraising | `8:2015` | New |
+| 2x Column (6-1-5) - Email Signup | `8:2126` | `components/sections/GetInvolved.astro` (Solidarity Tech iframe embed) |
+| Resources Block / Resources Card | `8:2193` / `8:2141` | `components/sections/WrittenGuides.astro` already renders this card grid |
+| 3x Column (4-4-4) - Membership Hub / Membership Hub Card | `8:2153` / `8:2160` | New |
+| News Article Card | `8:2170` | New |
+| Partner Card | `8:2226` | New |
 
 ## Constraints that carry over
 
@@ -144,13 +152,14 @@ are the Figma names; use them when naming new Astro components.
   Fundraise Up. Membership Hub cards are links to those systems.
 - **Design system** (ADR-0004, `design-system.md`). Tokens, `ty-*` type scale,
   5px radius, and the Button variants are unchanged.
-- **Canonical origin** is `https://www.rebuild.us` (ADR-0010). New routes need
-  canonical tags and entries in `pages/sitemap.xml.ts`.
+- **Canonical origin** is `https://www.rebuild.us` (ADR-0010). Every public route
+  needs canonical/hreflang metadata, sitemap handling, and page-appropriate
+  JSON-LD, enforced by built-output checks (`v2-standardization-diff.md` §6.3–6.4).
 - **UTM pass-through** (ADR-0009) works for any page that uses `BaseLayout.astro`
   and marks Solidarity Tech iframes with `data-st-embed`.
-- **Spanish** (ADR-0008). Existing pages have `/es/` twins fed by `*Es` fields.
-  `test/spanish-routes.test.mjs` asserts the route pairs and must be extended when
-  routes are added.
+- **Spanish** (ADR-0008, amended by ADR-0014). Every public page has an `/es/`
+  twin fed by `*Es` fields, with universal English fallback for missing or empty
+  translations, including guides/videos. Extend route and fallback tests.
 - **Schema changes** need a Studio redeploy (see `AGENTS.md`).
 
 ## Sanity content today
@@ -159,9 +168,9 @@ Production holds `siteSettings`, the `splashPage`, `privacyPage`, and
 `resourcesPage` singletons, 16 guides, 3 videos, and 7 share pages. It also holds
 five placeholder singletons from the earlier information architecture, all with
 `visible: false` and only a title: `aboutPage`, `newsPage`, `contactPage`,
-`caseStudiesPage`, `memberPortalPage`. None of them matches a page in the V2
-sitemap by name. Decide per type whether to repurpose or retire it when building
-the page that replaces it.
+`caseStudiesPage`, `memberPortalPage`. Retire these through the backup, cutover,
+and cleanup sequence in `v2-standardization-diff.md` §5.3 rather than deciding
+ad hoc during page implementation.
 
 New content the wireframes imply, not yet modeled: partners (logo, name, state,
 category), news articles (title, category tag, date, byline, hero image, rich
@@ -169,33 +178,29 @@ body), the "currently watching" list, three more utility pages, and page copy fo
 Home, Network, Get Involved, Membership Hub, and Newsroom. Record each modeling
 decision as an ADR.
 
-## Open questions
+## Remaining external questions
 
-1. **Spanish for new pages.** The wireframes are English only. Does every new
-   page launch with an `/es/` twin, and is the language switch kept in the nav
-   and footer (neither wireframe shows it)?
-2. **Founding-member flow.** The Home wireframe replaces the splash. Does the
-   founding-member signup with the Fundraise Up handoff (ADR-0005) survive, and
-   where? Where does the nav "Donate" button go?
-3. **Which Solidarity Tech form backs each Email Signup block.** The wireframes
-   draw native Email / phone / ZIP fields under different headings (membership,
-   volunteer newsletter, "Stay up to date"). Today there are two embeds.
-4. **Get Involved structure.** The sitemap lists Membership, Volunteer, Chapters
-   & Partnerships, and Donate as dropdown children; the wireframe is one page with
-   four sections. Anchors on one page, or separate pages?
-5. **Newsroom.** The frame is flagged "TO BE UPDATED". The sitemap says Blog,
-   Social Feed, Press; the wireframe says Latest, Social Feed, Press. The source of
-   the social feed is undefined.
-6. **Resources videos.** The Resources wireframe has no Video Library. The live
-   page has one, with 3 videos.
-7. **Membership Hub link targets.** Exact Solidarity Tech and Fundraise Up URLs
-   for the three cards.
-8. **Footer legal copy and organization name.** The wireframe footer reads
-   "© Organizing Resilience, 2026" with bracketed placeholders and "pending
-   counsel review". The live footer reads "© 2026 Rebuild — The National Disaster
-   Survivors Association".
-9. **Merch Store.** In the sitemap's footer links, absent from the wireframe
-   footer.
-10. **Terms naming.** "Terms & Conditions" in the sitemap and footer, "Terms of
-    Use" on the wireframe page.
-11. **Photography.** Every image in the wireframes is a placeholder.
+Technical implementation decisions are settled in
+[`v2-standardization-diff.md`](./v2-standardization-diff.md). Track the remaining
+content/design questions in Notion with an owner, needed-by date, status, and
+final decision; do not leave them as implicit engineering choices.
+
+1. **Founding-member flow placement.** Determine where the ADR-0005
+   capture-then-pay form appears in V2. Global Donate buttons already have a
+   defined direct-checkout behavior.
+2. **Solidarity Tech form URLs.** Confirm which embed backs each Membership,
+   Volunteer, and optional Donate form, or whether that block becomes an
+   ordinary link/popup. The default Email Signup uses `getInvolvedFormSrc`.
+3. **Newsroom final design.** The frame remains "TO BE UPDATED"; curated Latest,
+   Social, and Press documents are nevertheless the settled static content model.
+4. **Membership Hub link targets.** Supply the exact external Solidarity Tech and
+   Fundraise Up URLs for the three cards.
+5. **Footer legal copy and organization name.** Replace bracketed placeholders
+   with counsel-approved copy and confirm the final social links.
+6. **Terms naming.** Confirm "Terms & Conditions" versus "Terms of Use" before
+   content entry; navigation labels and page titles are separately editable.
+7. **Partner category labels.** Confirm final category copy before optionally
+   locking the initial string field to a Sanity options list.
+8. **Photography.** Replace every wireframe placeholder and supply meaningful
+   alt text or an explicit decorative-image decision.
+9. **Merch Store (optional).** It stays omitted unless a launch URL is supplied.

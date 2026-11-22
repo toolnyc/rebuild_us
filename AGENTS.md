@@ -14,9 +14,9 @@ Read `docs/full-site.md` before building any page. It holds the sitemap, the pag
 
 Design sources (Figma file `EmtlSAPCMoFBiEl5noWHWZ`, "Rebuild - V2"):
 
-- Sitemap: <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-11>
-- Components (layout blocks): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-60>
-- Wireframes (pages): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=1-480>
+- Sitemap: <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1769>
+- Components (layout blocks): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1818>
+- Wireframes (pages): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-2234>
 
 The wireframes are grayscale and define layout and draft copy only. Visual styling comes from `docs/design-system.md`.
 

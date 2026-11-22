@@ -30,14 +30,13 @@ Content that helps people prepare for and respond to a disaster and navigate rec
 **Share page**:
 An unlisted, full-screen PDF page at `www.rebuild.us/share/<slug>` (Español: `/es/share/<slug>`) created from a `sharePage` Sanity document. Editors upload a PDF and pick a slug; the page has no nav or footer, is absent from the sitemap and nav, and is reached only by direct link (see ADR-0011). Distinct from a **Guide**, which is a listed resource shown on the Resources page.
 
-**Impact story**:
-A narrative of an organization's or community's relief/recovery work, featured on the homepage.
-
-**Testimonial**:
-An endorsement quote from an advisory-board member or partner-organization leader.
+**Campaign**:
+A rapid-response relief effort or fundraising drive for a specific disaster or community, carrying an active status and location.
+_Avoid_: impact story, appeal
 
 **News article**:
-A time-stamped update published in the **Newsroom**. Carries a **vertical** (a tag used for grouping/filtering); see the flagged ambiguity on vertical vs category.
+A dated item published in the **Newsroom**. Belongs to one **stream** (Latest, Social Feed, or Press) and carries one **category** (the topic badge, such as Report).
+_Avoid_: vertical
 
 **Claims Ready** (our page) / **ClaimReady** (the vendor):
 "Claims Ready" (with "s") is the rebuild.us page and program. "ClaimReady" (no space, no "s") is the third-party vendor product — a white-label policy-scan tool (upload a policy → AI coverage-gap analysis → hosted report). The Claims Ready page is a static "Coming Soon" section with a link to claimreadyapp.com. Always keep the two names distinct in code, copy, and route names.
@@ -46,7 +45,7 @@ A time-stamped update published in the **Newsroom**. Carries a **vertical** (a t
 A nav destination referring to the foundation entity (currently TBD — hidden via Sanity `siteSettings` in Phase 1).
 
 **Solidarity Tech**:
-The CRM and form platform used by rebuild.us. The Solidarity Tech instance is hosted at `act.rebuild.us`. It provides iframe embeds for the founding-member signup and Get Involved forms; on submission the founding-member embed fires a bubbling DOM event (`st:embed:submitted`) on `document` that triggers the Fundraise Up handoff (see ADR-0005). UTM parameters on inbound links are persisted and forwarded into form submissions for campaign attribution (see ADR-0009).
+The CRM and form platform used by rebuild.us. The Solidarity Tech instance is hosted at `act.rebuild.us`. It provides iframe embeds for the founding-member signup and Get Involved forms. On submission it dispatches `st:embed:submitted` on the originating iframe. The event bubbles to the form wrapper, which handles any Fundraise Up handoff (see ADR-0005). UTM parameters on inbound links are persisted and forwarded into form submissions for campaign attribution (see ADR-0009).
 _Avoid_: "Action Network" as a synonym — these are two distinct platforms.
 
 **Fundraise Up**:
@@ -93,12 +92,12 @@ helper in `apps/web/src/lib/i18n.ts`). There is no build-time translation pipeli
 ## Relationships
 
 - The **Association** has many **Founding members**.
-- A **News article** carries one **vertical**.
+- A **News article** belongs to one **stream** and carries one **category**.
 - The **Rebuild Ready Network** has many **Partners**; a **Partner** belongs to one category.
-- The **Newsroom** lists **News articles**; each has one News Story page.
+- The **Newsroom** groups **News articles** by **stream**; Latest items have a News Story page and appear in the News Archive, while Social Feed and Press items link to their outside source.
 - A **Guide** belongs to one **section** (one of four locked values); a **Video** has no section.
 - The splash features a curated, ordered subset of **Guides** (referenced from the splash page).
-- **Testimonials** and **Impact stories** are reused across multiple pages.
+- **Campaigns** are featured on the homepage and reusable across pages.
 - Each **`es` field** mirrors the English field on the same document; an empty `es`
   value falls back to English at render time.
 

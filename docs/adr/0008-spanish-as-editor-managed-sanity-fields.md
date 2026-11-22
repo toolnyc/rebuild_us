@@ -1,6 +1,6 @@
 # 0008 - Spanish as editor-managed Sanity fields with a one-time DeepL seed
 
-- Status: Accepted
+- Status: Accepted (guide/video fallback exception superseded by ADR-0014)
 - Date: 2026-09-03
 - Supersedes: [0006](0006-build-time-translation-tables.md), [0007](0007-translation-review-automation.md)
 
@@ -39,6 +39,10 @@ English value for anything not yet translated, so future English edits never
 break the Spanish pages. Guides and videos are the exception: they are omitted
 from `/es/resources` until they have a `titleEs`, and a guide without `fileEs`
 links its English PDF under the Spanish title.
+
+> **Amendment (2026-11-22):** [ADR-0014](./0014-universal-spanish-fallback.md)
+> removes the guide/video exception. All missing or empty Spanish content now
+> falls back to English, and untranslated guides/videos remain visible.
 
 ## Alternatives considered
 
