@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@utility v2-container {
+  @apply mx-auto max-w-7xl px-6 py-12 lg:py-20;
+}
+
+@utility v2-prose {
+  & > * + * { @apply mt-5; }
+  & h2 { @apply ty-h2; }
+  & h3 { @apply ty-h3; }
+  & a:not([class]) { @apply underline underline-offset-2; }
+  & ul { @apply list-disc ps-6; }
+  & ol { @apply list-decimal ps-6; }
+}
+
+[data-slide][hidden], [data-hero-controls][hidden], [data-carousel-controls][hidden] {
+  display: none;
+}
+
 @theme {
   --color-white: #fffffc;
   --color-ink: #1c1b19;
@@ -83,13 +100,14 @@ body {
 
 mark, .mark-highlight {
   background: linear-gradient(var(--color-accent-yellow), var(--color-accent-yellow))
-    left center / 0% 100% no-repeat;
+    left center / 100% 100% no-repeat;
   color: var(--color-ink);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   padding-inline: 0.15em;
 }
-.no-js mark, mark.mark-static { background-size: 100% 100%; }
+mark.mark-pending:not(.mark-static) { background-size: 0% 100%; }
+mark.mark-static { transition: background-size 0.8s ease-out; }
 
 @font-face {
   font-family: "Instrument Serif";

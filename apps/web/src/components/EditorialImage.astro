@@ -1,0 +1,16 @@
+---
+import { imageUrl, type Image } from "../lib/v2";
+interface Props {
+  image?: Image;
+  class?: string;
+  width?: number;
+  ratio?: number;
+  sizes?: string;
+  eager?: boolean;
+  decorative?: boolean;
+}
+const { image, class: className, width = 1600, ratio, sizes, eager, decorative } = Astro.props;
+const widths = [...new Set([480, 800, 1200, width].filter((size) => size <= width))];
+const src = (size: number) => imageUrl(image, size, ratio ? Math.round(size / ratio) : undefined);
+---
+{image?.asset?._ref && <img src={src(width)} srcset={sizes && widths.map((size) => `${src(size)} ${size}w`).join(", ")} sizes={sizes} alt={decorative || image.decorative ? "" : image.alt ?? ""} loading={eager ? "eager" : "lazy"} decoding="async" class={className} />}

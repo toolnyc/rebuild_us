@@ -1,0 +1,28 @@
+---
+interface Props { url: string; label: string; copy: string; copied: string; failed: string }
+const { url, label, copy, copied, failed } = Astro.props;
+const encoded = encodeURIComponent(url);
+---
+<div class="ty-caption flex flex-wrap items-center gap-4" data-share-links>
+  <span>{label}</span>
+  <a class="underline" href={`https://www.facebook.com/sharer/sharer.php?u=${encoded}`} target="_blank" rel="noopener">Facebook</a>
+  <a class="underline" href={`https://x.com/intent/tweet?url=${encoded}`} target="_blank" rel="noopener">X</a>
+  <button hidden type="button" data-copy-url={url} data-copied={copied} data-failed={failed} class="underline">{copy}</button>
+  <span role="status"></span>
+</div>
+<script>
+  for (const group of document.querySelectorAll("[data-share-links]")) {
+    const button = group.querySelector<HTMLButtonElement>("[data-copy-url]");
+    const status = group.querySelector("[role=status]");
+    if (!button || !status || !navigator.clipboard) continue;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyUrl ?? "");
+        status.textContent = button.dataset.copied ?? "";
+      } catch {
+        status.textContent = button.dataset.failed ?? "";
+      }
+    });
+  }
+</script>

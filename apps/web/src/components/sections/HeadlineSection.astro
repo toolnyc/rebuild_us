@@ -1,0 +1,10 @@
+---
+import RichText from "../RichText.astro";
+import type { Copy, Locale } from "../../lib/v2";
+interface Props { statement?: Copy; support?: string; size?: "h1" | "h2"; locale: Locale }
+const { statement, support, size = "h2", locale } = Astro.props;
+---
+{(statement || support) && <section class="v2-container grid gap-5 text-center md:grid-cols-12">
+  <div class:list={[`ty-${size}`, "md:col-start-2 md:col-span-10"]}><RichText value={statement} locale={locale} /></div>
+  {support && <p class="ty-lead md:col-start-3 md:col-span-8">{support}</p>}
+</section>}

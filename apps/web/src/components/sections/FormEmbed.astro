@@ -1,0 +1,18 @@
+---
+import { esForm } from "../../lib/i18n";
+import type { Embed, Locale } from "../../lib/v2";
+interface Props extends Embed { locale: Locale; socials?: { label: string; url: string }[]; id?: string; frameTitle?: string }
+const { heading, subcopy, formSrc, fundraiseUpCampaignId, finePrint, locale, socials = [], id, frameTitle = "Signup form" } = Astro.props;
+const src = locale === "es" ? esForm(formSrc) : formSrc;
+---
+{src && <section id={id} data-form-embed data-campaign-id={fundraiseUpCampaignId} class="scroll-mt-28 bg-accent-sage">
+  <div class="v2-container grid gap-8 lg:grid-cols-12">
+    <div class="space-y-5 lg:col-span-6">
+      {heading && <h2 class="ty-h2">{heading}</h2>}
+      {subcopy && <p class="ty-lead">{subcopy}</p>}
+      {finePrint && <p class="ty-caption">{finePrint}</p>}
+      {socials.length > 0 && <ul class="flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url}>{social.label}</a></li>)}</ul>}
+    </div>
+    <iframe data-st-embed src={src} class="min-h-[480px] w-full lg:col-start-8 lg:col-span-5" title={heading || frameTitle} allow="payment *"></iframe>
+  </div>
+</section>}

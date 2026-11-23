@@ -1,0 +1,27 @@
+---
+interface Props { items: { text: string; url?: string }[]; label?: string }
+const { items, label } = Astro.props;
+const repeats = label ? 1 : 4;
+---
+{items.length > 0 && <div class="ticker flex overflow-hidden bg-ink text-white">
+  {label && <span class="ty-eyebrow z-10 shrink-0 bg-accent-yellow px-4 py-3 text-ink">{label}</span>}
+  <div class="viewport min-w-0 flex-1">
+    <div class="track flex w-max">
+      {[false, true].map((duplicate) => <div class:list={["sequence flex min-w-[100vw] items-center justify-around gap-8 px-4 py-3", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
+        {Array.from({ length: repeats }, (_, i) => items.map(({ text, url }) => url && !duplicate && i === 0
+          ? <a href={url} class="ty-eyebrow underline">{text}</a>
+          : <span class:list={["ty-eyebrow", i > 0 && "repeat"]} aria-hidden={i > 0 ? "true" : undefined}>{text}</span>))}
+      </div>)}
+    </div>
+  </div>
+</div>}
+<style>
+  .track { animation: ticker 35s linear infinite; }
+  .ticker:hover .track, .ticker:focus-within .track { animation-play-state: paused; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; width: auto; }
+    .sequence { min-width: 0; flex-wrap: wrap; }
+    .copy, .repeat { display: none; }
+  }
+</style>

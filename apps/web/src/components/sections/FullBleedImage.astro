@@ -1,0 +1,10 @@
+---
+import EditorialImage from "../EditorialImage.astro";
+import type { Image } from "../../lib/v2";
+interface Props { image?: Image; eager?: boolean }
+const { image, eager } = Astro.props;
+---
+{image?.asset?._ref && <figure>
+  <EditorialImage image={image} width={2400} ratio={2.4} sizes="100vw" eager={eager} class="h-[360px] w-full object-cover sm:h-[480px] lg:h-[600px]" />
+  {image.caption && <figcaption class="ty-caption mx-auto max-w-7xl px-6 py-2">{image.caption}</figcaption>}
+</figure>}

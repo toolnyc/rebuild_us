@@ -1,61 +1,46 @@
 ---
-import Logo from '../Logo.astro';
-
-interface Props {
-  visibility?: Record<string, boolean>;
-  locale?: "en" | "es";
-  route?: "/" | "/resources" | "/privacy";
-  labels?: { privacy?: string; copyright?: string };
-}
-
-const { visibility = {}, locale = "en", route = "/", labels = {} } = Astro.props;
-const homeRoute = locale === "es" ? "/es/" : "/";
-const privacyRoute = locale === "es" ? "/es/privacy" : "/privacy";
-const switchRoute = locale === "es" ? route : route === "/" ? "/es/" : `/es${route}`;
-const switchLabel = locale === "en" ? "Español" : "English";
+import { Icon } from "astro-icon/components";
+import Logo from "../Logo.astro";
+import RichText from "../RichText.astro";
+import { localePath, type Locale, type Utility } from "../../lib/v2";
+import { navigation, socialLinks, ui, type Settings } from "../../lib/v2-ui";
+import { utilitySlugs } from "../../lib/v2-routes";
+interface Props { settings?: Settings; utility?: Utility[]; locale?: Locale; route?: string }
+const { settings, utility = [], locale = "en", route = "/" } = Astro.props;
+const t = ui(settings);
+const nav = navigation(t);
+const other = locale === "en" ? "es" : "en";
+const columns = [
+  { label: t("footerAbout", "About Us"), items: [{ label: t("navHome", "Home"), path: "/" }, nav.network, nav.help.items[0], nav.newsroom] },
+  { label: t("footerGetInvolved", "Get Involved"), items: nav.involved.items },
+  { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
+];
 ---
-
-<!--
-  clip-path carves the triangle notch directly out of the orange band —
-  no overlay SVG, so there's no sub-pixel gap at the top edge.
-  Triangle: 79px wide, 42px tall, starting at 10% from left.
--->
-<footer
-  class="bg-accent-orange relative"
-  style="clip-path: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 42px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);"
->
-  <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-16" data-animate="fade">
-    <a href={homeRoute}><Logo class="h-24 sm:h-32 w-auto" /></a>
-  </div>
-
-  <div class="border-t border-ink/30 w-full">
-    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-6 ty-caption text-ink sm:flex-row">
-      <span>{labels.copyright ?? "© 2026 Rebuild — The National Disaster Survivors Association"}</span>
-      <div class="flex items-center gap-4">
-        {
-          visibility.privacyPage && (
-            <a href={privacyRoute} class="hover:underline">
-              {labels.privacy ?? "Privacy Policy"}
-            </a>
-          )
-        }
-        <a href={switchRoute} class="hover:underline">{switchLabel}</a>
-        {
-          visibility.contactPage && (
-            <a href="/contact" class="hover:underline">
-              Contact
-            </a>
-          )
-        }
-        <a
-          href="https://rebuild-us.sanity.studio"
-          target="_blank"
-          rel="noopener"
-          class="hover:underline"
-        >
-          Edit
-        </a>
+<footer class="relative bg-accent-orange pt-6" style="clip-path: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);">
+  <div class="v2-container space-y-8">
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <a href={localePath("/", locale)}><Logo /></a>
+        <ul class="mt-5 flex flex-wrap gap-4">
+          {socialLinks(settings).map(({ label, url, icon }) => <li><a href={url} aria-label={label}><Icon name={`simple-icons:${icon}`} class="size-5" /></a></li>)}
+        </ul>
       </div>
+      {columns.map(({ label, items }) => <div>
+        <h2 class="ty-eyebrow mb-3">{label}</h2>
+        <ul class="space-y-2">{items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}</ul>
+      </div>)}
+    </div>
+    <div class="space-y-5 border-t border-ink/30 pt-5 ty-caption">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        {utilitySlugs.map((slug) => {
+          const page = utility.find((doc) => doc.slug === slug);
+          return page && <li><a class="underline" href={localePath(`/${slug}`, locale)}>{page.navigationLabel}</a></li>;
+        })}
+        <li><a data-language-switch class="underline" lang={other} hreflang={other} href={localePath(route, other)}>{locale === "en" ? t("spanishLanguageLabel", "Español") : t("englishLanguageLabel", "English")}</a></li>
+        <li><a class="underline" href="https://rebuild-us.sanity.studio/">{t("footerEdit", "Edit")}</a></li>
+      </ul>
+      <div class="v2-prose"><RichText value={settings?.footerLegalDisclosure} locale={locale} /></div>
+      <p>© 2026 Rebuild — The National Disaster Survivors Association</p>
     </div>
   </div>
 </footer>

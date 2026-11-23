@@ -1,0 +1,11 @@
+---
+interface Props { heading?: string; intro?: string }
+const { heading, intro } = Astro.props;
+---
+{(heading || intro || Astro.slots.has("default")) && <header class="mb-8 grid gap-4 md:grid-cols-2 md:items-start">
+  {heading && <h2 class="ty-h2">{heading}</h2>}
+  <div class:list={["ty-lead space-y-3", !heading && "md:col-start-2"]}>
+    {intro && <p>{intro}</p>}
+    <slot />
+  </div>
+</header>}

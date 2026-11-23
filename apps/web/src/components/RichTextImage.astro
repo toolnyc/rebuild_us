@@ -1,0 +1,11 @@
+---
+import EditorialImage from "./EditorialImage.astro";
+import type { Image } from "../lib/v2";
+
+interface Props { node: Image }
+const { node: image } = Astro.props;
+---
+<figure>
+  <EditorialImage image={image} width={1200} sizes="(min-width: 768px) 768px, 100vw" class="w-full rounded-[var(--radius)]" />
+  {image.caption && <figcaption class="ty-caption mt-2 text-muted">{image.caption}</figcaption>}
+</figure>

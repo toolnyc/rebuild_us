@@ -1,5 +1,6 @@
 ---
 import SharePdfPage from "../../../components/SharePdfPage.astro";
+import { es } from "../../../lib/i18n";
 import { fetchSharePages, hasSpanish, sharePageUrl, sharePageUrlEs, type SharePage } from "../../../lib/sharePages";
 
 export async function getStaticPaths() {
@@ -11,8 +12,8 @@ const page = Astro.props as SharePage;
 ---
 
 <SharePdfPage
-  title={page.titleEs || page.title}
-  fileUrl={page.fileUrlEs || page.fileUrl}
+  title={es(page.titleEs, page.title)}
+  fileUrl={es(page.fileUrlEs, page.fileUrl)}
   canonicalUrl={sharePageUrlEs(page.slug)}
   alternateUrl={hasSpanish(page) ? sharePageUrl(page.slug) : undefined}
   lang="es"

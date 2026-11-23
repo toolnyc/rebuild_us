@@ -1,0 +1,23 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import EditorialImage from "../EditorialImage.astro";
+import Button from "../Button.astro";
+import { internalLink, type CardSection, type Locale, type Photo, type Surface } from "../../lib/v2";
+type Props = { locale: Locale; columns: 3 | 4 } & ({ variant: "photo"; section?: CardSection<Photo> } | { variant: "surface"; section?: CardSection<Surface> });
+const props = Astro.props;
+const { locale, columns, section } = props;
+const surfaces = { white: "bg-white border border-ink/20", yellow: "bg-accent-yellow", sage: "bg-accent-sage", orange: "bg-accent-orange" };
+---
+{section && <section class="v2-container">
+  <SectionHeader heading={section.heading} intro={section.intro} />
+  <div class:list={["grid gap-5 sm:grid-cols-2", columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
+    {props.variant === "photo" ? props.section?.cards?.map((card) => <a href={internalLink(card.linkCta.url, locale)} class="group relative flex min-h-[300px] items-end overflow-hidden rounded-[var(--radius)] bg-ink p-5 text-white">
+      <EditorialImage image={card.image} width={800} ratio={1.2} sizes="(min-width: 1024px) 400px, 100vw" class="absolute inset-0 size-full object-cover" />
+      <span class="absolute inset-0 bg-linear-to-t from-black/85 to-transparent"></span>
+      <span class="relative"><span class="ty-h3 block">{card.title}</span><span class="ty-caption group-hover:underline">{card.linkCta.label}</span></span>
+    </a>) : props.section?.cards?.map((card) => <article class:list={["space-y-4 rounded-[var(--radius)] p-6", surfaces[card.surface]]}>
+      <h3 class="ty-h3">{card.title}</h3><p class="ty-body">{card.body}</p>
+      {card.linkCta && <Button variant="outline" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
+    </article>)}
+  </div>
+</section>}

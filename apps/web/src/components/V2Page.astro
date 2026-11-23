@@ -1,0 +1,206 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "./Nav.astro";
+import Button from "./Button.astro";
+import RichText from "./RichText.astro";
+import ShareLinks from "./ShareLinks.astro";
+import Announcement from "./sections/Announcement.astro";
+import Footer from "./sections/Footer.astro";
+import Hero from "./sections/Hero.astro";
+import PageHero from "./sections/PageHero.astro";
+import FullBleedImage from "./sections/FullBleedImage.astro";
+import Marquee from "./sections/Marquee.astro";
+import HeadlineSection from "./sections/HeadlineSection.astro";
+import CardGridSection from "./sections/CardGridSection.astro";
+import ActionRowList from "./sections/ActionRowList.astro";
+import GroupedCardGrid from "./sections/GroupedCardGrid.astro";
+import FormEmbed from "./sections/FormEmbed.astro";
+import Lockup48 from "./sections/Lockup48.astro";
+import Stats from "./sections/Stats.astro";
+import VideoLibrary from "./sections/VideoLibrary.astro";
+import PhotoCarousel from "./sections/PhotoCarousel.astro";
+import { archivePath, getSite, internalLink, localePath, type Group, type Locale } from "../lib/v2";
+import { archiveSize, latestArticles, type Route } from "../lib/v2-routes";
+import { pageSeo } from "../lib/v2-seo";
+import { socialLinks, ui } from "../lib/v2-ui";
+
+interface Props { route: Route; locale: Locale }
+const { route, locale } = Astro.props;
+const { path, story, archive, utility: utilitySlug } = route;
+const site = await getSite(locale);
+const { settings, home, splash, network, resources, membership, involved, newsroom } = site;
+const t = ui(settings);
+const utility = site.utility.find(({ slug }) => slug === utilitySlug);
+const latest = latestArticles(site.articles);
+const article = latest.find(({ slug }) => slug === story);
+const isHome = path === "/";
+const isNetwork = path === "/network";
+const isResources = path === "/resources";
+const isMembership = path === "/membership-hub";
+const isInvolved = path === "/get-involved";
+const isNewsroom = path === "/newsroom";
+const page = isHome ? home : isNetwork ? network : isResources ? resources : isMembership ? membership : isInvolved ? involved : utility ?? newsroom;
+const fallbackHeading = isHome ? "Rebuild" : isNetwork ? t("navNetwork", "Rebuild Ready Network")
+  : isResources ? t("navResources", "Resources") : isMembership ? t("navMembershipHub", "Membership Hub")
+  : isInvolved ? t("navGetInvolved", "Get Involved") : archive ? t("archiveLabel", "News Archive") : t("navNewsroom", "Newsroom");
+const secondary = isResources ? resources : isMembership ? membership : isInvolved ? involved : newsroom;
+const title = article?.title ?? utility?.title ?? (isHome ? home?.heroSlides?.[0]?.headline ?? splash?.heroHeadline
+  : isNetwork ? network?.missionLockup?.heading : archive ? newsroom?.archiveHeroHeadline : secondary?.heroHeadline) ?? fallbackHeading;
+const hero = isHome ? home?.heroSlides?.[0]?.image ?? splash?.heroImage
+  : isNetwork ? network?.topImage : isInvolved ? involved?.topImage : article?.heroImage ?? (utility ?? secondary)?.bottomImage;
+const seo = pageSeo(path, locale, title, article ? article.seo : archive ? newsroom?.archiveSeo : page?.seo, hero, article, archive);
+const slides = home?.heroSlides?.length ? home.heroSlides : [{
+  headline: title, accent: splash?.heroHeadlineAccent, subcopy: splash?.heroSubcopy,
+  image: splash?.heroImage && { ...splash.heroImage, caption: splash.heroImageCaption },
+  linkCta: settings && t("foundingMemberFormSrc") && !home ? { label: t("navJoin", "Join"), url: "#join" } : undefined,
+}];
+const tagline = (text?: string) => text ? [{ text }] : [];
+const watching = (settings?.currentlyWatching ?? []).map((item) => ({ ...item, url: item.url && internalLink(item.url, locale) }));
+const previous = t("carouselPrevious", "Previous");
+const next = t("carouselNext", "Next");
+const guideSections = [
+  ["disaster-tipsheets", "guidesDisasterTipsheets", "Disaster Tipsheets"],
+  ["fema-government", "guidesFema", "FEMA & Government Programs"],
+  ["survivors-communities", "guidesSurvivors", "For Survivors & Our Communities"],
+  ["insurance", "guidesInsurance", "Insurance"],
+] as const;
+const guideGroups: Group[] = guideSections.map(([section, key, label]) => ({
+  kind: "guides", heading: t(key, label), empty: t("guidesEmpty", "No guides yet."),
+  items: site.guides.filter((guide) => guide.section === section),
+}));
+const partners = new Map<string, typeof site.partners>();
+for (const partner of site.partners) {
+  const entries = partners.get(partner.category) ?? [];
+  entries.push(partner);
+  partners.set(partner.category, entries);
+}
+const partnerGroups: Group[] = [...partners].map(([heading, items]) => ({ kind: "partners", heading, items }));
+const newsGroups: Group[] = [
+  { kind: "news", heading: newsroom?.latestHeading, items: latest.slice(0, 3),
+    cta: { label: newsroom?.latestArchiveCtaLabel ?? t("archiveLabel", "News Archive"), url: archivePath(1) } },
+  { kind: "news", heading: newsroom?.socialHeading, items: site.articles.filter((item) => item.stream === "social").slice(0, 3) },
+  { kind: "news", heading: newsroom?.pressHeading, items: site.articles.filter((item) => item.stream === "press").slice(0, 3) },
+];
+const pageCount = Math.ceil(latest.length / archiveSize);
+const archiveLabel = t("paginationLabel", "Archive pages");
+const pageLink = (n: number) => localePath(archivePath(n), locale);
+const announcementUrl = t("announcementDestination");
+const destination = announcementUrl === "#join" && home ? "/get-involved#membership" : announcementUrl.startsWith("#") && !isHome ? `/${announcementUrl}` : announcementUrl;
+---
+
+<BaseLayout {...seo} locale={locale}>
+  {settings?.showAnnouncement && t("announcementText") && <Announcement text={t("announcementText")} ctaLabel={destination ? t("announcementCtaLabel") : undefined} destination={internalLink(destination, locale)} />}
+  <div class="sticky top-0 z-50"><Nav settings={settings} locale={locale} route={path} /></div>
+  <main id="main">
+    {isHome && <>
+      <Hero slides={slides} locale={locale} previous={previous} next={next} />
+      <Marquee items={watching} label={t("watchingLabel", "Currently watching →")} />
+      <HeadlineSection statement={home?.headlineStatement ?? splash?.aboutStatement} support={home?.headlineSupport ?? splash?.aboutSupport} locale={locale} />
+      <CardGridSection variant="photo" columns={3} section={home?.photoCardsSection} locale={locale} />
+      <ActionRowList heading={home?.fundraisingHeading} intro={home?.fundraisingIntro} rows={home?.featuredCampaigns} locale={locale} />
+      {(home?.resourcesHeading || home?.featuredGuides?.length || splash?.featuredResources?.length) && <GroupedCardGrid id="resources" locale={locale} groups={[{
+        kind: "guides", heading: home?.resourcesHeading ?? splash?.resourcesHeadline,
+        intro: home?.resourcesIntro ?? splash?.resourcesSubcopy,
+        items: (home?.featuredGuides ?? splash?.featuredResources ?? []).filter(Boolean),
+        cta: { label: t("navResources", "Resources"), url: "/resources" },
+      }]} />}
+      <FullBleedImage image={home?.midImage} />
+      <CardGridSection variant="surface" columns={3} section={home?.surfaceCardsSection} locale={locale} />
+      {!home && <FormEmbed id="join" heading={splash?.foundingCtaHeadline} subcopy={splash?.foundingCtaSubcopy}
+        formSrc={t("foundingMemberFormSrc")} fundraiseUpCampaignId={t("fundraiseUpCampaignId")} locale={locale} />}
+    </>}
+    {isNetwork && <>
+      <FullBleedImage image={network?.topImage} eager />
+      <Marquee items={tagline(network?.taglineMarquee)} />
+      {network && <h1 class="sr-only">{title}</h1>}
+      <Lockup48 {...network?.missionLockup} locale={locale} />
+      {!network && <PageHero title={title} locale={locale} />}
+      <FullBleedImage image={network?.midImage} />
+      <Stats stats={network?.stats} surface="light" />
+      <HeadlineSection statement={network?.headlineSection?.heading} support={network?.headlineSection?.support} locale={locale} size="h1" />
+      <Lockup48 {...network?.partnersIntroLockup} locale={locale} />
+      <GroupedCardGrid groups={partnerGroups} locale={locale} />
+      <Lockup48 {...network?.joinLockup} locale={locale} />
+      <FullBleedImage image={network?.bottomImage} />
+    </>}
+    {isResources && <>
+      <PageHero title={title} subcopy={resources?.heroSubcopy} locale={locale} />
+      <Marquee items={tagline(resources?.taglineMarquee)} />
+      <div class="mx-auto max-w-7xl px-6 pt-12">
+        {resources?.writtenGuidesHeading && <h2 class="ty-h2">{resources.writtenGuidesHeading}</h2>}
+        {resources?.writtenGuidesSubcopy && <p class="ty-lead mt-4">{resources.writtenGuidesSubcopy}</p>}
+      </div>
+      <GroupedCardGrid groups={guideGroups} id="guides" locale={locale} />
+      <VideoLibrary heading={resources?.videoLibraryHeading} videos={site.videos} playLabel={t("videoPlay", "Play video:")} />
+      <FullBleedImage image={resources?.bottomImage} />
+    </>}
+    {isMembership && <>
+      <PageHero title={title} subcopy={membership?.heroSubcopy} locale={locale} />
+      <Marquee items={tagline(membership?.taglineMarquee)} />
+      <GroupedCardGrid groups={membership ? [{ kind: "hub", heading: membership.cardsHeading, items: membership.hubCards ?? [] }] : []} locale={locale} />
+      <FullBleedImage image={membership?.bottomImage} />
+    </>}
+    {isInvolved && <>
+      <FullBleedImage image={involved?.topImage} eager />
+      <Marquee items={tagline(involved?.taglineMarquee)} />
+      <PageHero title={title} subcopy={involved?.heroSubcopy} locale={locale} />
+      <CardGridSection variant="photo" columns={4} section={involved?.jumpCards} locale={locale} />
+      <Lockup48 {...involved?.membershipLockup} id="membership" locale={locale} />
+      <FormEmbed {...involved?.membershipForm} locale={locale} />
+      <Lockup48 {...involved?.volunteerLockup} id="volunteer" locale={locale} />
+      <FormEmbed {...involved?.volunteerForm} locale={locale} />
+      <Lockup48 {...involved?.chaptersLockup} id="chapters" locale={locale} />
+      <PhotoCarousel {...involved?.selectedPartnersCarousel} previous={previous} next={next} />
+      <Lockup48 {...involved?.donateLockup} linkCta={undefined} id="donate" locale={locale}>
+        {settings?.donateCampaignId && <Button fundraiseUpCampaignId={settings.donateCampaignId}>{involved?.donateLockup?.linkCta?.label ?? t("donateLabel", "Donate")}</Button>}
+      </Lockup48>
+      <FullBleedImage image={involved?.donateImage} />
+      <FormEmbed {...involved?.donateForm} locale={locale} />
+    </>}
+    {isNewsroom && <>
+      <PageHero title={title} subcopy={newsroom?.heroSubcopy} locale={locale} />
+      <Marquee items={tagline(newsroom?.taglineMarquee)} />
+      <GroupedCardGrid groups={newsGroups} locale={locale} />
+      <FullBleedImage image={newsroom?.bottomImage} />
+    </>}
+    {archive && <>
+      <PageHero title={title} subcopy={newsroom?.archiveHeroSubcopy} locale={locale} />
+      <Marquee items={tagline(newsroom?.taglineMarquee)} />
+      <GroupedCardGrid groups={[{
+        kind: "news", heading: newsroom?.archiveHeading, items: latest.slice((archive - 1) * archiveSize, archive * archiveSize),
+        cta: { label: newsroom?.backToNewsroomLabel ?? t("navNewsroom", "Newsroom"), url: "/newsroom" },
+      }]} locale={locale}>
+        {pageCount > 1 && <nav slot="pagination" aria-label={archiveLabel} class="flex flex-wrap gap-3">
+          {archive > 1 && <Button variant="outline" size="sm" href={pageLink(archive - 1)} rel="prev">{t("paginationPrevious", "Previous")}</Button>}
+          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => <Button variant={n === archive ? "dark" : "outline"} size="sm" href={pageLink(n)} aria-current={n === archive ? "page" : undefined}>{n}</Button>)}
+          {archive < pageCount && <Button variant="outline" size="sm" href={pageLink(archive + 1)} rel="next">{t("paginationNext", "Next")}</Button>}
+        </nav>}
+      </GroupedCardGrid>
+      <FullBleedImage image={newsroom?.bottomImage} />
+    </>}
+    {article && <article>
+      <FullBleedImage image={article.heroImage} eager />
+      <Marquee items={watching} label={t("watchingLabel", "Currently watching →")} />
+      <PageHero title={title} category={article.category} publishedAt={article.publishedAt} author={article.author} locale={locale} />
+      <div class="v2-container max-w-4xl v2-prose ty-body">
+        <RichText value={article.body} locale={locale} />
+        <ShareLinks url={seo.canonicalUrl} label={t("shareLabel", "Share")} copy={t("shareCopy", "Copy link")} copied={t("shareCopied", "Copied")} failed={t("shareFailed", "Could not copy the link")} />
+      </div>
+    </article>}
+    {utility && <>
+      <PageHero title={title} subcopy={utility.heroSubcopy} locale={locale} />
+      <Marquee items={tagline(utility.taglineMarquee)} />
+      <div class="v2-container">
+        {(utility.intro || utility.legacyBody) && <div class="v2-prose ty-body mb-8 max-w-3xl"><RichText value={utility.intro ?? utility.legacyBody} locale={locale} /></div>}
+        {utility.sections?.map((section) => <Lockup48 {...section} compact locale={locale} />)}
+        <Lockup48 heading={utility.contactHeading} body={utility.contactBody} linkCta={utility.contactCta} compact locale={locale} />
+      </div>
+      <FullBleedImage image={utility.bottomImage} />
+    </>}
+    <FormEmbed heading={page?.signupHeading ?? t("defaultSignupHeading")}
+      subcopy={page?.signupSubcopy ?? (isResources ? resources?.newsletterCopy : isHome && !home ? splash?.getInvolvedCopy : undefined) ?? t("defaultSignupSubcopy")}
+      finePrint={isResources ? resources?.newsletterFinePrint : isHome && !home ? splash?.getInvolvedFinePrint : undefined}
+      formSrc={t("getInvolvedFormSrc")} socials={socialLinks(settings)} locale={locale} frameTitle={t("signupFormLabel", "Signup form")} />
+  </main>
+  <Footer settings={settings} utility={site.utility} locale={locale} route={path} />
+</BaseLayout>

@@ -6,8 +6,12 @@ import stEmbedUtm from '../scripts/st-embed-utm.js?raw';
 interface Props {
   title?: string;
   locale?: "en" | "es";
-  canonicalUrl?: string;
+  canonicalUrl?: string | false;
   alternateUrl?: string;
+  description?: string;
+  socialImage?: string;
+  jsonLd?: object;
+  ogType?: "website" | "article";
 }
 
 const {
@@ -15,6 +19,10 @@ const {
   locale = "en",
   canonicalUrl = Astro.url.href,
   alternateUrl,
+  description,
+  socialImage,
+  jsonLd,
+  ogType = "website",
 } = Astro.props;
 ---
 
@@ -24,9 +32,25 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="canonical" href={canonicalUrl} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalUrl === false && <meta name="robots" content="noindex" />}
     {alternateUrl && <link rel="alternate" hreflang={locale === "en" ? "es" : "en"} href={alternateUrl} />}
-    {alternateUrl && <link rel="alternate" hreflang={locale} href={canonicalUrl} />}
+    {canonicalUrl && alternateUrl && <link rel="alternate" hreflang={locale} href={canonicalUrl} />}
+    {canonicalUrl && alternateUrl && <link rel="alternate" hreflang="x-default" href={locale === "en" ? canonicalUrl : alternateUrl} />}
+    {description && <>
+      <meta name="description" content={description} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+      <meta property="og:type" content={ogType} />
+      <meta property="og:locale" content={locale === "es" ? "es_US" : "en_US"} />
+      <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      {socialImage && <meta property="og:image" content={socialImage} />}
+      {socialImage && <meta name="twitter:image" content={socialImage} />}
+    </>}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- UTM persistence: must run before the Solidarity Tech embed script so restored UTMs are visible to it. Keep parser-blocking (is:inline), never async/defer. -->
     <script is:inline set:html={utmPersistence}></script>
@@ -47,5 +71,9 @@ for(i=0;i<8;i++)o[l[i]]=o(l[i]);w[n]=o}
   </head>
   <body>
     <slot />
+    <script>
+      import { bindCheckout } from "../scripts/checkout";
+      bindCheckout(document, (campaign: string) => window.FundraiseUp?.openCheckout(campaign));
+    </script>
   </body>
 </html>

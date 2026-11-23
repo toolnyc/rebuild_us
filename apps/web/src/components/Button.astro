@@ -1,13 +1,13 @@
 ---
-interface Props {
-  href: string;
+type Props = ({ href: string; fundraiseUpCampaignId?: never } |
+  { href?: never; fundraiseUpCampaignId: string }) & {
   variant?: 'primary' | 'outline' | 'dark' | 'small';
   size?: 'sm' | 'base' | 'lg';
   class?: string;
   [key: string]: any;
-}
+};
 
-const { href, variant = 'primary', size = 'base', class: className = '', ...rest } = Astro.props;
+const { href, fundraiseUpCampaignId, variant = 'primary', size = 'base', class: className = '', ...rest } = Astro.props;
 
 const base = 'inline-flex items-center justify-center font-bold transition'
   + ' rounded-[var(--radius)]'
@@ -30,6 +30,6 @@ const sizeClass = variant === 'small' ? '' : sizes[size];
 const variantClass = variants[variant];
 ---
 
-<a href={href} class:list={[base, sizeClass, variantClass, className]} {...rest}>
-  <slot />
-</a>
+{href
+  ? <a class:list={[base, sizeClass, variantClass, className]} {...rest} href={href}><slot /></a>
+  : fundraiseUpCampaignId && <button class:list={[base, sizeClass, variantClass, className]} {...rest} type="button" data-fundraise-up-campaign={fundraiseUpCampaignId}><slot /></button>}

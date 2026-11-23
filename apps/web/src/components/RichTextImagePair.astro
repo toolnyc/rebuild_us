@@ -1,0 +1,10 @@
+---
+import RichTextImage from "./RichTextImage.astro";
+import type { Image } from "../lib/v2";
+interface Props { node: { leftImage?: Image; rightImage?: Image } }
+const { node } = Astro.props;
+---
+<div class="grid gap-5 sm:grid-cols-2">
+  {node.leftImage && <RichTextImage node={node.leftImage} />}
+  {node.rightImage && <RichTextImage node={node.rightImage} />}
+</div>

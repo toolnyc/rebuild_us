@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { sanityClient } from "./sanity";
+import { hasContent } from "./i18n";
 
 export const SITE_ORIGIN = "https://www.rebuild.us";
 
@@ -11,6 +13,10 @@ export interface SharePage {
 }
 
 export async function fetchSharePages(): Promise<SharePage[]> {
+  if (process.env.REBUILD_TEST_CONTENT) {
+    const { share } = JSON.parse(await readFile(process.env.REBUILD_TEST_CONTENT, "utf8"));
+    return share ?? [];
+  }
   return sanityClient.fetch(
     `*[_type == "sharePage" && defined(slug.current) && defined(file.asset)]{
       "slug": slug.current,
@@ -29,4 +35,4 @@ export const sharePageUrlEs = (slug: string) =>
 // The /es page is always built (it falls back to English), but hreflang must be
 // reciprocal, so both pages only emit alternates when a translation exists.
 export const hasSpanish = (page: SharePage) =>
-  Boolean(page.titleEs || page.fileUrlEs);
+  hasContent(page.titleEs) || hasContent(page.fileUrlEs);

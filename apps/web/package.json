@@ -5,7 +5,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "astro build && node --test test/*.test.mjs"
+    "test": "astro build && node --test test/*.test.mjs",
+    "test:v2": "node test/run-v2-fixture.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^8.0.0",

@@ -1,0 +1,16 @@
+---
+import Button from "../Button.astro";
+import RichText from "../RichText.astro";
+import { internalLink, type Locale, type Lockup } from "../../lib/v2";
+interface Props extends Partial<Lockup> { locale: Locale; compact?: boolean; id?: string }
+const { heading, body, headingSize = "h2", bodyScale = "body", linkCta, locale, compact, id } = Astro.props;
+const Heading = headingSize;
+---
+{(heading || body || id || Astro.slots.has("default")) && <section id={id} class:list={["grid scroll-mt-28 gap-6 md:grid-cols-12", compact ? "border-t border-ink/20 py-8" : "v2-container"]}>
+  {heading && <Heading class:list={[`ty-${headingSize}`, "md:col-span-4"]}>{heading}</Heading>}
+  <div class:list={["v2-prose md:col-span-8 md:col-start-5", bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
+    <RichText value={body} locale={locale} />
+    {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}
+    <slot />
+  </div>
+</section>}

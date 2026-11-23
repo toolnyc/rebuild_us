@@ -2,3 +2,19 @@
 ---
 
 <mark><slot /></mark>
+
+<script>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add("mark-static");
+        observer.unobserve(target);
+      }
+    });
+    for (const mark of document.querySelectorAll("mark")) {
+      mark.classList.add("mark-pending");
+      observer.observe(mark);
+    }
+  }
+</script>

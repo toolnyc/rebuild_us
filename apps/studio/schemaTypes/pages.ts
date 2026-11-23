@@ -343,6 +343,11 @@ export const resourcesPage = defineType({
       type: "string",
     }),
 
+    defineField({ name: "taglineMarquee", title: "Tagline marquee", type: "string" }),
+    defineField({ name: "taglineMarqueeEs", title: "Tagline marquee (Español)", type: "string" }),
+    defineField({ name: "bottomImage", title: "Bottom image", type: "editorialImage" }),
+    defineField({ name: "seo", title: "SEO", type: "seo" }),
+
     // Español
     ...[
       ["titleEs", "Title (Español)"],

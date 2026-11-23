@@ -1,0 +1,19 @@
+---
+import { formatDate, type Locale } from "../../lib/v2";
+
+interface Props { title: string; subcopy?: string; category?: string; publishedAt?: string; author?: string; locale: Locale }
+const { title, subcopy, category, publishedAt, author, locale } = Astro.props;
+---
+<header class="bg-accent-yellow">
+  <div class="v2-container grid gap-8 md:grid-cols-12 md:items-end">
+    <div class="md:col-span-8">
+      {category && <p class="ty-eyebrow mb-4">{category}</p>}
+      <h1 class="ty-display">{title}</h1>
+      {subcopy && <p class="ty-lead mt-6 max-w-2xl">{subcopy}</p>}
+    </div>
+    {(publishedAt || author) && <div class="ty-caption md:col-span-4">
+      {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
+      {author && <p>{author}</p>}
+    </div>}
+  </div>
+</header>

@@ -1,56 +1,133 @@
-// @ts-check
-/**
- * Build-level checks for the Spanish routes. Run after `astro build`
- * (`pnpm --filter web test` does this automatically).
- */
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 
-const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-/** @param {string} path */
-const read = (path) => readFileSync(join(dist, path), "utf8");
-
+const fixture = Boolean(process.env.REBUILD_TEST_CONTENT);
 const origin = "https://www.rebuild.us";
-const routes = [
-  { en: "/", es: "/es/", enFile: "index.html", esFile: "es/index.html" },
-  { en: "/resources", es: "/es/resources", enFile: "resources/index.html", esFile: "es/resources/index.html" },
-  { en: "/privacy", es: "/es/privacy", enFile: "privacy/index.html", esFile: "es/privacy/index.html" },
-];
+const file = (path) => new URL(`../dist${path.replace(/\/$/, "")}/index.html`, import.meta.url);
+const read = (path) => readFileSync(file(path), "utf8");
+const sitemap = readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
+const englishPaths = ["/", "/network", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive", "/privacy"];
+if (fixture) englishPaths.push("/terms", "/donor-policy", "/accessibility", "/newsroom/archive/page/2",
+  ...Array.from({ length: 11 }, (_, i) => `/newsroom/story-${i + 1}`));
 
-for (const { en, es, enFile, esFile } of routes) {
-  test(`${en} and ${es} build with locale, canonical, and hreflang metadata`, () => {
-    const enHtml = read(enFile);
-    const esHtml = read(esFile);
+test("all indexable routes are paired, canonical, uniquely described, and listed", () => {
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const en of englishPaths) {
+    const es = `/es${en}`;
+    for (const [lang, path, other] of [["en", en, es], ["es", es, en]]) {
+      const html = read(path);
+      assert.ok(html.includes(`<html lang="${lang}">`), path);
+      assert.ok(html.includes(`<link rel="canonical" href="${origin}${path}">`), path);
+      for (const [tag, url] of [["en", en], ["es", es], ["x-default", en]]) {
+        assert.ok(html.includes(`hreflang="${tag}" href="${origin}${url}"`), path);
+      }
+      const switches = [...html.matchAll(/<a [^>]*data-language-switch[^>]*>/g)];
+      assert.equal(switches.length, 2, path);
+      assert.ok(switches.every(([link]) => link.includes(`href="${other}"`)), path);
+      assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`), path);
+      const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+      const description = html.match(/name="description" content="([^"]+)"/)?.[1];
+      assert.ok(title && !titles.has(title), `duplicate/missing title at ${path}`);
+      assert.ok(description && !descriptions.has(description), `duplicate/missing description at ${path}`);
+      titles.add(title);
+      descriptions.add(description);
+      for (const field of ["og:title", "og:description", "og:url", "twitter:card", "twitter:title", "twitter:description"]) {
+        assert.ok(html.includes(`="${field}"`), `${path}: ${field}`);
+      }
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      assert.equal(ld["@context"], "https://schema.org");
+      const [organization, website, page] = ld["@graph"];
+      assert.equal(organization["@type"], "Organization");
+      assert.equal(website["@type"], "WebSite");
+      assert.equal(page.url, origin + path);
+      assert.equal(page.inLanguage, lang);
+      assert.equal(page.isPartOf["@id"], website["@id"]);
+      assert.equal(page.publisher["@id"], organization["@id"]);
+      const type = en.startsWith("/newsroom/story-") ? "NewsArticle"
+        : en.startsWith("/newsroom") ? "CollectionPage" : "WebPage";
+      assert.equal(page["@type"], type);
+      if (type === "NewsArticle") {
+        assert.ok(page.headline && page.image && page.datePublished && page.author && page.mainEntityOfPage);
+        assert.match(html, /property="og:image"/);
+      }
+    }
+  }
+  if (fixture) assert.equal([...sitemap.matchAll(/<loc>/g)].length, englishPaths.length * 2);
+});
 
-    assert.match(enHtml, /lang="en"/);
-    assert.match(esHtml, /lang="es"/);
+test("unlisted PDFs and the English-first 404 are absent from the sitemap", () => {
+  assert.doesNotMatch(sitemap, /\/(?:404|share\/)/);
+  const html = readFileSync(new URL("../dist/404.html", import.meta.url), "utf8");
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.doesNotMatch(html, /rel="canonical"/);
+});
 
-    assert.ok(enHtml.includes(`<link rel="canonical" href="${origin}${en}">`));
-    assert.ok(esHtml.includes(`<link rel="canonical" href="${origin}${es}">`));
-
-    for (const html of [enHtml, esHtml]) {
-      assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${origin}${en}">`));
-      assert.ok(html.includes(`<link rel="alternate" hreflang="es" href="${origin}${es}">`));
+if (fixture) {
+  test("streams and archive limit cards, use stable order, and reject invalid paths", () => {
+    for (const prefix of ["", "/es"]) {
+      const newsroom = read(`${prefix}/newsroom`);
+      const archive = read(`${prefix}/newsroom/archive`);
+      const page2 = read(`${prefix}/newsroom/archive/page/2`);
+      const storyRoutes = (html) => [...html.matchAll(/href="(?:\/es)?\/newsroom\/story-(\d+)"/g)].map((match) => Number(match[1]));
+      assert.deepEqual(storyRoutes(newsroom), [1, 2, 3]);
+      assert.deepEqual(storyRoutes(archive), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      assert.deepEqual(storyRoutes(page2), [10, 11]);
+      assert.match(page2, /(?:Page|Página) 2/);
+      for (const stream of ["social", "press"]) {
+        const cards = [...newsroom.matchAll(new RegExp(`href="https://example.com/${stream}-(\\d+)" target="_blank" rel="noopener"`, "g"))];
+        assert.deepEqual(cards.map((card) => Number(card[1])), [1, 2, 3]);
+        assert.doesNotMatch(archive + page2, new RegExp(`example.com/${stream}`));
+      }
+      for (const path of ["/newsroom/social-1", "/newsroom/press-1", "/newsroom/archive/page/1",
+        "/newsroom/archive/page/0", "/newsroom/archive/page/3", "/newsroom/archive/page/abc", "/not-a-utility"]) {
+        assert.equal(existsSync(file(prefix + path)), false, prefix + path);
+      }
+      assert.doesNotMatch(archive, /Reserved route collision/);
     }
   });
+
+  test("empty Spanish values fall back without filtering items or losing rich content", () => {
+    const resources = read("/es/resources");
+    assert.match(resources, /Untranslated guide/);
+    assert.match(resources, /https:\/\/example.com\/guide-en.pdf/);
+    assert.match(resources, /Guía traducida/);
+    assert.match(resources, /https:\/\/example.com\/second-es.pdf/);
+    assert.match(resources, /Fallback video/);
+    const home = read("/es/");
+    assert.match(home, /Fallback photo card/);
+    assert.match(home, /href="\/es\/network"/);
+    assert.match(home, /Reusable headline/);
+    assert.match(home, /Fixture announcement/);
+    assert.match(home, /Weather watch/);
+    const story = read("/es/newsroom/story-1");
+    assert.match(story, /Historia de prueba/);
+    assert.match(story, /<h2>Story 1 body heading<\/h2>/);
+    assert.match(story, /<li>List item<\/li>/);
+    assert.match(story, /Leyenda/);
+    assert.match(story, /alt="Imagen de prueba"/);
+    assert.match(story, /alt="Fixture image"/);
+    assert.match(story, /Newsroom signup override/);
+    const pdf = read("/es/share/fixture-pdf");
+    assert.match(pdf, /Fallback PDF/);
+    assert.match(pdf, /share-en.pdf/);
+  });
+
+  test("rendered CTAs encode link versus popup and keep independent embed campaigns", () => {
+    const html = read("/es/get-involved");
+    assert.equal([...html.matchAll(/data-fundraise-up-campaign="MOCK-DONATE"/g)].length, 2);
+    assert.match(html, /href="\/es\/get-involved#donate"/);
+    for (const anchor of ["membership", "volunteer", "chapters", "donate"]) {
+      assert.match(html, new RegExp(`id="${anchor}"`));
+      assert.match(html, new RegExp(`href="#${anchor}"`));
+    }
+    assert.match(html, /data-form-embed data-campaign-id="MOCK-MEMBER"/);
+    assert.match(html, /data-form-embed data-campaign-id="MOCK-VOLUNTEER"/);
+    assert.match(html, /volunteer\/embed\?existing=1&(?:amp;)?locale=es/);
+    assert.match(read("/"), /data-fundraise-up-campaign="MOCK-RELIEF"/);
+    assert.match(read("/"), /href="https:\/\/example.com\/campaign"/);
+    assert.match(read("/membership-hub"), /href="https:\/\/example.com\/membership" target="_blank"/);
+  });
 }
-
-test("language switchers link each route pair", () => {
-  for (const { en, es, enFile, esFile } of routes) {
-    assert.ok(read(enFile).includes(`href="${es}"`), `${en} should link to ${es}`);
-    assert.ok(read(esFile).includes(`href="${en}"`), `${es} should link to ${en}`);
-  }
-});
-
-test("sitemap lists all six routes with hreflang alternates", () => {
-  const sitemap = read("sitemap.xml");
-  for (const { en, es } of routes) {
-    assert.ok(sitemap.includes(`<loc>${origin}${en}</loc>`));
-    assert.ok(sitemap.includes(`<loc>${origin}${es}</loc>`));
-    assert.ok(sitemap.includes(`hreflang="es" href="${origin}${es}"`));
-  }
-});

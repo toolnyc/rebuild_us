@@ -1,0 +1,17 @@
+---
+import V2Page from "../components/V2Page.astro";
+import { getRoutes, localePath, type Locale } from "../lib/v2";
+import type { Route } from "../lib/v2-routes";
+
+export async function getStaticPaths() {
+  const routes = await getRoutes();
+  return routes.filter(({ path }) => path !== "/").flatMap((route) => (["en", "es"] as const).map((locale) => ({
+    params: { path: localePath(route.path, locale).slice(1) },
+    props: { route, locale },
+  })));
+}
+
+interface Props { route: Route; locale: Locale }
+const { route, locale } = Astro.props;
+---
+<V2Page route={route} locale={locale} />

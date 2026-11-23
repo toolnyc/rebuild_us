@@ -1,0 +1,41 @@
+---
+import EditorialImage from "../EditorialImage.astro";
+import SectionHeader from "./SectionHeader.astro";
+import type { Partner } from "../../lib/v2";
+interface Props { heading?: string; intro?: string; partners?: Partner[]; previous: string; next: string }
+const { heading, intro, partners = [], previous, next } = Astro.props;
+---
+{partners.filter(Boolean).length > 0 && <section class="v2-container" data-photo-carousel>
+  <SectionHeader heading={heading} intro={intro} />
+  <div class="mb-4 flex justify-end gap-3" data-carousel-controls hidden>
+    <button type="button" class="rounded-[var(--radius)] border px-4 py-2" data-scroll="-1">{previous}</button>
+    <button type="button" class="rounded-[var(--radius)] border px-4 py-2" data-scroll="1">{next}</button>
+  </div>
+  <ul data-track tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-5 overflow-x-auto">
+    {partners.filter(Boolean).map((partner) => <li class="w-[80%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]">
+      <div class="overflow-hidden rounded-[var(--radius)] bg-accent-sage">
+        <EditorialImage image={partner.photo ?? partner.logo} decorative={!partner.photo} width={800} ratio={partner.photo ? 4/3 : undefined} class={`aspect-[4/3] w-full ${partner.photo ? "object-cover" : "object-contain p-6"}`} />
+      </div>
+      <p class="ty-h3 mt-3">{partner.url ? <a class="underline" href={partner.url}>{partner.name}</a> : partner.name}</p>
+    </li>)}
+  </ul>
+</section>}
+<script>
+  for (const section of document.querySelectorAll("[data-photo-carousel]")) {
+    const track = section.querySelector<HTMLElement>("[data-track]");
+    const controls = section.querySelector<HTMLElement>("[data-carousel-controls]");
+    if (!track || !controls) continue;
+    const update = () => {
+      controls.hidden = track.scrollWidth <= track.clientWidth + 1;
+    };
+    new ResizeObserver(update).observe(track);
+    controls.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-scroll]");
+      const card = track.firstElementChild;
+      if (!button || !card) return;
+      const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+      track.scrollBy({ left: Number(button.dataset.scroll) * step,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    });
+  }
+</script>

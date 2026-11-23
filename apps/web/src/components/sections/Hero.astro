@@ -1,63 +1,46 @@
 ---
-import Button from '../Button.astro';
-import { urlFor } from '../../lib/sanity';
-
-interface Props {
-  headline?: string;
-  headlineAccent?: string;
-  subcopy?: string;
-  image?: any;
-  imageAlt?: string;
-  joinDestination?: string;
-  joinLabel?: string;
-}
-
-const {
-  headline,
-  headlineAccent,
-  subcopy,
-  image,
-  imageAlt,
-  joinDestination = '#join',
-  joinLabel = "Join Rebuild",
-} = Astro.props;
-
-const imageUrl = image ? urlFor(image).width(1200).height(1400).fit('crop').url() : null;
+import Button from "../Button.astro";
+import EditorialImage from "../EditorialImage.astro";
+import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
+interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string }
+const { slides, locale, previous, next } = Astro.props;
 ---
-
-<section
-  id="top"
-  class="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-2 lg:items-center lg:py-24"
-  data-animate="hero"
->
-  <div>
-    <h1 class="ty-display">
-      {headline}{' '}
-      {headlineAccent && <em>{headlineAccent}</em>}
-    </h1>
-    {subcopy && <p class="mt-6 max-w-xl ty-lead">{subcopy}</p>}
-    <div class="mt-8 flex flex-wrap items-center gap-6">
-      <Button href={joinDestination} variant="primary" size="lg">{joinLabel}</Button>
+{slides.length > 0 && <section data-hero-carousel class="bg-accent-yellow">
+  {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2">
+    <div class="flex flex-col items-start justify-center gap-6 px-6 py-16 md:px-[8%]">
+      {index === 0 ? <h1 class="ty-display">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-display">{slide.headline}</h2>}
+      {slide.subcopy && <p class="ty-lead max-w-xl">{slide.subcopy}</p>}
+      {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
     </div>
-  </div>
-
-  <div class="relative lg:-mb-16 lg:z-10">
-    {
-      imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={imageAlt ?? ''}
-          class="w-full object-cover rounded-[var(--radius)]"
-          style="aspect-ratio:6/7;"
-        />
-      ) : (
-        <div
-          class="flex w-full items-center justify-center bg-muted/20 ty-body text-muted rounded-[var(--radius)]"
-          style="aspect-ratio:6/7;"
-        >
-          Hero photo
-        </div>
-      )
-    }
-  </div>
-</section>
+    <figure class="relative">
+      <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="h-full min-h-[320px] w-full object-cover" />
+      {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-white/90 px-3 py-2">{slide.image.caption}</figcaption>}
+    </figure>
+  </div>)}
+  {slides.length > 1 && <div data-hero-controls hidden class="flex flex-wrap items-center justify-center gap-3 p-3">
+    <button type="button" data-direction="-1" class="rounded-[var(--radius)] border px-3 py-2">{previous}</button>
+    {slides.map(({ headline }, i) => <button type="button" data-slide-index={i} aria-label={headline} aria-current={i === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-ink"></button>)}
+    <button type="button" data-direction="1" class="rounded-[var(--radius)] border px-3 py-2">{next}</button>
+  </div>}
+</section>}
+<script>
+  for (const carousel of document.querySelectorAll("[data-hero-carousel]")) {
+    const items = [...carousel.querySelectorAll<HTMLElement>("[data-slide]")];
+    const controls = carousel.querySelector<HTMLElement>("[data-hero-controls]");
+    if (!controls) continue;
+    controls.hidden = false;
+    let current = 0;
+    controls.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>("button");
+      if (!button) return;
+      current = button.dataset.slideIndex === undefined
+        ? (current + Number(button.dataset.direction) + items.length) % items.length
+        : Number(button.dataset.slideIndex);
+      items.forEach((slide, i) => { slide.hidden = i !== current; });
+      controls.querySelectorAll("button[data-slide-index]").forEach((dot, i) => {
+        if (i === current) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    });
+  }
+</script>
