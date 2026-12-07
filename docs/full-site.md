@@ -9,7 +9,8 @@ The decision record is [ADR-0012](./adr/0012-static-full-site.md).
   design system ([`design-system.md`](./design-system.md)). Fully static, same
   stack as today. No login, backend, or database.
 - **Status of this doc:** written 2026-11-18 from the Figma file as it stood that
-  day. Figma is the source of truth for layout; re-fetch a node before building it.
+  day; updated 2026-12-07 to the approved unset-styles scope. Re-fetch layout nodes
+  before building; features absent from the approved scope are not implementation targets.
 
 ## Design sources
 
@@ -27,23 +28,22 @@ decorative patterns come from `design-system.md`, not from the wireframes.
 
 ## Sitemap
 
-From the sitemap frame (`8:1770`):
+Accepted scope (the original sitemap frame is `8:1770`):
 
 - **Homepage**
-- **Rebuild Ready Network**
 - **Get Help** (nav dropdown, no landing page): Resources, Membership Hub
-- **Get Involved** (nav dropdown): Membership, Volunteer, Chapters & Partnerships, Donate
-- **Newsroom**: Blog, Social Feed, Press
+- **Get Involved** (nav dropdown): Membership, Volunteer, Donate
+- **Newsroom**: Blog, Press
 - **Footer links**: Privacy Policy, Terms & Conditions, Donor Policy & Disclosures,
   Accessibility, Merch Store
 
 Navigation as drawn in the wireframes:
 
-- **Nav bar:** "Rebuild" wordmark at left; Rebuild Ready Network, Get Help,
+- **Nav bar:** "Rebuild" wordmark at left; Get Help,
   Get Involved, Newsroom at right; a filled "Donate" button.
 - **Footer:** dark band. Wordmark and social icons (Instagram, Facebook, X) at
-  left. Link columns: *About Us* (Home, Rebuild Ready Network, Resources,
-  Newsroom), *Get Involved* (Membership, Volunteer, Chapters & Partnerships,
+  left. Link columns: *About Us* (Home, Resources,
+  Newsroom), *Get Involved* (Membership, Volunteer,
   Donate), *For Members* (Membership Hub). Legal row: Privacy Policy, Terms &
   Conditions, Donor Policy & Disclosures, Accessibility, then a legal-entity
   paragraph and copyright line (both still placeholder copy).
@@ -56,7 +56,6 @@ URLs; any later route change requires a redirect and a documentation update.
 | # | Page | Wireframe node | Route | State today |
 | --- | --- | --- | --- | --- |
 | 01 | Home | `8:2235` | `/` | Splash page lives here; to be replaced |
-| 02 | The Rebuild Ready Network | `8:2248` | `/network` | New |
 | 03 | Resources | `8:2286` | `/resources` | Exists; restyle to wireframe |
 | 04 | Membership Hub | `8:2325` | `/membership-hub` | New |
 | 05 | Get Involved | `8:2368` | `/get-involved` | New |
@@ -80,24 +79,19 @@ Every page starts with the announcement bar and nav bar and ends with an Email
 Signup block and the footer. Those four are omitted below.
 
 - **Home:** Full-bleed Hero (6-6) → Currently Watching marquee → Headline with
-  larger text block → 3-Up Photo Cards → Fundraising (6-6) → Resources Block →
+  larger text block → 3-Up Photo Cards → Resources Block →
   Full-bleed image → 3-Up Block.
-- **Rebuild Ready Network:** Full-bleed image → Tagline marquee → Lockup (4-8)
-  intro → Full-bleed image → 3-column stat lockup → Headline → Lockup (4-8)
-  "Our Partners" → Partners list (Partner Cards grouped by category) → Lockup
-  (4-8) "Join our network" → Full-bleed image.
 - **Resources:** Secondary Page Hero → Tagline marquee → Resources Block (four
   guide sections of Resources Cards) → Full-bleed image.
 - **Membership Hub:** Secondary Page Hero → Tagline marquee → three Membership
-  Hub Cards (chapter membership, email preferences, recurring donations) →
+  Hub Cards (membership, email preferences, recurring donations) →
   Full-bleed image.
 - **Get Involved:** Full-bleed image → Tagline marquee → Secondary Page Hero →
-  4-Up Photo Cards (Membership, Volunteer, Chapters & Partnerships, Donate) →
-  then one Lockup (4-8) per topic, each followed by its own Email Signup,
-  carousel, or image: Membership, Volunteer, Chapters & Partnerships (with a
-  "Selected Partners" scrolling photo carousel), Donate.
-- **Newsroom:** Secondary Page Hero → Tagline marquee → three rows of News
-  Article Cards ("The Latest from Rebuild", "From Our Social Feed", "Press") →
+  3-Up Photo Cards (Membership, Volunteer, Donate) → Membership Lockup and
+  optional signup → Volunteer Lockup and optional signup → Donate Lockup,
+  direct checkout CTA and optional image. There is no Donate form.
+- **Newsroom:** Secondary Page Hero → Tagline marquee → two rows of News
+  Article Cards ("The Latest from Rebuild", "Press") →
   Full-bleed image.
 - **News Archive:** Secondary Page Hero → Tagline marquee → paginated grid of
   News Article Cards (nine per page) with a "Back to the Newsroom" button →
@@ -113,9 +107,8 @@ Signup block and the footer. Those four are omitted below.
 
 The Figma "components" section is a set of grid-based layout blocks. See
 [`v2-standardization-diff.md`](./v2-standardization-diff.md) and
-[ADR-0013](./adr/0013-typed-page-schemas-over-block-builder.md) for how these 28
-blocks consolidate into ~15 parameterized Astro components and typed Sanity
-schemas.
+[ADR-0013](./adr/0013-typed-page-schemas-over-block-builder.md) for the reusable parameterized Astro components and typed Sanity schemas
+used by the approved blocks.
 
 | Figma block | Node | Existing code to start from |
 | --- | --- | --- |
@@ -131,27 +124,25 @@ schemas.
 | 2x Column (4-8) Lockup - Stacked Small | `8:2182` | New; not used in any wireframe yet |
 | 2x Column (4-8) Lockup - Utility Pages | `8:2056` | New |
 | 2x Column (4-8) - Utility Text Block | `8:2062` | `pages/privacy.astro` renders the same content as one rich-text column |
-| 3x Column (4-4-4) Lockup | `8:2067` | `components/sections/Stats.astro` is the closest |
-| 1x Column (1-10-1) - Headline | `8:2077` | `components/sections/About.astro` is the closest |
+| 1x Column (1-10-1) - Headline | `8:2077` | `components/sections/HeadlineSection.astro` |
 | 1x Column (1-10-1) - Headline Larger Text Block | `8:2080` | Same |
 | 3-Up Block | `8:1865` | New |
 | 3-Up Block - Photo Cards | `8:1885` | New |
 | 4-Up Block - Photo Cards | `8:1908` | New |
-| 3-Up Block - Scrolling Photo Carousel | `8:1937` | New |
+| 3-Up Block - Scrolling Photo Carousel | `8:1937` | `components/sections/PhotoCarousel.astro`, retained for the Rebuild Us logo carousel |
 | 2-Column (6-6) - What We Stand For | `8:1963` | New; not used in any wireframe yet |
-| 2-Column (6-6) - Fundraising | `8:2015` | New |
-| 2x Column (6-1-5) - Email Signup | `8:2126` | `components/sections/GetInvolved.astro` (Solidarity Tech iframe embed) |
-| Resources Block / Resources Card | `8:2193` / `8:2141` | `components/sections/WrittenGuides.astro` already renders this card grid |
+| 2x Column (6-1-5) - Email Signup | `8:2126` | `components/sections/FormEmbed.astro` (Solidarity Tech iframe embed) |
+| Resources Block / Resources Card | `8:2193` / `8:2141` | `components/sections/GroupedCardGrid.astro` |
 | 3x Column (4-4-4) - Membership Hub / Membership Hub Card | `8:2153` / `8:2160` | New |
 | News Article Card | `8:2170` | New |
-| Partner Card | `8:2226` | New |
 
 ## Constraints that carry over
 
 - **Static only** (ADR-0012). Forms stay Solidarity Tech embeds; payments stay
   Fundraise Up. Membership Hub cards are links to those systems.
 - **Design system** (ADR-0004, `design-system.md`). Tokens, `ty-*` type scale,
-  5px radius, and the Button variants are unchanged.
+  5px radius and brand values stay unchanged. Colors use named surfaces and
+  semantic tokens; Button variants are `primary`, `outline`, `secondary`.
 - **Canonical origin** is `https://www.rebuild.us` (ADR-0010). Every public route
   needs canonical/hreflang metadata, sitemap handling, and page-appropriate
   JSON-LD, enforced by built-output checks (`v2-standardization-diff.md` §6.3–6.4).
@@ -172,10 +163,10 @@ five placeholder singletons from the earlier information architecture, all with
 and cleanup sequence in `v2-standardization-diff.md` §5.3 rather than deciding
 ad hoc during page implementation.
 
-New content the wireframes imply, not yet modeled: partners (logo, name, state,
+V2 content models add partners for the logo carousel (logo, name, location,
 category), news articles (title, category tag, date, byline, hero image, rich
 body), the "currently watching" list, three more utility pages, and page copy for
-Home, Network, Get Involved, Membership Hub, and Newsroom. Record each modeling
+Home, Get Involved, Membership Hub, and Newsroom. Record each modeling
 decision as an ADR.
 
 ## Remaining external questions
@@ -188,11 +179,11 @@ final decision; do not leave them as implicit engineering choices.
 1. **Founding-member flow placement.** Determine where the ADR-0005
    capture-then-pay form appears in V2. Global Donate buttons already have a
    defined direct-checkout behavior.
-2. **Solidarity Tech form URLs.** Confirm which embed backs each Membership,
-   Volunteer, and optional Donate form, or whether that block becomes an
-   ordinary link/popup. The default Email Signup uses `getInvolvedFormSrc`.
-3. **Newsroom final design.** The frame remains "TO BE UPDATED"; curated Latest,
-   Social, and Press documents are nevertheless the settled static content model.
+2. **Solidarity Tech form URLs.** Confirm which embed backs each Membership
+   and Volunteer form. Donate is a direct checkout CTA, not an embed. The
+   default Email Signup uses `getInvolvedFormSrc`.
+3. **Newsroom final design.** The frame remains "TO BE UPDATED"; curated Latest
+   and Press documents are nevertheless the settled static content model.
 4. **Membership Hub link targets.** Supply the exact external Solidarity Tech and
    Fundraise Up URLs for the three cards.
 5. **Footer legal copy and organization name.** Replace bracketed placeholders

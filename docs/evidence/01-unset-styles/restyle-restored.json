@@ -1,0 +1,13 @@
+{
+  "observed": {
+    "button": "rgb(253, 104, 62)",
+    "footer": "rgb(253, 104, 62)",
+    "link": "rgb(253, 104, 62)"
+  },
+  "expected": {
+    "footer": "rgb(253, 104, 62)",
+    "button": "rgb(253, 104, 62)",
+    "link": "rgb(253, 104, 62)"
+  },
+  "pass": true
+}

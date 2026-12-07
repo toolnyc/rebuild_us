@@ -1,0 +1,30 @@
+[
+  {
+    "check": "Hero next slide",
+    "pass": true
+  },
+  {
+    "check": "Hero previous slide",
+    "pass": true
+  },
+  {
+    "check": "Desktop dropdown surface",
+    "pass": true
+  },
+  {
+    "check": "Desktop dropdown closes",
+    "pass": true
+  },
+  {
+    "check": "Mobile menu opens",
+    "pass": true
+  },
+  {
+    "check": "Mobile menu closes",
+    "pass": true
+  },
+  {
+    "check": "Video facade activates",
+    "pass": true
+  }
+]

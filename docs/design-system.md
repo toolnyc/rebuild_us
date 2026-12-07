@@ -5,11 +5,11 @@ truth for brand fonts, color tokens, radius, the type scale, and the shared
 component layer. Rationale and the decisions behind the overhaul live in
 [ADR-0004](./adr/0004-design-system-overhaul.md); this file is the living catalog.
 
-> **Status:** live. This catalog reflects the shipped site: the tokens and
-> `@font-face` rules are in `apps/web/src/styles/global.css`, and the component
-> layer is in `apps/web/src/components/`.
+> **Status:** V2 implementation, awaiting human review. Brand values are unchanged.
+> Styles live in `apps/web/src/styles/`; components in `apps/web/src/components/`.
+> Production cutover is separate.
 >
-> **Full site (V2):** this system is reused unchanged for the full-site build
+> **Full site (V2):** brand values are reused for the full-site build
 > (ADR-0012). The V2 wireframes supply layout blocks only; see §8 and
 > [`full-site.md`](./full-site.md).
 
@@ -116,28 +116,86 @@ BasisGrotesqueMonoPro-Bd.otf    → Bold 700
 
 ---
 
-## 2. Color tokens
+## 2. Tokens and surfaces
 
-The palette frame (Figma node 34-167) is the source of truth. Splash-mock drifts
-(`#B7C1AD`, `#FF5C29`, pure `#000000`, and the various near-blacks) are **not**
-canonical and collapse into the tokens below. Cream `#F1E9DD` is retired.
+Color reaches components only through semantic tokens and named surfaces. Brand
+values are unchanged. Restyling edits `tokens.css` and `surfaces.css`, not markup.
+Tailwind's palette is disabled. `test/style-guard.test.mjs` rejects raw colors,
+token bypasses, inline color/background styles, clip paths and nonstandard radii.
 
-| Token | Hex | Role |
+### Palette primitives (`tokens.css` only)
+
+| Primitive | Value | Role |
 | --- | --- | --- |
-| `--color-white` | `#FFFFFC` | Page background; text on dark surfaces |
-| `--color-ink` | `#1C1B19` | Body text **and** dark surfaces (nav/footer/dark sections) |
-| `--color-muted` | `#6B655C` | Secondary / meta text (reads on white) |
-| `--color-accent-yellow` | `#EAF261` | Highlight bands, marker fills |
-| `--color-accent-sage` | `#B5C1AB` | Section bands, muted surfaces, stat labels on dark |
-| `--color-accent-orange` | `#FD683E` | Primary action, focus ring, emphasis marks |
-| `--color-accent-blue` | `#DBF1FE` | Insurance guide-section accent only |
+| `--palette-paper` | `#fffffc` | Light background and inverse text |
+| `--palette-ink` | `#1c1b19` | Text and dark backgrounds |
+| `--palette-stone` | `#6b655c` | Muted base text |
+| `--palette-yellow` | `#eaf261` | Brand surface and highlights |
+| `--palette-sage` | `#b5c1ab` | Soft surface |
+| `--palette-orange` | `#fd683e` | Strong/alert surfaces and actions |
+| `--palette-sky` | `#dbf1fe` | Insurance document accent |
+| `--palette-rule` | `#d9d9d9` | Document icon rules |
+| `--palette-shade` | `#000000` | Photo scrim |
 
-Contrast notes: `--color-ink` on `--color-white` and `--color-white` on
-`--color-ink` both clear WCAG AA. Orange `#FD683E` is an **action/decoration** color,
-not a text color on white (fails AA for body text); use ink for text.
+Components must not reference primitives. Ink on paper and paper on ink clear
+WCAG AA. Orange does not clear AA for body text on paper; this refactor preserves
+existing values, not a contrast redesign.
 
-**Discard these Figma drifts** (appear in the Figma mock but are not canonical):
-`#FF5C29` → use `--color-accent-orange #FD683E`; `#B7C1AD` → use `--color-accent-sage #B5C1AB`.
+### Surface assignments (`surfaces.css`)
+
+Each surface sets `--surface-bg`, `--surface-fg`, `--surface-fg-muted`,
+`--surface-line` and `--surface-line-strong`. Lines use
+`color-mix(in oklab, <color> N%, transparent)`, matching Tailwind's previous output.
+
+| Surface | Background | Foreground | Muted | Line / strong | Default for |
+| --- | --- | --- | --- | --- | --- |
+| `base` (also `:root`) | paper | ink | stone | ink 20% / 50% | Body, Nav, lockups, headline, grids, cards, prose |
+| `brand` | yellow | ink | ink | ink 20% / 50% | Hero, PageHero, yellow cards |
+| `soft` | sage | ink | ink | ink 20% / 50% | FormEmbed, sage cards, carousel image well |
+| `strong` | orange | ink | ink | ink 30% / 50% | Footer, orange cards |
+| `alert` | orange | paper | paper | paper 30% / 50% | Announcement |
+| `inverse` | ink | paper | paper | paper 20% / 50% | Marquee, photo cards, video facade |
+
+Every block root accepts `surface?: SurfaceName` and renders through
+`components/layout/Section.astro`, preserving its HTML tag and classes.
+`[data-surface]` applies background and text color. Blocks do not set background
+utilities. Nested cards, image wells, video facades and nav dropdowns declare
+`data-surface` directly. Sanity card choices remain `white`, `yellow`, `sage`,
+`orange`; `lib/surfaces.ts` maps them to `base`, `brand`, `soft`, `strong`.
+
+### Semantic aliases
+
+| Tailwind token | CSS variable |
+| --- | --- |
+| `--color-surface` | `--surface-bg` |
+| `--color-fg` | `--surface-fg` |
+| `--color-fg-muted` | `--surface-fg-muted` |
+| `--color-line` | `--surface-line` |
+| `--color-line-strong` | `--surface-line-strong` |
+| `--color-action` / `--color-action-fg` | `--action-bg` / `--action-fg` |
+| `--color-action-alt` / `--color-action-alt-fg` | `--action-alt-bg` / `--action-alt-fg` |
+| `--color-highlight` / `--color-highlight-fg` | `--highlight-bg` / `--highlight-fg` |
+| `--color-scrim` / `--color-veil` | `--scrim` / `--veil` |
+
+Root values are shared across all surfaces:
+
+| Variable | Value |
+| --- | --- |
+| `--action-bg` / `--action-fg` | orange / paper |
+| `--action-alt-bg` / `--action-alt-fg` | ink / paper |
+| `--highlight-bg` / `--highlight-fg` | yellow / ink |
+| `--link` | orange |
+| `--scrim` | shade 85% mixed with transparent |
+| `--veil` | paper 90% mixed with transparent |
+| `--doc-rule` | rule |
+| `--doc-accent-disaster-tipsheets` | orange |
+| `--doc-accent-survivors-communities` | yellow |
+| `--doc-accent-fema-government` | sage |
+| `--doc-accent-insurance` | sky |
+
+Use semantic utilities such as `border-line`, `hover:border-line-strong`,
+`text-fg-muted`, `bg-action` and `text-action-fg`. Links use `var(--link)`, marks
+use highlight variables. `.shape-notch` reads `--shape-notch` from `tokens.css`.
 
 ---
 
@@ -176,12 +234,12 @@ responsive without `lg:` variants.
 Inline emphasis in serif headings is **Instrument Serif italic only** — same ink
 color, no orange *text*. The previous italic + orange treatment is dropped.
 
-A **yellow marker highlight** (`--color-accent-yellow` fill behind the phrase, per
+A **marker highlight** (`--highlight-bg` fill behind the phrase, per
 the splash comp's "strength in numbers") is a sanctioned pattern and does not
 conflict with the rule above: the ban is on colored text, not marker fills. The
 highlight is editor-controlled (rich-text highlight decorator → `Highlight.astro`
 `<mark>`) and **animatable**: implement the fill as a `linear-gradient` background
-with `background-size: 0% 100%` swept to `100% 100%` on scroll (GSAP ScrollTrigger),
+with `background-size: 0% 100%` swept to `100% 100%` on scroll (IntersectionObserver),
 with `box-decoration-clone` so the sweep survives line wraps. Static
 `background-color` fills are the no-JS fallback.
 
@@ -194,216 +252,135 @@ a color class.
 
 ---
 
-## 5. `global.css` token block
+## 5. CSS files and token block
 
-Mirror of the token and utility blocks in `apps/web/src/styles/global.css`
-(Tailwind v4). The `@font-face` rules from §1 sit at the bottom of that file
-(omitted here for brevity).
+| File (`apps/web/src/styles/`) | Owns |
+| --- | --- |
+| `global.css` | Tailwind and stylesheet imports; body/hidden rules; `v2-container` and `v2-prose` |
+| `tokens.css` | Palette primitives (only source stylesheet with hex), aliases, radius, fonts, footer notch |
+| `surfaces.css` | Surface rules, shared root semantic values, `.shape-notch` |
+| `typography.css` | `ty-*`, links, mark sweep, `@font-face` |
 
 ```css
-@import "tailwindcss";
-
 @theme {
-  --color-white: #fffffc;
-  --color-ink: #1c1b19;
-  --color-muted: #6b655c;
-  --color-accent-yellow: #eaf261;
-  --color-accent-sage: #b5c1ab;
-  --color-accent-orange: #fd683e;
-  --color-accent-blue: #dbf1fe;
-
+  --color-*: initial;
   --radius: 5px;
-
   --font-display: "Instrument Serif", Georgia, serif;
   --font-body: "Basis Grotesque Pro", system-ui, sans-serif;
   --font-mono: "Basis Grotesque Mono Pro", ui-monospace, monospace;
 }
-
-body {
-  background-color: var(--color-white);
-  color: var(--color-ink);
-  font-family: var(--font-body);
+@theme inline {
+  --color-surface: var(--surface-bg);
+  --color-fg: var(--surface-fg);
+  --color-fg-muted: var(--surface-fg-muted);
+  --color-line: var(--surface-line);
+  --color-line-strong: var(--surface-line-strong);
+  --color-action: var(--action-bg);
+  --color-action-fg: var(--action-fg);
+  --color-action-alt: var(--action-alt-bg);
+  --color-action-alt-fg: var(--action-alt-fg);
+  --color-highlight: var(--highlight-bg);
+  --color-highlight-fg: var(--highlight-fg);
+  --color-scrim: var(--scrim);
+  --color-veil: var(--veil);
 }
-
-@utility ty-display {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw + 1rem, 5.625rem);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-}
-@utility ty-h1 {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw + 1rem, 4.375rem);
-  line-height: 1.05;
-}
-@utility ty-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw + 1rem, 3.4375rem);
-  line-height: 1.1;
-}
-@utility ty-h3 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: clamp(1.375rem, 1.5vw + 0.75rem, 1.875rem);
-  line-height: 1.15;
-}
-@utility ty-lead {
-  font-family: var(--font-body);
-  font-size: clamp(1.125rem, 1vw + 0.5rem, 1.375rem);
-  line-height: 1.36;
-}
-@utility ty-body {
-  font-family: var(--font-body);
-  font-size: 1.125rem;
-  line-height: 1.55;
-}
-@utility ty-eyebrow {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-@utility ty-caption {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
-/* Links: one main (orange, underlined), one alt (inherits, orange on hover) */
-.link-main {
-  font-family: var(--font-body);
-  font-weight: 700;
-  color: var(--color-accent-orange);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: opacity 0.2s;
-}
-.link-main:hover { opacity: 0.7; }
-.link-alt { font-family: var(--font-body); transition: color 0.2s; }
-.link-alt:hover { color: var(--color-accent-orange); }
 ```
 
-> Note: the previous global `*{ border-radius: 0 !important }` reset is **removed**.
-> Apply `--radius` per component instead.
+`global.css` imports `tailwindcss`, `./tokens.css`, `./surfaces.css`, and
+`./typography.css`. Body reads `--surface-bg`, `--surface-fg`, `--font-body`.
+Keep `rounded-[var(--radius)]`, `rounded-full` and `rounded-none` only.
+
+### Component color replacements
+
+| File | Semantic replacement |
+| --- | --- |
+| `global.css` body | `--surface-bg`, `--surface-fg` |
+| `typography.css` links / mark | `--link`; `--highlight-bg`, `--highlight-fg` |
+| `Nav.astro` header / dropdown | Surface plus `border-line` |
+| `Announcement.astro` | `alert` |
+| `Hero.astro` | `brand`; caption `bg-veil`; dot `aria-current:bg-fg` |
+| `PageHero.astro` | `brand` |
+| `Marquee.astro` | `inverse`; label `bg-highlight text-highlight-fg` |
+| `FormEmbed.astro` | `soft` |
+| `Footer.astro` | `strong`; `border-line`; `shape-notch` |
+| `CardGridSection.astro` | `cardSurface[card.surface]`; base cards `border border-line`; photo cards `inverse` and `from-scrim` |
+| `PhotoCarousel.astro` | Image well `data-surface="soft"` |
+| `VideoLibrary.astro` | Facade `inverse` and `border-surface` (preserves zero-width border corner rendering); play button `bg-action text-action-fg` |
+| `Lockup48.astro` | `border-line` |
+| `NewsArticleCard.astro` | `border-line hover:border-line-strong`; chip `bg-highlight text-highlight-fg` |
+| `CompactCard.astro` | `base`; `border-line hover:border-line-strong`; `text-fg-muted` |
+| `RichTextImage.astro`, `GroupedCardGrid.astro`, `pages/404.astro` | `text-fg-muted` |
+| `DocumentIcon.astro` | `--doc-accent-<section>`, `--surface-bg`, `--doc-rule` |
+| `Button.astro` | `primary`: `bg-action text-action-fg`; `outline`: `border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg`; `secondary`: `bg-action-alt text-action-alt-fg` |
 
 ---
 
 ## 6. Components
 
-Canonical primitives. Page sections (`Hero`, `WhyJoin`, `Resources`, …) are
-**compositions** of these; they should not restyle elements ad hoc.
+Page blocks compose canonical primitives without ad hoc color choices.
 
 ### Button
 
-`5px` radius, Basis Grotesque Pro Bold, no rounded-pill. Variants:
+`rounded-[var(--radius)]`, Basis Grotesque Pro Bold. Sizes remain `sm`, `base`,
+and `lg`. Exactly one action: a link or a Fundraise Up checkout button.
 
 | Variant | Fill | Border | Text |
 | --- | --- | --- | --- |
-| `primary` | `--color-accent-orange` | none | `--color-white` |
-| `outline` | transparent | 1px `--color-ink` | `--color-ink`; hover → ink fill, white text |
-| `dark` | `--color-ink` | none | `--color-white` |
-| `small` | outline in `--color-accent-orange`, ~14px mono/sans label | 2px orange | orange (e.g. nav "Join", "Sign up", "Download") |
-
-Sizes: `sm` / `base` / `lg` (padding scale). Primary is the default CTA
-("Join Rebuild", "Continue").
+| `primary` | `--action-bg` | none | `--action-fg` |
+| `outline` | transparent; hover `--action-alt-bg` | `--surface-fg` | `--surface-fg`; hover `--action-alt-fg` |
+| `secondary` | `--action-alt-bg` | none | `--action-alt-fg` |
 
 ### Card
 
-`5px` radius. Two documented shapes:
-
-- **Compact card** — horizontal shell with a 1px ink border at 20% opacity,
-  a leading icon or logo, and title. See Guide card below.
-- **Feature card** — white surface, icon/graphic, `ty-h3` title, `ty-body` copy
-  (e.g. "Build Community", "Get Advice", "Free Trainings").
+Compact cards use `base`, `border-line`, and `hover:border-line-strong`, with a
+leading icon/logo and title. Surface cards retain the Sanity choices mapped in
+§2; base cards add a border. Photo cards use `inverse` with a `from-scrim` overlay.
+All retain the 5px radius.
 
 ### Field
 
-Label-above input for embedded/native forms. `ty-body`/`ty-caption` label in
-`--color-ink`, 1px `--color-ink` border, `5px` radius, white fill, `--color-muted`
-placeholder, orange focus ring (`0 0 0 3px rgba(244,85,42,0.2)`).
+Embedded forms are styled on Solidarity Tech (see §7), not by the website CSS.
+Any native fields must use semantic surface, foreground, line, muted and action
+tokens with the shared radius.
 
 ### Eyebrow
 
-`ty-eyebrow` (Basis Mono Bold, uppercase). Orange (`RESOURCES`) or ink depending on
-surface. Used for small labels only — the numbered section kickers ("01 About", …)
-and their `SectionMarker` component are retired; section headings stand bare per
-the splash/resources comps. The Sanity `*Label` fields remain in the schema but,
-apart from `benefitsLabel` (the Why Join heading), are unrendered.
-
-### Stat
-
-Instrument Serif value (`ty-h2`-ish, ~35px) over a small label. On dark surfaces the
-label uses `--color-accent-sage` (e.g. "500 / Founding Member Spots",
-"Nationwide / Survivor-Built Network").
+`ty-eyebrow` (Basis Mono Bold, uppercase) inherits the surface foreground.
+Headings stand bare, without numbered kickers.
 
 ### Logo / Nav / Footer
 
-- **Logo** — `REBUILD★` wordmark lockup ("Rebuild — The National Disaster Survivors
-  Association"); black on light, white on dark. Hardcoded, not editor-controlled.
-- **Nav** — centered logo; right-aligned outline "Join" button; left eyebrow label.
-- **Footer** — full-width `--color-accent-orange` band (per the splash/resources
-  comps): large `REBUILD★` wordmark lockup in ink, hairline rule, triangle notch
-  at the band's top-left. Below the lockup, a slim utility row in ink text:
-  Privacy Policy, Contact (visibility-flag gated), the © line, and the "Edit" link
-  to the Sanity Studio (`https://rebuild-us.sanity.studio`). The previous dark
-  ink link-column footer is retired.
+- **Logo** preserves the hardcoded `REBUILD★` association lockup.
+- **Nav** uses `base` and `border-line`. Its dropdown also declares a surface.
+  Language switch and Donate behavior remain unchanged.
+- **Footer** uses `strong`, `border-line`, and `shape-notch`. Link columns, legal
+  disclosure, locale switch and Studio Edit link retain their behavior.
 
-### Guide section
+### Guide section and card
 
-Used on the Resources page (`WrittenGuides.astro`) to group guides by section. A
-bare `ty-h2` section heading followed by a grid of Guide cards
-(`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`). Sections render in the order
-Disaster Tipsheets → FEMA & Government → For Survivors → Insurance. This is the
-"Resources Block" of the V2 wireframes.
+`GroupedCardGrid.astro` groups guides in order Disaster Tipsheets → FEMA &
+Government → For Survivors → Insurance. Each guide uses a `CompactCard` anchor
+to its PDF, a Document icon and bold body title. No separate Download link.
+Missing files produce a dimmed, inert card.
 
 ### Document icon
 
-Inline SVG used as the leading icon in a Guide row. Proportions ~51×67px (scalable).
-Structure: rounded-`5px` body in `--color-white` with a narrow colored top strip
-(the section's accent color) and three simulated gray text lines below.
-The accent color maps to the section:
+Inline SVG, approximately 51×67px. Body uses `--surface-bg`, the top strip uses
+its section accent, and simulated text lines use `--doc-rule`.
 
 | Section | Accent token |
 | --- | --- |
-| `disaster-tipsheets` | `--color-accent-orange` |
-| `survivors-communities` | `--color-accent-yellow` |
-| `fema-government` | `--color-accent-sage` |
-| `insurance` | `--color-accent-blue` |
+| `disaster-tipsheets` | `--doc-accent-disaster-tipsheets` |
+| `survivors-communities` | `--doc-accent-survivors-communities` |
+| `fema-government` | `--doc-accent-fema-government` |
+| `insurance` | `--doc-accent-insurance` |
 
-### Guide card
+### Decorative patterns
 
-An `<a>` wrapping the whole card (Document icon + title): `5px` radius, 1px
-`--color-ink` border at 20% opacity, darker on hover. The anchor's `href` is
-`fileUrl` from Sanity; it opens the PDF. Title is `ty-body` bold. No separate
-"Download" link. A guide with no file renders dimmed and inert. This is the
-"Resources Card" of the V2 wireframes.
-
-The splash Resources section (`Resources.astro`) uses a different shape: hairline-
-separated rows with a Document icon, title, and a "Download" link.
-
-### Decorative patterns (not components)
-
-- **Section bands** — full-width square blocks in yellow / sage / orange separating
-  sections.
-- **Arrow / polygon accents** — directional marks pointing to CTAs and headings.
-- **Edge bars** — 22px vertical bars along the viewport edges (yellow on the
-  splash, orange/sage on Resources). Hidden below `lg:`.
-
-Document as reusable patterns/utilities, not as first-class components.
-
-**Implementation rule: decoratives live in code, not asset files.**
-
-1. *Pure geometry* (footer triangle notch, arrows/polygons, straight bands):
-   inline SVG or CSS `clip-path: polygon(...)`, colored via tokens.
-2. *Organic torn/rough edges* (ragged section-band tops): extract the path data
-   from Figma once, embed as an inline SVG `mask-image`/`clip-path` on a
-   token-colored section. No runtime image requests.
-3. *Raster textures* (halftone/grain behind the wordmark): the only true image
-   assets — export once to `public/`, apply as `mask-image` over a token-colored
-   fill so they recolor with the palette.
+Section bands are named surfaces. The existing footer polygon is stored as
+`--shape-notch` in `tokens.css`, applied by `.shape-notch` in `surfaces.css`.
+Components do not declare clip paths or inline color/background styles. Raster
+textures, if used, remain assets applied through semantic fills.
 
 ---
 

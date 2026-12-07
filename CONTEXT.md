@@ -30,12 +30,8 @@ Content that helps people prepare for and respond to a disaster and navigate rec
 **Share page**:
 An unlisted, full-screen PDF page at `www.rebuild.us/share/<slug>` (Español: `/es/share/<slug>`) created from a `sharePage` Sanity document. Editors upload a PDF and pick a slug; the page has no nav or footer, is absent from the sitemap and nav, and is reached only by direct link (see ADR-0011). Distinct from a **Guide**, which is a listed resource shown on the Resources page.
 
-**Campaign**:
-A rapid-response relief effort or fundraising drive for a specific disaster or community, carrying an active status and location.
-_Avoid_: impact story, appeal
-
 **News article**:
-A dated item published in the **Newsroom**. Belongs to one **stream** (Latest, Social Feed, or Press) and carries one **category** (the topic badge, such as Report).
+A dated item published in the **Newsroom**. Belongs to one **stream** (Latest or Press) and carries one **category** (the topic badge, such as Report).
 _Avoid_: vertical
 
 **Claims Ready** (our page) / **ClaimReady** (the vendor):
@@ -58,21 +54,15 @@ The static splash site live at `www.rebuild.us` since launch: a single long-scro
 The site described by the V2 sitemap and wireframes, launching the week of 2026-12-02. It adds the pages below to the splash-era site and replaces the splash home page. Fully static, built with the existing design system (ADR-0012). The working brief is `docs/full-site.md`.
 _Avoid_: "Phase 2" — that name belonged to an earlier plan that included user accounts and a backend.
 
-**Rebuild Ready Network**:
-The network of local organizations that Rebuild funds and works through ("Rebuild Ready groups"), and the page that presents it. A top-level nav destination.
-
 **Partner**:
-An organization affiliated with the **Rebuild Ready Network**. Shown as a Partner card (logo, name, state) and grouped by category on the Rebuild Ready Network page.
-
-**Chapter**:
-A local group of members who organize where they live. Distinct from a **Partner**, which is an organization.
+An organization affiliated with Rebuild. Partner documents retain logos, names, locations and categories for the Rebuild Us logo carousel; there is no partner grid or dedicated partner page.
 
 **Membership Hub**:
-The page where existing members manage their chapter membership, email preferences, and recurring donations. It is a set of link cards to the outside systems that hold that state; there is no login on rebuild.us (ADR-0012).
+The page where existing members manage their membership, email preferences, and recurring donations. It is a set of link cards to the outside systems that hold that state; there is no login on rebuild.us (ADR-0012).
 _Avoid_: member portal — implies an authenticated area, which is out of scope.
 
 **Get Help** / **Get Involved**:
-The two nav dropdown groups. **Get Help** holds Resources and the Membership Hub. **Get Involved** holds Membership, Volunteer, Chapters & Partnerships, and Donate.
+The two nav dropdown groups. **Get Help** holds Resources and the Membership Hub. **Get Involved** holds Membership, Volunteer, and Donate.
 
 **Newsroom**:
 The news landing page and its children: the News Archive (paginated list) and News Story pages (one per **News article**).
@@ -82,6 +72,9 @@ A text-only policy page linked from the footer: Privacy Policy, Terms, Donor Pol
 
 **Currently watching**:
 The ticker of active disasters Rebuild is tracking, shown as a marquee on the Home and News Story pages.
+
+**Surface**:
+A named color context (`base`, `brand`, `soft`, `strong`, `alert`, `inverse`) assigning background, foreground, muted text and line colors to a block or nested element. Shared actions, links and highlights use semantic tokens independent of the surface. `Section.astro` applies block surfaces; Sanity card choices map to them without changing stored values.
 
 **Spanish (`es`) fields**:
 Editor-managed translations live as parallel `*Es` fields on the same Sanity
@@ -93,11 +86,10 @@ helper in `apps/web/src/lib/i18n.ts`). There is no build-time translation pipeli
 
 - The **Association** has many **Founding members**.
 - A **News article** belongs to one **stream** and carries one **category**.
-- The **Rebuild Ready Network** has many **Partners**; a **Partner** belongs to one category.
-- The **Newsroom** groups **News articles** by **stream**; Latest items have a News Story page and appear in the News Archive, while Social Feed and Press items link to their outside source.
+- The **Association** works with **Partners**.
+- The **Newsroom** groups **News articles** by **stream**; Latest items have a News Story page and appear in the News Archive, while Press items link to their outside source.
 - A **Guide** belongs to one **section** (one of four locked values); a **Video** has no section.
 - The splash features a curated, ordered subset of **Guides** (referenced from the splash page).
-- **Campaigns** are featured on the homepage and reusable across pages.
 - Each **`es` field** mirrors the English field on the same document; an empty `es`
   value falls back to English at render time.
 

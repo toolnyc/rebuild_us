@@ -51,3 +51,13 @@ link cards. Nothing in it requires a login or server-side state.
   retired as their replacements are built.
 - ADR-0001's SSR opt-in remains available, so a later account or portal feature
   would not require rebuilding the static pages.
+
+## Amendment: token and surface boundary (2026-12-07)
+
+The full site still reuses the splash design system and its existing palette,
+fonts, type scale and radius. Color now reaches components only through semantic
+tokens and named surfaces. `tokens.css` owns palette primitives and aliases;
+`surfaces.css` owns the surface assignments and shared semantic values.
+Components use `Section.astro` or `data-surface` and semantic utilities rather
+than raw colors. Brand values are unchanged. This supersedes the claim that no
+new token names are introduced, not the decision to reuse the visual language.

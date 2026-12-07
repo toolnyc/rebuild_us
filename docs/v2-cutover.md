@@ -34,3 +34,19 @@ editor changes separately; recover missing assets from the complete export.
 Redeploy the previous Studio schema if needed. Verify the prior routes,
 resources, privacy copy, and founding-member handoff before re-enabling
 publish-triggered deploys. Review this procedure before any production write.
+
+## Orphaned siteSettings values
+
+These five legacy Spanish strings may still have values in production, although
+nothing reads them and they are no longer in the V2 schema:
+
+- `statsFoundingEs`
+- `statsNetworkEs`
+- `statsSurvivorsEs`
+- `statsNetworkValueEs`
+- `statsSurvivorsValueEs`
+
+At cutover, after the full backup and explicit production-write approval, unset
+these fields on the affected `siteSettings` documents (including drafts if
+present). Verify only those fields were removed. Removing their schema fields
+does not remove stored values. No production unset is part of this implementation.

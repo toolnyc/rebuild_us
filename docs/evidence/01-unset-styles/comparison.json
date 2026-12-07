@@ -1,0 +1,210 @@
+[
+  {
+    "page": "404-1440",
+    "dimensions": [
+      1440,
+      1218
+    ],
+    "after_dimensions": [
+      1440,
+      1218
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "404-390",
+    "dimensions": [
+      390,
+      1471
+    ],
+    "after_dimensions": [
+      390,
+      1471
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "get-involved-1440",
+    "dimensions": [
+      1440,
+      4831
+    ],
+    "after_dimensions": [
+      1440,
+      4831
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "get-involved-390",
+    "dimensions": [
+      390,
+      5337
+    ],
+    "after_dimensions": [
+      390,
+      5337
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "home-1440",
+    "dimensions": [
+      1440,
+      3534
+    ],
+    "after_dimensions": [
+      1440,
+      3534
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "home-390",
+    "dimensions": [
+      390,
+      3652
+    ],
+    "after_dimensions": [
+      390,
+      3652
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "membership-hub-1440",
+    "dimensions": [
+      1440,
+      2693
+    ],
+    "after_dimensions": [
+      1440,
+      2693
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "membership-hub-390",
+    "dimensions": [
+      390,
+      2668
+    ],
+    "after_dimensions": [
+      390,
+      2668
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "newsroom-1440",
+    "dimensions": [
+      1440,
+      3508
+    ],
+    "after_dimensions": [
+      1440,
+      3508
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "newsroom-390",
+    "dimensions": [
+      390,
+      4942
+    ],
+    "after_dimensions": [
+      390,
+      4942
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "newsroom-story-1-1440",
+    "dimensions": [
+      1440,
+      2773
+    ],
+    "after_dimensions": [
+      1440,
+      2773
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "newsroom-story-1-390",
+    "dimensions": [
+      390,
+      2816
+    ],
+    "after_dimensions": [
+      390,
+      2816
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "privacy-1440",
+    "dimensions": [
+      1440,
+      2750
+    ],
+    "after_dimensions": [
+      1440,
+      2750
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "privacy-390",
+    "dimensions": [
+      390,
+      2802
+    ],
+    "after_dimensions": [
+      390,
+      2802
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "resources-1440",
+    "dimensions": [
+      1440,
+      3946
+    ],
+    "after_dimensions": [
+      1440,
+      3946
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  },
+  {
+    "page": "resources-390",
+    "dimensions": [
+      390,
+      3679
+    ],
+    "after_dimensions": [
+      390,
+      3679
+    ],
+    "changed_pixels": 0,
+    "pass": true
+  }
+]
