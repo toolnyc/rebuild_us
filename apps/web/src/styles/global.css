@@ -21,7 +21,7 @@
 }
 
 body {
-  background-color: var(--color-white);
-  color: var(--color-ink);
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
   font-family: var(--font-body);
 }

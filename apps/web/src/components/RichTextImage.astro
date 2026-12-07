@@ -7,5 +7,5 @@ const { node: image } = Astro.props;
 ---
 <figure>
   <EditorialImage image={image} width={1200} sizes="(min-width: 768px) 768px, 100vw" class="w-full rounded-[var(--radius)]" />
-  {image.caption && <figcaption class="ty-caption mt-2 text-muted">{image.caption}</figcaption>}
+  {image.caption && <figcaption class="ty-caption mt-2 text-fg-muted">{image.caption}</figcaption>}
 </figure>

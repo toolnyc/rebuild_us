@@ -18,7 +18,7 @@ const { groups, locale, id, surface = "base" } = Astro.props;
       {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} />}
       {group.cta && <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
     </SectionHeader>
-    {group.items.length === 0 && group.empty && <p class="ty-body text-muted">{group.empty}</p>}
+    {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {group.kind === "guides" && group.items.map((guide) => <CompactCard title={guide.title} href={guide.fileUrl}>
         <DocumentIcon section={guide.section} />

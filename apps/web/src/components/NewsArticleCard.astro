@@ -6,10 +6,10 @@ const { article, locale } = Astro.props;
 const external = article.stream !== "latest";
 const href = external ? article.externalUrl : article.slug && localePath(articlePath(article.slug), locale);
 ---
-{href && <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} class="group block overflow-hidden rounded-[var(--radius)] border border-ink/20 hover:border-ink/50">
+{href && <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} class="group block overflow-hidden rounded-[var(--radius)] border border-line hover:border-line-strong">
   <EditorialImage image={article.heroImage} width={800} ratio={20/13} sizes="(min-width: 1024px) 400px, 100vw" class="aspect-[20/13] w-full object-cover" />
   <div class="space-y-3 p-5">
-    <span class="ty-eyebrow inline-block rounded-[var(--radius)] bg-accent-yellow px-2 py-1">{article.category}</span>
+    <span class="ty-eyebrow inline-block rounded-[var(--radius)] bg-highlight text-highlight-fg px-2 py-1">{article.category}</span>
     <h3 class="ty-h3 group-hover:underline">{article.title}</h3>
     <time class="ty-caption block uppercase" datetime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
   </div>

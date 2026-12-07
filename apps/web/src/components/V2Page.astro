@@ -141,7 +141,7 @@ const destination = announcementUrl === "#join" && home ? "/get-involved#members
       }]} locale={locale}>
         {pageCount > 1 && <nav slot="pagination" aria-label={archiveLabel} class="flex flex-wrap gap-3">
           {archive > 1 && <Button variant="outline" size="sm" href={pageLink(archive - 1)} rel="prev">{t("paginationPrevious", "Previous")}</Button>}
-          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => <Button variant={n === archive ? "dark" : "outline"} size="sm" href={pageLink(n)} aria-current={n === archive ? "page" : undefined}>{n}</Button>)}
+          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => <Button variant={n === archive ? "secondary" : "outline"} size="sm" href={pageLink(n)} aria-current={n === archive ? "page" : undefined}>{n}</Button>)}
           {archive < pageCount && <Button variant="outline" size="sm" href={pageLink(archive + 1)} rel="next">{t("paginationNext", "Next")}</Button>}
         </nav>}
       </GroupedCardGrid>

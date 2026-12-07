@@ -43,7 +43,7 @@ const cards = videos
             <button
               type="button"
               data-surface="inverse"
-              class="video-facade group relative block aspect-video w-full overflow-hidden bg-ink rounded-[var(--radius)]"
+              class="video-facade group relative block aspect-video w-full overflow-hidden rounded-[var(--radius)] border-surface"
               data-video-id={video.id}
               aria-label={`${playLabel} ${video.title}`}
             >
@@ -54,7 +54,7 @@ const cards = videos
                 class="h-full w-full object-cover transition group-hover:opacity-90"
               />
               <span class="absolute inset-0 flex items-center justify-center">
-                <span class="flex h-14 w-14 items-center justify-center bg-accent-orange text-white rounded-[var(--radius)]">
+                <span class="flex h-14 w-14 items-center justify-center bg-action text-action-fg rounded-[var(--radius)]">
                   <svg
                     width="20"
                     height="20"

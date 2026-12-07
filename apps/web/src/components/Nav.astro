@@ -11,7 +11,7 @@ const t = ui(settings);
 const nav = navigation(t);
 const other = locale === "en" ? "es" : "en";
 ---
-<Section as="header" surface={surface} class="relative border-b border-ink/20">
+<Section as="header" surface={surface} class="relative border-b border-line">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
     <a href={localePath("/", locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
@@ -20,7 +20,7 @@ const other = locale === "en" ? "es" : "en";
         {[nav.help, nav.involved].map((group) => <li class="relative">
           <details data-nav-group>
             <summary class="cursor-pointer hover:underline">{group.label}</summary>
-            <ul data-surface="base" class="z-10 mt-2 min-w-52 space-y-3 rounded-[var(--radius)] border border-ink/20 bg-white p-4 lg:absolute lg:shadow-sm">
+            <ul data-surface="base" class="z-10 mt-2 min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:absolute lg:shadow-sm">
               {group.items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}
             </ul>
           </details>

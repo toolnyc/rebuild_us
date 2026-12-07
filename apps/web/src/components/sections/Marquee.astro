@@ -6,7 +6,7 @@ const { items, label, surface = "inverse" } = Astro.props;
 const repeats = label ? 1 : 4;
 ---
 {items.length > 0 && <Section as="div" surface={surface} class="ticker flex overflow-hidden">
-  {label && <span class="ty-eyebrow z-10 shrink-0 bg-accent-yellow px-4 py-3 text-ink">{label}</span>}
+  {label && <span class="ty-eyebrow z-10 shrink-0 bg-highlight px-4 py-3 text-highlight-fg">{label}</span>}
   <div class="viewport min-w-0 flex-1">
     <div class="track flex w-max">
       {[false, true].map((duplicate) => <div class:list={["sequence flex min-w-[100vw] items-center justify-around gap-8 px-4 py-3", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>

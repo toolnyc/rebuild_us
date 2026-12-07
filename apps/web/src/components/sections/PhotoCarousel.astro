@@ -15,7 +15,7 @@ const { heading, intro, partners = [], previous, next, surface = "base" } = Astr
   </div>
   <ul data-track tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-5 overflow-x-auto">
     {partners.filter(Boolean).map((partner) => <li class="w-[80%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]">
-      <div data-surface="soft" class="overflow-hidden rounded-[var(--radius)] bg-accent-sage">
+      <div data-surface="soft" class="overflow-hidden rounded-[var(--radius)]">
         <EditorialImage image={partner.photo ?? partner.logo} decorative={!partner.photo} width={800} ratio={partner.photo ? 4/3 : undefined} class={`aspect-[4/3] w-full ${partner.photo ? "object-cover" : "object-contain p-6"}`} />
       </div>
       <p class="ty-h3 mt-3">{partner.url ? <a class="underline" href={partner.url}>{partner.name}</a> : partner.name}</p>

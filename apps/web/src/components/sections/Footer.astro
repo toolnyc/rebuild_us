@@ -18,7 +18,7 @@ const columns = [
   { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
 ];
 ---
-<Section as="footer" surface={surface} class="relative pt-6" style="clip-path: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);">
+<Section as="footer" surface={surface} class="relative pt-6 shape-notch">
   <div class="v2-container space-y-8">
     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
       <div>
@@ -32,7 +32,7 @@ const columns = [
         <ul class="space-y-2">{items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}</ul>
       </div>)}
     </div>
-    <div class="space-y-5 border-t border-ink/30 pt-5 ty-caption">
+    <div class="space-y-5 border-t border-line pt-5 ty-caption">
       <ul class="flex flex-wrap gap-x-5 gap-y-2">
         {utilitySlugs.map((slug) => {
           const page = utility.find((doc) => doc.slug === slug);

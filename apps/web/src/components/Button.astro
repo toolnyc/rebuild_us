@@ -1,7 +1,7 @@
 ---
 type Props = ({ href: string; fundraiseUpCampaignId?: never } |
   { href?: never; fundraiseUpCampaignId: string }) & {
-  variant?: 'primary' | 'outline' | 'dark';
+  variant?: 'primary' | 'outline' | 'secondary';
   size?: 'sm' | 'base' | 'lg';
   class?: string;
   [key: string]: any;
@@ -20,9 +20,9 @@ const sizes = {
 };
 
 const variants = {
-  primary: 'bg-accent-orange text-white hover:opacity-90',
-  outline: 'border border-ink text-ink hover:bg-ink hover:text-white',
-  dark: 'bg-ink text-white hover:opacity-90',
+  primary: 'bg-action text-action-fg hover:opacity-90',
+  outline: 'border border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg',
+  secondary: 'bg-action-alt text-action-alt-fg hover:opacity-90',
 };
 
 const sizeClass = sizes[size];
