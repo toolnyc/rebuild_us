@@ -1,5 +1,5 @@
 export const utilitySlugs = ["privacy", "terms", "donor-policy", "accessibility"] as const;
-const singletonRoutes = ["/", "/network", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive"];
+const singletonRoutes = ["/", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive"];
 export const archiveSize = 9;
 
 export type Route = { path: string; story?: string; archive?: number; utility?: string };

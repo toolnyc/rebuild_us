@@ -11,7 +11,7 @@ const t = ui(settings);
 const nav = navigation(t);
 const other = locale === "en" ? "es" : "en";
 const columns = [
-  { label: t("footerAbout", "About Us"), items: [{ label: t("navHome", "Home"), path: "/" }, nav.network, nav.help.items[0], nav.newsroom] },
+  { label: t("footerAbout", "About Us"), items: [{ label: t("navHome", "Home"), path: "/" }, nav.help.items[0], nav.newsroom] },
   { label: t("footerGetInvolved", "Get Involved"), items: nav.involved.items },
   { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
 ];

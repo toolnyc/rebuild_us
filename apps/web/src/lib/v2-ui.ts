@@ -15,7 +15,6 @@ export const ui = (settings?: Settings) => (key: string, fallback: string = "") 
 
 export function navigation(t: ReturnType<typeof ui>) {
   return {
-    network: { label: t("navNetwork", "Rebuild Ready Network"), path: "/network" },
     newsroom: { label: t("navNewsroom", "Newsroom"), path: "/newsroom" },
     help: { label: t("navGetHelp", "Get Help"), items: [
       { label: t("navResources", "Resources"), path: "/resources" },
@@ -24,7 +23,6 @@ export function navigation(t: ReturnType<typeof ui>) {
     involved: { label: t("navGetInvolved", "Get Involved"), items: [
       { label: t("navMembership", "Membership"), path: "/get-involved#membership" },
       { label: t("navVolunteer", "Volunteer"), path: "/get-involved#volunteer" },
-      { label: t("navChapters", "Chapters & Partnerships"), path: "/get-involved#chapters" },
       { label: t("navDonate", "Donate"), path: "/get-involved#donate" },
     ] },
   };

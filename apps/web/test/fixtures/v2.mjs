@@ -19,7 +19,7 @@ const articles = Array.from({ length: 11 }, (_, i) => ({
   bodyEs: i === 0 ? [block("\n  ")] : [],
   seo: { metaTitle: `Mock story ${i + 1}`, metaDescription: `Details for mock story ${i + 1}` },
 }));
-for (const stream of ["social", "press"]) {
+for (const stream of ["press"]) {
   for (let i = 1; i <= 4; i++) articles.push({
     _id: `${stream}-${i}`, stream, title: `${stream} card ${i}`, slug: `${stream}-${i}`,
     publishedAt: `2026-11-${20 - i}T12:00:00Z`, externalUrl: `https://example.com/${stream}-${i}`,
@@ -38,27 +38,21 @@ export default {
   home: {
     heroSlides: ["First slide", "Second slide"].map((headline) => ({ headline, image, subcopy: "Mock home copy" })),
     headlineStatement: [block("Reusable headline")], headlineStatementEs: [],
-    photoCardsSection: { heading: "Explore", cards: [{ title: "Fallback photo card", titleEs: "", image, linkCta: link("/network") }] },
+    photoCardsSection: { heading: "Explore", cards: [{ title: "Fallback photo card", titleEs: "", image, linkCta: link("/resources") }] },
     surfaceCardsSection: { heading: "More links", cards: [{ title: "Surface card", body: "Some details", surface: "sage" }] },
-    featuredCampaigns: [
-      { ...lockup("Relief appeal"), title: "Relief appeal", image, status: "Active", description: [block("Help the community")], ctaLabel: "Contribute", fundraiseUpCampaignId: "MOCK-RELIEF" },
-      { title: "Campaign link", image, status: "Active", ctaLabel: "External action", ctaUrl: "https://example.com/campaign" },
-    ],
     midImage: image,
   },
-  network: { ...secondary("Fixture network"), topImage: image, midImage: image, missionLockup: lockup("Fixture mission"), stats: [{ value: "100", valueEs: "", label: "Sample number" }] },
   resources: { ...secondary("Fixture resources"), writtenGuidesHeading: "Written guides" },
   membership: { ...secondary("Fixture membership"), hubCards: [{ title: "External membership", url: "https://example.com/membership", icon: image }] },
   involved: {
     ...secondary("Fixture get involved"), topImage: image,
-    jumpCards: { heading: "How to help", cards: ["membership", "volunteer", "chapters", "donate"].map((id) => ({ title: id, image, linkCta: link(`#${id}`) })) },
-    membershipLockup: lockup("Membership"), volunteerLockup: lockup("Volunteer"), chaptersLockup: lockup("Chapters"), donateLockup: lockup("Donate"),
+    jumpCards: { heading: "How to help", cards: ["membership", "volunteer", "donate"].map((id) => ({ title: id, image, linkCta: link(`#${id}`) })) },
+    membershipLockup: lockup("Membership"), volunteerLockup: lockup("Volunteer"), donateLockup: lockup("Donate"),
     membershipForm: { formSrc: "https://act.rebuild.us/membership/embed", fundraiseUpCampaignId: "MOCK-MEMBER", heading: "Member signup" },
     volunteerForm: { formSrc: "https://act.rebuild.us/volunteer/embed?existing=1", fundraiseUpCampaignId: "MOCK-VOLUNTEER", heading: "Volunteer signup" },
-    selectedPartnersCarousel: { heading: "Selected partners", partners },
   },
   newsroom: {
-    ...secondary("Fixture newsroom"), latestHeading: "Latest", socialHeading: "Social", pressHeading: "Press",
+    ...secondary("Fixture newsroom"), latestHeading: "Latest", pressHeading: "Press",
     archiveHeroHeadline: "Fixture archive", latestArchiveCtaLabel: "All latest stories", archiveHeading: "Browse archive", backToNewsroomLabel: "Back to newsroom",
     seo: { metaTitle: "Fixture newsroom meta", metaDescription: "Fixture newsroom description" },
     archiveSeo: { metaTitle: "Fixture archive meta", metaDescription: "Fixture archive description" },

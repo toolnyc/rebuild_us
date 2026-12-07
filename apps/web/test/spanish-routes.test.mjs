@@ -7,7 +7,7 @@ const origin = "https://www.rebuild.us";
 const file = (path) => new URL(`../dist${path.replace(/\/$/, "")}/index.html`, import.meta.url);
 const read = (path) => readFileSync(file(path), "utf8");
 const sitemap = readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
-const englishPaths = ["/", "/network", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive", "/privacy"];
+const englishPaths = ["/", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive", "/privacy"];
 if (fixture) englishPaths.push("/terms", "/donor-policy", "/accessibility", "/newsroom/archive/page/2",
   ...Array.from({ length: 11 }, (_, i) => `/newsroom/story-${i + 1}`));
 
@@ -76,7 +76,7 @@ if (fixture) {
       assert.deepEqual(storyRoutes(archive), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
       assert.deepEqual(storyRoutes(page2), [10, 11]);
       assert.match(page2, /(?:Page|Página) 2/);
-      for (const stream of ["social", "press"]) {
+      for (const stream of ["press"]) {
         const cards = [...newsroom.matchAll(new RegExp(`href="https://example.com/${stream}-(\\d+)" target="_blank" rel="noopener"`, "g"))];
         assert.deepEqual(cards.map((card) => Number(card[1])), [1, 2, 3]);
         assert.doesNotMatch(archive + page2, new RegExp(`example.com/${stream}`));
@@ -98,7 +98,7 @@ if (fixture) {
     assert.match(resources, /Fallback video/);
     const home = read("/es/");
     assert.match(home, /Fallback photo card/);
-    assert.match(home, /href="\/es\/network"/);
+    assert.match(home, /href="\/es\/resources"/);
     assert.match(home, /Reusable headline/);
     assert.match(home, /Fixture announcement/);
     assert.match(home, /Weather watch/);
@@ -119,15 +119,13 @@ if (fixture) {
     const html = read("/es/get-involved");
     assert.equal([...html.matchAll(/data-fundraise-up-campaign="MOCK-DONATE"/g)].length, 2);
     assert.match(html, /href="\/es\/get-involved#donate"/);
-    for (const anchor of ["membership", "volunteer", "chapters", "donate"]) {
+    for (const anchor of ["membership", "volunteer", "donate"]) {
       assert.match(html, new RegExp(`id="${anchor}"`));
       assert.match(html, new RegExp(`href="#${anchor}"`));
     }
     assert.match(html, /data-form-embed data-campaign-id="MOCK-MEMBER"/);
     assert.match(html, /data-form-embed data-campaign-id="MOCK-VOLUNTEER"/);
     assert.match(html, /volunteer\/embed\?existing=1&(?:amp;)?locale=es/);
-    assert.match(read("/"), /data-fundraise-up-campaign="MOCK-RELIEF"/);
-    assert.match(read("/"), /href="https:\/\/example.com\/campaign"/);
     assert.match(read("/membership-hub"), /href="https:\/\/example.com\/membership" target="_blank"/);
   });
 }

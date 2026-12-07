@@ -22,9 +22,6 @@ const { groups, locale, id } = Astro.props;
         <DocumentIcon section={guide.section} />
       </CompactCard>)}
       {group.kind === "news" && group.items.map((article) => <NewsArticleCard article={article} locale={locale} />)}
-      {group.kind === "partners" && group.items.map((partner) => <CompactCard title={partner.name} subtitle={partner.location} href={partner.url} external>
-        <EditorialImage image={partner.logo} decorative width={140} class="size-[70px] shrink-0 object-contain" />
-      </CompactCard>)}
       {group.kind === "hub" && group.items.map((card) => <CompactCard title={card.title} href={card.url} minHeight external>
         <EditorialImage image={card.icon} width={140} class="size-[70px] shrink-0 object-contain" />
       </CompactCard>)}

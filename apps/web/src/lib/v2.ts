@@ -18,28 +18,26 @@ export type Photo = { title: string; image: Image; linkCta: Link };
 export type Surface = { title: string; body: string; surface: "white" | "yellow" | "sage" | "orange"; linkCta?: Link };
 export type CardSection<T> = { heading: string; intro: string; cards: T[] };
 export type HeroSlide = { headline: string; subcopy?: string; image?: Image; linkCta?: Link; accent?: string };
-export type Campaign = { title: string; status: string; location: string; description: Copy; image: Image; ctaLabel: string; ctaUrl?: string; fundraiseUpCampaignId?: string };
 export type Partner = { name: string; logo: Image; photo?: Image; location: string; category: string; url?: string };
 export type Guide = { title: string; section: "disaster-tipsheets" | "survivors-communities" | "fema-government" | "insurance"; fileUrl?: string };
 export type Video = { title: string; youtubeUrl: string };
 export type Group = { heading?: string; intro?: string | Copy; cta?: Link; empty?: string } &
-  ({ kind: "guides"; items: Guide[] } | { kind: "news"; items: Article[] } | { kind: "partners"; items: Partner[] } |
+  ({ kind: "guides"; items: Guide[] } | { kind: "news"; items: Article[] } |
   { kind: "hub"; items: { title: string; url: string; icon?: Image }[] });
 export type Seo = { metaTitle?: string; metaDescription?: string; socialImage?: Image };
-export type Stream = "latest" | "social" | "press";
+export type Stream = "latest" | "press";
 export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
 type SharedPage = { seo?: Seo; signupHeading?: string; signupSubcopy?: string };
 type Secondary = SharedPage & { heroHeadline?: string; heroSubcopy?: string; taglineMarquee?: string; bottomImage?: Image };
 export type Utility = Secondary & { navigationLabel: string; title: string; slug: string; intro?: Copy; sections?: Lockup[]; contactHeading?: string; contactBody?: Copy; contactCta?: Link; legacyBody?: Copy };
 type Data = {
   settings?: Settings;
-  home?: SharedPage & { heroSlides?: HeroSlide[]; headlineStatement?: Copy; headlineSupport?: string; photoCardsSection?: CardSection<Photo>; fundraisingHeading?: string; fundraisingIntro?: string; featuredCampaigns?: Campaign[]; resourcesHeading?: string; resourcesIntro?: string | Copy; featuredGuides?: Guide[]; midImage?: Image; surfaceCardsSection?: CardSection<Surface> };
+  home?: SharedPage & { heroSlides?: HeroSlide[]; headlineStatement?: Copy; headlineSupport?: string; photoCardsSection?: CardSection<Photo>; resourcesHeading?: string; resourcesIntro?: string | Copy; featuredGuides?: Guide[]; midImage?: Image; surfaceCardsSection?: CardSection<Surface> };
   splash?: { heroHeadline?: string; heroHeadlineAccent?: string; heroSubcopy?: string; heroImage?: Image; heroImageCaption?: string; aboutStatement?: Copy; aboutSupport?: string; foundingCtaHeadline?: string; foundingCtaSubcopy?: string; resourcesHeadline?: string; resourcesSubcopy?: Copy; featuredResources?: Guide[]; getInvolvedCopy?: string; getInvolvedFinePrint?: string };
-  network?: Secondary & { topImage?: Image; midImage?: Image; missionLockup?: Lockup; stats?: { value: string; label: string }[]; headlineSection?: { heading: Copy; support?: string }; partnersIntroLockup?: Lockup; joinLockup?: Lockup };
   resources?: Secondary & { title?: string; writtenGuidesHeading?: string; writtenGuidesSubcopy?: string; videoLibraryHeading?: string; newsletterCopy?: string; newsletterFinePrint?: string };
   membership?: Secondary & { cardsHeading?: string; hubCards?: { icon?: Image; title: string; url: string }[] };
-  involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipLockup?: Lockup; volunteerLockup?: Lockup; chaptersLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateForm?: Embed; donateImage?: Image; selectedPartnersCarousel?: { heading: string; intro: string; partners: Partner[] } };
-  newsroom?: Secondary & { latestHeading?: string; socialHeading?: string; pressHeading?: string; latestArchiveCtaLabel?: string; archiveHeroHeadline?: string; archiveHeroSubcopy?: string; archiveHeading?: string; backToNewsroomLabel?: string; archiveSeo?: Seo };
+  involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
+  newsroom?: Secondary & { latestHeading?: string; pressHeading?: string; latestArchiveCtaLabel?: string; archiveHeroHeadline?: string; archiveHeroSubcopy?: string; archiveHeading?: string; backToNewsroomLabel?: string; archiveSeo?: Seo };
   legacyPrivacy?: { title: string; body: Copy };
   utility: Utility[]; articles: Article[]; partners: Partner[]; guides: Guide[]; videos: Video[];
 };
@@ -47,12 +45,11 @@ type Data = {
 const guideFields = `..., "fileUrl": file.asset->url, "fileUrlEs": fileEs.asset->url`;
 const query = `{
   "settings": *[_id == "siteSettings" && _type == "siteSettings"][0],
-  "home": *[_id == "homePage" && _type == "homePage"][0]{..., featuredCampaigns[]->, featuredGuides[]->{${guideFields}}},
+  "home": *[_id == "homePage" && _type == "homePage"][0]{..., featuredGuides[]->{${guideFields}}},
   "splash": *[_id == "splashPage" && _type == "splashPage"][0]{..., featuredResources[]->{${guideFields}}},
-  "network": *[_id == "networkPage" && _type == "networkPage"][0],
   "resources": *[_id == "resourcesPage" && _type == "resourcesPage"][0],
   "membership": *[_id == "membershipHubPage" && _type == "membershipHubPage"][0],
-  "involved": *[_id == "getInvolvedPage" && _type == "getInvolvedPage"][0]{..., selectedPartnersCarousel{..., partners[]->}},
+  "involved": *[_id == "getInvolvedPage" && _type == "getInvolvedPage"][0],
   "newsroom": *[_id == "newsroomPage" && _type == "newsroomPage"][0],
   "legacyPrivacy": *[_id == "privacyPage" && _type == "privacyPage"][0],
   "utility": *[_type == "utilityPage"] | order(_id asc){..., "slug": slug.current},

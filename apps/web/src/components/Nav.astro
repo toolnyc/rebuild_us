@@ -15,7 +15,6 @@ const other = locale === "en" ? "es" : "en";
     <button type="button" data-menu-toggle class="rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
       <ul class="flex flex-col items-start gap-4 lg:flex-row lg:items-center">
-        <li><a class="hover:underline" href={localePath(nav.network.path, locale)}>{nav.network.label}</a></li>
         {[nav.help, nav.involved].map((group) => <li class="relative">
           <details data-nav-group>
             <summary class="cursor-pointer hover:underline">{group.label}</summary>
