@@ -186,55 +186,6 @@ const linkLike = (name: string, title: string) =>
 export const linkCta = linkLike("linkCta", "Link");
 export const contactCta = linkLike("contactCta", "Contact CTA");
 
-export const actionCta = defineType({
-  name: "actionCta",
-  title: "Action",
-  type: "object",
-  groups: contentGroups,
-  fields: [
-    ...textPair("label", "Label", "string", true),
-    defineField({
-      name: "url",
-      title: "Link URL",
-      type: "string",
-      description: "Use this or the Fundraise Up campaign ID, not both.",
-      validation: (r) =>
-        r.custom((value, ctx) => {
-          const parent = ctx.parent as { fundraiseUpCampaignId?: string } | undefined;
-          const one = exactlyOne(
-            value,
-            parent?.fundraiseUpCampaignId,
-            "Set exactly one of Link URL or Fundraise Up campaign ID",
-          );
-          return one === true ? linkTarget(value) : one;
-        }),
-    }),
-    defineField({
-      name: "urlEs",
-      title: "Link URL (Español)",
-      type: "string",
-      group: "es",
-      validation: (r) => r.custom((value, ctx) =>
-        value?.trim() && (ctx.parent as { fundraiseUpCampaignId?: string } | undefined)?.fundraiseUpCampaignId
-          ? "Remove the translated URL when using a campaign" : linkTarget(value)),
-    }),
-    defineField({
-      name: "fundraiseUpCampaignId",
-      title: "Fundraise Up campaign ID",
-      type: "string",
-      validation: (r) =>
-        r.custom((value, ctx) => {
-          const parent = ctx.parent as { url?: string } | undefined;
-          return exactlyOne(
-            value,
-            parent?.url,
-            "Set exactly one of Link URL or Fundraise Up campaign ID",
-          );
-        }),
-    }),
-  ],
-});
-
 export const heroSlide = defineType({
   name: "heroSlide",
   title: "Hero slide",
@@ -343,18 +294,6 @@ export const lockup48 = defineType({
     defineField({ name: "linkCta", title: "Link", type: "linkCta" }),
   ],
   preview: { select: { title: "heading" } },
-});
-
-export const statItem = defineType({
-  name: "statItem",
-  title: "Stat",
-  type: "object",
-  groups: contentGroups,
-  fields: [
-    ...textPair("value", "Value", "string", true),
-    ...textPair("label", "Label", "text", true),
-  ],
-  preview: { select: { title: "value", subtitle: "label" } },
 });
 
 export const formConfig = defineType({

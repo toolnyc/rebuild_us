@@ -85,8 +85,8 @@ async function main() {
   const timestamp = new Date().toISOString().replaceAll(":", "-");
   const dir = await mkdtemp(join(tmpdir(), `rebuild-v2-${dataset}-${timestamp}-`));
   const types = [
-    "siteSettings", "homePage", "networkPage", "resourcesPage", "membershipHubPage", "getInvolvedPage",
-    "newsroomPage", "utilityPage", "campaign", "partner", "newsArticle", "resourceGuide", "resourceVideo",
+    "siteSettings", "homePage", "resourcesPage", "membershipHubPage", "getInvolvedPage",
+    "newsroomPage", "utilityPage", "partner", "newsArticle", "resourceGuide", "resourceVideo",
     "aboutPage", "newsPage", "contactPage", "caseStudiesPage", "memberPortalPage", "splashPage", "privacyPage",
   ];
   const source = await client.fetch(`*[_type in $types] | order(_id asc)`, { types });

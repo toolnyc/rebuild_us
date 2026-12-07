@@ -29,7 +29,6 @@ export default defineConfig({
                   .title("Pages")
                   .items([
                     singleton(S, "homePage", "Home"),
-                    singleton(S, "networkPage", "Network"),
                     singleton(S, "resourcesPage", "Resources"),
                     singleton(S, "membershipHubPage", "Membership Hub"),
                     singleton(S, "getInvolvedPage", "Get Involved"),
@@ -38,16 +37,7 @@ export default defineConfig({
                   ]),
               ),
             S.divider(),
-            S.listItem()
-              .title("Network")
-              .child(
-                S.list()
-                  .title("Network")
-                  .items([
-                    S.documentTypeListItem("partner").title("Partners"),
-                    S.documentTypeListItem("campaign").title("Campaigns"),
-                  ]),
-              ),
+            S.documentTypeListItem("partner").title("Partners"),
             S.documentTypeListItem("newsArticle").title("News Articles"),
             S.divider(),
             S.listItem()

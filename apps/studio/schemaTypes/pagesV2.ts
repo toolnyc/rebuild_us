@@ -53,9 +53,6 @@ export const homePage = defineType({
       }),
     ]),
     midImageField(),
-    ...textPair("fundraisingHeading", "Fundraising heading", "string", true),
-    ...textPair("fundraisingIntro", "Fundraising intro", "text", true),
-    refList("featuredCampaigns", "Featured campaigns", "campaign"),
     ...textPair("resourcesHeading", "Resources heading", "string", true),
     ...bodyPair("resourcesIntro", "Resources intro"),
     refList("featuredGuides", "Featured guides", "resourceGuide"),
@@ -74,37 +71,6 @@ export const homePage = defineType({
     seoField(),
   ],
   preview: { prepare: () => ({ title: "Home" }) },
-});
-
-export const networkPage = defineType({
-  name: "networkPage",
-  title: "Network",
-  type: "document",
-  groups: contentGroups,
-  fields: [
-    topImageField(),
-    midImageField(),
-    bottomImageField(),
-    ...textPair("taglineMarquee", "Tagline marquee"),
-    defineField({ name: "missionLockup", title: "Mission lockup", type: "lockup48" }),
-    defineField({
-      name: "stats",
-      title: "Stats",
-      type: "array",
-      of: [{ type: "statItem" }],
-      validation: (r) => r.length(3),
-    }),
-    defineField({ name: "headlineSection", title: "Headline", type: "headlineSection" }),
-    defineField({
-      name: "partnersIntroLockup",
-      title: "Partners intro lockup",
-      type: "lockup48",
-    }),
-    defineField({ name: "joinLockup", title: "Join lockup", type: "lockup48" }),
-    ...signupOverrides(),
-    seoField(),
-  ],
-  preview: { prepare: () => ({ title: "Network" }) },
 });
 
 export const membershipHubPage = defineType({
@@ -156,7 +122,7 @@ export const membershipHubPage = defineType({
 });
 
 // Each jump card must link to its matching section anchor, in order.
-const JUMP_ANCHORS = ["#membership", "#volunteer", "#chapters", "#donate"];
+const JUMP_ANCHORS = ["#membership", "#volunteer", "#donate"];
 
 export const getInvolvedPage = defineType({
   name: "getInvolvedPage",
@@ -177,7 +143,7 @@ export const getInvolvedPage = defineType({
         type: "array",
         of: [{ type: "photoCard" }],
         validation: (r) =>
-          r.length(4).custom((cards: unknown) => {
+          r.length(3).custom((cards: unknown) => {
             const list = (cards ?? []) as Array<{ linkCta?: { url?: string; urlEs?: string } }>;
             return JUMP_ANCHORS.every((anchor, i) => {
               const link = list[i]?.linkCta;
@@ -192,15 +158,8 @@ export const getInvolvedPage = defineType({
     defineField({ name: "membershipForm", title: "Membership form", type: "formConfig" }),
     defineField({ name: "volunteerLockup", title: "Volunteer lockup", type: "lockup48" }),
     defineField({ name: "volunteerForm", title: "Volunteer form", type: "formConfig" }),
-    defineField({ name: "chaptersLockup", title: "Chapters lockup", type: "lockup48" }),
-    sectionObject("selectedPartnersCarousel", "Selected partners carousel", [
-      ...textPair("heading", "Heading", "string", true),
-      ...textPair("intro", "Intro", "text"),
-      refList("partners", "Partners", "partner"),
-    ]),
     defineField({ name: "donateLockup", title: "Donate lockup", type: "lockup48" }),
     defineField({ name: "donateImage", title: "Donate image", type: "editorialImage" }),
-    defineField({ name: "donateForm", title: "Donate form", type: "formConfig" }),
     ...signupOverrides(),
     seoField(),
   ],
@@ -217,7 +176,6 @@ export const newsroomPage = defineType({
     ...textPair("heroSubcopy", "Hero subcopy", "text", true),
     ...textPair("taglineMarquee", "Tagline marquee", "string", true),
     ...textPair("latestHeading", "Latest heading", "string", true),
-    ...textPair("socialHeading", "Social heading", "string", true),
     ...textPair("pressHeading", "Press heading", "string", true),
     ...textPair("latestArchiveCtaLabel", "Latest archive CTA label", "string", true),
     ...textPair("archiveHeroHeadline", "Archive hero headline", "string", true),

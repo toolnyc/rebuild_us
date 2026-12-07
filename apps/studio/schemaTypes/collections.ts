@@ -13,68 +13,6 @@ const orderingByOrder = {
   by: [{ field: "order", direction: "asc" as const }],
 };
 
-export const campaign = defineType({
-  name: "campaign",
-  title: "Campaign",
-  type: "document",
-  groups: contentGroups,
-  orderings: [orderingByOrder],
-  fields: [
-    ...textPair("title", "Title", "string", true),
-    ...textPair("status", "Status", "string", true),
-    ...textPair("location", "Location", "string", true),
-    ...bodyPair("description", "Description", true),
-    defineField({
-      name: "image",
-      title: "Image",
-      type: "editorialImage",
-      validation: (r) => r.required(),
-    }),
-    ...textPair("ctaLabel", "CTA label", "string", true),
-    defineField({
-      name: "fundraiseUpCampaignId",
-      title: "Fundraise Up campaign ID",
-      type: "string",
-      description: "Opens the checkout popup. Set this or CTA URL, not both.",
-      validation: (r) =>
-        r.custom((value, ctx) => {
-          const doc = ctx.document as { ctaUrl?: string } | undefined;
-          return exactlyOne(
-            value,
-            doc?.ctaUrl,
-            "Set exactly one of Fundraise Up campaign ID or CTA URL",
-          );
-        }),
-    }),
-    defineField({
-      name: "ctaUrl",
-      title: "CTA URL",
-      type: "string",
-      description: "Link target. Set this or Fundraise Up campaign ID, not both.",
-      validation: (r) =>
-        r.custom((value, ctx) => {
-          const doc = ctx.document as { fundraiseUpCampaignId?: string } | undefined;
-          const one = exactlyOne(
-            value,
-            doc?.fundraiseUpCampaignId,
-            "Set exactly one of Fundraise Up campaign ID or CTA URL",
-          );
-          return one === true ? linkTarget(value) : one;
-        }),
-    }),
-    defineField({
-      name: "ctaUrlEs",
-      title: "CTA URL (Español)",
-      type: "string",
-      group: "es",
-      validation: (r) => r.custom((value, ctx) => value?.trim() && ctx.document?.fundraiseUpCampaignId
-        ? "Remove the translated URL when using a campaign" : linkTarget(value)),
-    }),
-    defineField({ name: "order", title: "Order", type: "number" }),
-  ],
-  preview: { select: { title: "title", subtitle: "status" } },
-});
-
 export const partner = defineType({
   name: "partner",
   title: "Partner",
@@ -152,7 +90,6 @@ export const newsArticle = defineType({
       options: {
         list: [
           { title: "Latest (story page)", value: "latest" },
-          { title: "Social (external link)", value: "social" },
           { title: "Press (external link)", value: "press" },
         ],
         layout: "radio",

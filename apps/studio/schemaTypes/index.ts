@@ -13,7 +13,6 @@ import { resourceGuide, resourceVideo } from "./resources";
 import { sharePage } from "./sharePage";
 import {
   contactCta,
-  actionCta,
   editorialImage,
   formConfig,
   headlineSection,
@@ -23,11 +22,9 @@ import {
   lockup48,
   photoCard,
   seo,
-  statItem,
   surfaceCard,
 } from "./shared";
 import {
-  campaign,
   newsArticle,
   partner,
   utilityPage,
@@ -36,7 +33,6 @@ import {
   getInvolvedPage,
   homePage,
   membershipHubPage,
-  networkPage,
   newsroomPage,
 } from "./pagesV2";
 
@@ -61,24 +57,20 @@ export const schemaTypes = [
   seo,
   linkCta,
   contactCta,
-  actionCta,
   heroSlide,
   surfaceCard,
   photoCard,
   lockup48,
   formConfig,
-  statItem,
   headlineSection,
 
   // V2 singletons (fixed document IDs)
   homePage,
-  networkPage,
   membershipHubPage,
   getInvolvedPage,
   newsroomPage,
 
   // V2 collections
-  campaign,
   partner,
   newsArticle,
   utilityPage,
