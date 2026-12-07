@@ -1,4 +1,6 @@
 ---
+import Section from "./layout/Section.astro";
+import Container from "./layout/Container.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "./Nav.astro";
 import Button from "./Button.astro";
@@ -83,7 +85,7 @@ const destination = announcementUrl === "#join" && home ? "/get-involved#members
       <Hero slides={slides} locale={locale} previous={previous} next={next} />
       <Marquee items={watching} label={t("watchingLabel", "Currently watching →")} />
       <HeadlineSection statement={home?.headlineStatement ?? splash?.aboutStatement} support={home?.headlineSupport ?? splash?.aboutSupport} locale={locale} />
-      <CardGridSection variant="photo" columns={3} section={home?.photoCardsSection} locale={locale} />
+      <CardGridSection variant="photo" section={home?.photoCardsSection} locale={locale} />
       {(home?.resourcesHeading || home?.featuredGuides?.length || splash?.featuredResources?.length) && <GroupedCardGrid id="resources" locale={locale} groups={[{
         kind: "guides", heading: home?.resourcesHeading ?? splash?.resourcesHeadline,
         intro: home?.resourcesIntro ?? splash?.resourcesSubcopy,
@@ -91,17 +93,17 @@ const destination = announcementUrl === "#join" && home ? "/get-involved#members
         cta: { label: t("navResources", "Resources"), url: "/resources" },
       }]} />}
       <FullBleedImage image={home?.midImage} />
-      <CardGridSection variant="surface" columns={3} section={home?.surfaceCardsSection} locale={locale} />
+      <CardGridSection variant="surface" section={home?.surfaceCardsSection} locale={locale} />
       {!home && <FormEmbed id="join" heading={splash?.foundingCtaHeadline} subcopy={splash?.foundingCtaSubcopy}
         formSrc={t("foundingMemberFormSrc")} fundraiseUpCampaignId={t("fundraiseUpCampaignId")} locale={locale} />}
     </>}
     {isResources && <>
       <PageHero title={title} subcopy={resources?.heroSubcopy} locale={locale} />
       <Marquee items={tagline(resources?.taglineMarquee)} />
-      <div class="mx-auto max-w-7xl px-6 pt-12">
+      <Container class="pt-12">
         {resources?.writtenGuidesHeading && <h2 class="ty-h2">{resources.writtenGuidesHeading}</h2>}
         {resources?.writtenGuidesSubcopy && <p class="ty-lead mt-4">{resources.writtenGuidesSubcopy}</p>}
-      </div>
+      </Container>
       <GroupedCardGrid groups={guideGroups} id="guides" locale={locale} />
       <VideoLibrary heading={resources?.videoLibraryHeading} videos={site.videos} playLabel={t("videoPlay", "Play video:")} />
       <FullBleedImage image={resources?.bottomImage} />
@@ -116,7 +118,7 @@ const destination = announcementUrl === "#join" && home ? "/get-involved#members
       <FullBleedImage image={involved?.topImage} eager />
       <Marquee items={tagline(involved?.taglineMarquee)} />
       <PageHero title={title} subcopy={involved?.heroSubcopy} locale={locale} />
-      <CardGridSection variant="photo" columns={3} section={involved?.jumpCards} locale={locale} />
+      <CardGridSection variant="photo" section={involved?.jumpCards} locale={locale} />
       <Lockup48 {...involved?.membershipLockup} id="membership" locale={locale} />
       <FormEmbed {...involved?.membershipForm} locale={locale} />
       <Lockup48 {...involved?.volunteerLockup} id="volunteer" locale={locale} />
@@ -151,19 +153,19 @@ const destination = announcementUrl === "#join" && home ? "/get-involved#members
       <FullBleedImage image={article.heroImage} eager />
       <Marquee items={watching} label={t("watchingLabel", "Currently watching →")} />
       <PageHero title={title} category={article.category} publishedAt={article.publishedAt} author={article.author} locale={locale} />
-      <div class="v2-container max-w-4xl v2-prose ty-body">
+      <Section block="article-body" pad="tight"><div class="v2-prose ty-body">
         <RichText value={article.body} locale={locale} />
         <ShareLinks url={seo.canonicalUrl} label={t("shareLabel", "Share")} copy={t("shareCopy", "Copy link")} copied={t("shareCopied", "Copied")} failed={t("shareFailed", "Could not copy the link")} />
-      </div>
+      </div></Section>
     </article>}
     {utility && <>
       <PageHero title={title} subcopy={utility.heroSubcopy} locale={locale} />
       <Marquee items={tagline(utility.taglineMarquee)} />
-      <div class="v2-container">
+      <Section block="prose">
         {(utility.intro || utility.legacyBody) && <div class="v2-prose ty-body mb-8 max-w-3xl"><RichText value={utility.intro ?? utility.legacyBody} locale={locale} /></div>}
         {utility.sections?.map((section) => <Lockup48 {...section} compact locale={locale} />)}
         <Lockup48 heading={utility.contactHeading} body={utility.contactBody} linkCta={utility.contactCta} compact locale={locale} />
-      </div>
+      </Section>
       <FullBleedImage image={utility.bottomImage} />
     </>}
     <FormEmbed heading={page?.signupHeading ?? t("defaultSignupHeading")}

@@ -7,7 +7,7 @@ import type { Partner } from "../../lib/v2";
 interface Props { heading?: string; intro?: string; partners?: Partner[]; previous: string; next: string; surface?: SurfaceName }
 const { heading, intro, partners = [], previous, next, surface = "base" } = Astro.props;
 ---
-{partners.filter(Boolean).length > 0 && <Section surface={surface} class="v2-container" data-photo-carousel>
+{partners.filter(Boolean).length > 0 && <Section block="logo-carousel" pad="tight" surface={surface} data-photo-carousel>
   <SectionHeader heading={heading} intro={intro} />
   <div class="mb-4 flex justify-end gap-3" data-carousel-controls hidden>
     <button type="button" class="rounded-[var(--radius)] border px-4 py-2" data-scroll="-1">{previous}</button>

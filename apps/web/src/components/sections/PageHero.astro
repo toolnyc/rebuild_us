@@ -1,21 +1,26 @@
 ---
 import Section from "../layout/Section.astro";
+import Grid from "../layout/Grid.astro";
+import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 import { formatDate, type Locale } from "../../lib/v2";
 
 interface Props { title: string; subcopy?: string; category?: string; publishedAt?: string; author?: string; locale: Locale; surface?: SurfaceName }
 const { title, subcopy, category, publishedAt, author, locale, surface = "brand" } = Astro.props;
+const hasAside = Astro.slots.has("aside");
+const columns = hasAside ? spans.heroAside : spans.hero;
 ---
-<Section as="header" surface={surface}>
-  <div class="v2-container grid gap-8 md:grid-cols-12 md:items-end">
-    <div class="md:col-span-8">
+<Section as="header" block="secondary-hero" pad="loose" surface={surface}>
+  <Grid class="items-end">
+    <div class={columns[0]}>
       {category && <p class="ty-eyebrow mb-4">{category}</p>}
       <h1 class="ty-display">{title}</h1>
-      {subcopy && <p class="ty-lead mt-6 max-w-2xl">{subcopy}</p>}
+      {subcopy && <p class="ty-lead mt-6">{subcopy}</p>}
     </div>
-    {(publishedAt || author) && <div class="ty-caption md:col-span-4">
+    {(publishedAt || author) && <div class:list={["ty-caption", columns[1]]}>
       {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
       {author && <p>{author}</p>}
     </div>}
-  </div>
+    {hasAside && <div class={columns[1]}><slot name="aside" /></div>}
+  </Grid>
 </Section>

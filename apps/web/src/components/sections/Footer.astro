@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import Section from "../layout/Section.astro";
+import Container from "../layout/Container.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import Logo from "../Logo.astro";
 import RichText from "../RichText.astro";
@@ -18,8 +19,8 @@ const columns = [
   { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
 ];
 ---
-<Section as="footer" surface={surface} class="relative pt-6 shape-notch">
-  <div class="v2-container space-y-8">
+<Section as="footer" block="footer" pad={false} bleed surface={surface} class="relative shape-notch">
+  <Container inset="nav" class="space-y-8 py-(--section-pad)">
     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <a href={localePath("/", locale)}><Logo /></a>
@@ -44,5 +45,5 @@ const columns = [
       <div class="v2-prose"><RichText value={settings?.footerLegalDisclosure} locale={locale} /></div>
       <p>© 2026 Rebuild — The National Disaster Survivors Association</p>
     </div>
-  </div>
+  </Container>
 </Section>

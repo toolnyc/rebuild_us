@@ -1,5 +1,6 @@
 ---
 import Section from "./layout/Section.astro";
+import Container from "./layout/Container.astro";
 import type { SurfaceName } from "../lib/surfaces";
 import Button from "./Button.astro";
 import Logo from "./Logo.astro";
@@ -11,8 +12,8 @@ const t = ui(settings);
 const nav = navigation(t);
 const other = locale === "en" ? "es" : "en";
 ---
-<Section as="header" surface={surface} class="relative border-b border-line">
-  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+<Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b border-line">
+  <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-3">
     <a href={localePath("/", locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
@@ -30,7 +31,7 @@ const other = locale === "en" ? "es" : "en";
         {settings?.donateCampaignId && <li><Button fundraiseUpCampaignId={settings.donateCampaignId} size="sm">{t("donateLabel", "Donate")}</Button></li>}
       </ul>
     </nav>
-  </div>
+  </Container>
 </Section>
 <style>
   [data-menu-toggle] { display: none; }

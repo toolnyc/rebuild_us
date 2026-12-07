@@ -1,24 +1,26 @@
 ---
 import SectionHeader from "./SectionHeader.astro";
 import Section from "../layout/Section.astro";
+import Grid from "../layout/Grid.astro";
+import { spans } from "../../lib/layout";
 import EditorialImage from "../EditorialImage.astro";
 import Button from "../Button.astro";
 import { internalLink, type CardSection, type Locale, type Photo, type Surface } from "../../lib/v2";
 import { cardSurface, type SurfaceName } from "../../lib/surfaces";
-type Props = { locale: Locale; columns: 3 | 4; surface?: SurfaceName } & ({ variant: "photo"; section?: CardSection<Photo> } | { variant: "surface"; section?: CardSection<Surface> });
+type Props = { locale: Locale; surface?: SurfaceName } & ({ variant: "photo"; section?: CardSection<Photo> } | { variant: "surface"; section?: CardSection<Surface> });
 const props = Astro.props;
-const { locale, columns, section, surface = "base" } = props;
+const { locale, variant, section, surface = "base" } = props;
 ---
-{section && <Section surface={surface} class="v2-container">
+{section && <Section block={variant === "photo" ? "photo-cards" : "card-block"} surface={surface}>
   <SectionHeader heading={section.heading} intro={section.intro} />
-  <div class:list={["grid gap-5 sm:grid-cols-2", columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
-    {props.variant === "photo" ? props.section?.cards?.map((card) => <a href={internalLink(card.linkCta.url, locale)} data-surface="inverse" class="group relative flex min-h-[300px] items-end overflow-hidden rounded-[var(--radius)] p-5">
-      <EditorialImage image={card.image} width={800} ratio={1.2} sizes="(min-width: 1024px) 400px, 100vw" class="absolute inset-0 size-full object-cover" />
+  <Grid>
+    {props.variant === "photo" ? props.section?.cards?.map((card) => <article data-surface="inverse" class:list={[spans.thirds[0], "relative flex min-h-[180px] items-end overflow-hidden rounded-[var(--radius)] p-6 lg:p-10"]}>
+      <EditorialImage image={card.image} width={800} ratio={413/180} sizes="(min-width: 1024px) 33vw, 100vw" class="absolute inset-0 size-full object-cover" />
       <span class="absolute inset-0 bg-linear-to-t from-scrim to-transparent"></span>
-      <span class="relative"><span class="ty-h3 block">{card.title}</span><span class="ty-caption group-hover:underline">{card.linkCta.label}</span></span>
-    </a>) : props.section?.cards?.map((card) => <article data-surface={cardSurface[card.surface]} class:list={["space-y-4 rounded-[var(--radius)] p-6", cardSurface[card.surface] === "base" && "border border-line"]}>
+      <Button variant="secondary" class="after:absolute after:inset-0" href={internalLink(card.linkCta.url, locale)}>{card.title}</Button>
+    </article>) : props.section?.cards?.map((card) => <article data-surface={cardSurface[card.surface]} class:list={[spans.thirds[0], "min-h-[300px] space-y-4 rounded-[var(--radius)] p-6 lg:p-10", cardSurface[card.surface] === "base" && "border border-line"]}>
       <h3 class="ty-h3">{card.title}</h3><p class="ty-body">{card.body}</p>
       {card.linkCta && <Button variant="outline" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
     </article>)}
-  </div>
+  </Grid>
 </Section>}

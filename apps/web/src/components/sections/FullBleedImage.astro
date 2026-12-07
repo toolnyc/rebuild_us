@@ -1,12 +1,13 @@
 ---
 import Section from "../layout/Section.astro";
+import Container from "../layout/Container.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import EditorialImage from "../EditorialImage.astro";
 import type { Image } from "../../lib/v2";
 interface Props { image?: Image; eager?: boolean; surface?: SurfaceName }
 const { image, eager, surface = "base" } = Astro.props;
 ---
-{image?.asset?._ref && <Section as="figure" surface={surface}>
-  <EditorialImage image={image} width={2400} ratio={2.4} sizes="100vw" eager={eager} class="h-[360px] w-full object-cover sm:h-[480px] lg:h-[600px]" />
-  {image.caption && <figcaption class="ty-caption mx-auto max-w-7xl px-6 py-2">{image.caption}</figcaption>}
+{image?.asset?._ref && <Section as="figure" block="full-bleed" pad={false} bleed surface={surface} class="relative">
+  <EditorialImage image={image} width={2400} ratio={2.4} sizes="100vw" eager={eager} class="h-(--bleed-h) w-full object-cover" />
+  {image.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil py-2"><Container>{image.caption}</Container></figcaption>}
 </Section>}

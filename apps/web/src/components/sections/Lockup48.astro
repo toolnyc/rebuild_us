@@ -1,5 +1,7 @@
 ---
 import Section from "../layout/Section.astro";
+import Grid from "../layout/Grid.astro";
+import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 import Button from "../Button.astro";
 import RichText from "../RichText.astro";
@@ -7,12 +9,17 @@ import { internalLink, type Locale, type Lockup } from "../../lib/v2";
 interface Props extends Partial<Lockup> { locale: Locale; compact?: boolean; id?: string; surface?: SurfaceName }
 const { heading, body, headingSize = "h2", bodyScale = "body", linkCta, locale, compact, id, surface = "base" } = Astro.props;
 const Heading = headingSize;
+const Wrapper = compact ? "div" : Section;
 ---
-{(heading || body || id || Astro.slots.has("default")) && <Section surface={surface} id={id} class:list={["grid scroll-mt-28 gap-6 md:grid-cols-12", compact ? "border-t border-line py-8" : "v2-container"]}>
-  {heading && <Heading class:list={[`ty-${headingSize}`, "md:col-span-4"]}>{heading}</Heading>}
-  <div class:list={["v2-prose md:col-span-8 md:col-start-5", bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
-    <RichText value={body} locale={locale} />
-    {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}
-    <slot />
-  </div>
-</Section>}
+{(heading || body || id || Astro.slots.has("default")) && <Wrapper {...(compact
+  ? { class: "border-t border-line py-8" }
+  : { block: "lockup", surface, id, class: "scroll-mt-28" })}>
+  <Grid>
+    {heading && <Heading class:list={[`ty-${headingSize}`, spans.lockup[0]]}>{heading}</Heading>}
+    <div class:list={["v2-prose", spans.lockup[1], bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
+      <RichText value={body} locale={locale} />
+      {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}
+      <slot />
+    </div>
+  </Grid>
+</Wrapper>}

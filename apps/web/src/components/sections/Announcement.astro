@@ -11,8 +11,8 @@ interface Props {
 const { text, ctaLabel, destination = '#join', surface = "alert" } = Astro.props;
 ---
 
-<Section as="div" surface={surface} data-announcement>
-  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-1.5 text-center font-body text-xs sm:px-6 sm:py-2 sm:text-sm">
+<Section as="div" block="timely-line" pad={false} surface={surface} data-announcement>
+  <div class="flex min-h-(--bar-h) flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 text-center font-body text-xs sm:text-sm">
     <span>{text}</span>
     {
       ctaLabel && (

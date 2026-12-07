@@ -7,19 +7,19 @@ import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
 interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
 const { slides, locale, previous, next, surface = "brand" } = Astro.props;
 ---
-{slides.length > 0 && <Section surface={surface} data-hero-carousel>
-  {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2">
-    <div class="flex flex-col items-start justify-center gap-6 px-6 py-16 md:px-[8%]">
+{slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-hero-carousel>
+  {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2 xl:min-h-(--hero-h)">
+    <div class="flex flex-col items-start justify-center gap-6 px-(--page-margin) py-16">
       {index === 0 ? <h1 class="ty-display">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-display">{slide.headline}</h2>}
-      {slide.subcopy && <p class="ty-lead max-w-xl">{slide.subcopy}</p>}
+      {slide.subcopy && <p class="ty-lead">{slide.subcopy}</p>}
       {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
     </div>
-    <figure class="relative">
-      <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="h-full min-h-[320px] w-full object-cover" />
+    <figure class="relative min-h-80">
+      <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="absolute inset-0 size-full object-cover" />
       {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
     </figure>
   </div>)}
-  {slides.length > 1 && <div data-hero-controls hidden class="flex flex-wrap items-center justify-center gap-3 p-3">
+  {slides.length > 1 && <div data-hero-controls hidden class="absolute inset-x-0 bottom-0 mx-auto flex w-fit flex-wrap items-center justify-center gap-3 bg-veil p-3">
     <button type="button" data-direction="-1" class="rounded-[var(--radius)] border px-3 py-2">{previous}</button>
     {slides.map(({ headline }, i) => <button type="button" data-slide-index={i} aria-label={headline} aria-current={i === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-fg"></button>)}
     <button type="button" data-direction="1" class="rounded-[var(--radius)] border px-3 py-2">{next}</button>
