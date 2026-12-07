@@ -1,0 +1,14 @@
+---
+import Section from "../layout/Section.astro";
+import RichText from "../RichText.astro";
+import type { Copy, Locale } from "../../lib/v2";
+import type { SurfaceName } from "../../lib/surfaces";
+interface Props { block: "article-body" | "prose"; body?: Copy; locale: Locale; surface?: SurfaceName }
+const { block, body, locale, surface = "base" } = Astro.props;
+---
+{(body || Astro.slots.has("default")) && <Section block={block} pad={block === "article-body" ? "tight" : "default"} surface={surface}>
+  <div class="v2-prose ty-body">
+    <RichText value={body} locale={locale} />
+    <slot />
+  </div>
+</Section>}

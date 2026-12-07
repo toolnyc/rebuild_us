@@ -1,0 +1,17 @@
+---
+import Section from "../layout/Section.astro";
+import EditorialImage from "../EditorialImage.astro";
+import type { SurfaceName } from "../../lib/surfaces";
+import type { Image } from "../../lib/v2";
+interface Props { image: Image; heading: string; body: string; surface?: SurfaceName }
+const { image, heading, body, surface = "base" } = Astro.props;
+---
+<Section block="image-text" pad="tight" surface={surface}>
+  <div class="grid items-center gap-(--card-gap) md:grid-cols-[197px_minmax(0,1fr)]">
+    <EditorialImage image={image} width={400} ratio={1} class="aspect-square w-full max-w-[197px] object-cover" />
+    <div class="space-y-4">
+      <h2 class="ty-h2">{heading}</h2>
+      <p class="ty-lead whitespace-pre-line">{body}</p>
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,22 @@
+---
+import Section from "../layout/Section.astro";
+import SectionHeader from "./SectionHeader.astro";
+import Button from "../Button.astro";
+import type { SurfaceName } from "../../lib/surfaces";
+interface Props {
+  heading: string; intro: string;
+  cards: { title: string; note: string; ctaLabel: string; fundraiseUpCampaignId?: string }[];
+  surface?: SurfaceName;
+}
+const { heading, intro, cards, surface = "base" } = Astro.props;
+---
+{cards.length > 0 && <Section block="donate-cards" surface={surface}>
+  <SectionHeader heading={heading} intro={intro} />
+  <div class="grid gap-[60px] md:grid-cols-2">
+    {cards.map(({ title, note, ctaLabel, fundraiseUpCampaignId }) => <article class="flex min-h-[300px] flex-col items-start justify-between gap-5 rounded-[var(--radius)] border border-line p-6 lg:p-10">
+      <h3 class="ty-h3">{title}</h3>
+      <p class="ty-lead whitespace-pre-line">{note}</p>
+      {fundraiseUpCampaignId && <Button fundraiseUpCampaignId={fundraiseUpCampaignId}>{ctaLabel}</Button>}
+    </article>)}
+  </div>
+</Section>}

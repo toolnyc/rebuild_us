@@ -1,0 +1,25 @@
+---
+import Section from "../layout/Section.astro";
+import EditorialImage from "../EditorialImage.astro";
+import type { SurfaceName } from "../../lib/surfaces";
+import { formatDate, type Image, type Locale } from "../../lib/v2";
+interface Props { title: string; category: string; publishedAt: string; author?: string; image?: Image; locale?: Locale; surface?: SurfaceName }
+const { title, category, publishedAt, author, image, locale = "en", surface = "base" } = Astro.props;
+const hasImage = !!image?.asset?._ref;
+---
+<Section as="header" block="article-hero" pad={false} bleed surface={surface}>
+  <div class:list={["grid xl:min-h-[491px]", hasImage && "md:grid-cols-[818fr_622fr]"]}>
+    <div class="flex flex-col justify-end gap-6 px-(--page-margin) pt-(--section-pad-loose) pb-(--section-pad)">
+      <h1 class="ty-h2">{title}</h1>
+      {author && <p class="ty-lead">{author}</p>}
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <time class="ty-caption" datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>
+        <span class="ty-eyebrow rounded-[var(--radius)] bg-highlight px-2 py-1 text-highlight-fg">{category}</span>
+      </div>
+    </div>
+    {hasImage && <figure class="relative min-h-80">
+      <EditorialImage image={image} sizes="(min-width: 768px) 43vw, 100vw" eager class="absolute inset-0 size-full object-cover" />
+      {image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{image.caption}</figcaption>}
+    </figure>}
+  </div>
+</Section>

@@ -1,0 +1,8 @@
+---
+interface Props { title: string; outlet?: string; url?: string }
+const { title, outlet, url } = Astro.props;
+---
+{url && <a href={url} target="_blank" rel="noopener" class="group flex min-h-[240px] flex-col justify-between gap-4 rounded-[var(--radius)] border border-line p-6 hover:border-line-strong lg:p-10">
+  <h3 class="ty-lead font-bold group-hover:underline">{title}</h3>
+  {outlet && <p class="ty-lead">{outlet}</p>}
+</a>}

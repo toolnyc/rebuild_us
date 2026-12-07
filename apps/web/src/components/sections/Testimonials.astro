@@ -1,0 +1,31 @@
+---
+import Section from "../layout/Section.astro";
+import Grid from "../layout/Grid.astro";
+import { spans } from "../../lib/layout";
+import EditorialImage from "../EditorialImage.astro";
+import SlideshowControls from "../SlideshowControls.astro";
+import type { SurfaceName } from "../../lib/surfaces";
+import type { Image } from "../../lib/v2";
+interface Props {
+  items: { quote: string; name: string; role?: string; organization?: string; image?: Image }[];
+  previous?: string; next?: string; surface?: SurfaceName;
+}
+const { items, previous = "Previous", next = "Next", surface = "base" } = Astro.props;
+---
+{items.length > 0 && <Section block="testimonials" surface={surface} data-slideshow>
+  <Grid>
+    <div class={spans.headline[0]}>
+      {items.map(({ quote, name, role, organization, image }, index) => <figure data-slide hidden={index > 0} class:list={["grid items-center gap-(--card-gap)", image?.asset?._ref && "lg:grid-cols-[300px_minmax(0,1fr)]"]}>
+        <EditorialImage image={image} width={600} ratio={1} class="aspect-square w-full max-w-[300px] object-cover" />
+        <div class="space-y-5">
+          <blockquote class="ty-h3 whitespace-pre-line font-normal">{quote}</blockquote>
+          <figcaption class="ty-body">
+            <p class="font-bold">{name}</p>
+            {(role || organization) && <p>{[role, organization].filter(Boolean).join(", ")}</p>}
+          </figcaption>
+        </div>
+      </figure>)}
+      <SlideshowControls labels={items.map(({ name }) => name)} previous={previous} next={next} class="mt-5" />
+    </div>
+  </Grid>
+</Section>}
