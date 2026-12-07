@@ -75,10 +75,18 @@ if (fixture) {
       assert.deepEqual(storyRoutes(newsroom), [1, 2, 3, 4, 5, 6]);
       assert.deepEqual(storyRoutes(archive), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
       assert.deepEqual(storyRoutes(page2), [10, 11]);
-      assert.match(page2, /(?:Page|Página) 2/);
+      assert.match(archive, prefix ? /Página 1 de 2/ : /Page 1 of 2/);
+      assert.match(page2, prefix ? /Página 2 de 2/ : /Page 2 of 2/);
+      assert.match(archive, new RegExp(`rel="next"[^>]*href="${prefix}/newsroom/archive/page/2"`));
+      assert.match(page2, new RegExp(`rel="prev"[^>]*href="${prefix}/newsroom/archive"`));
       for (const stream of ["press"]) {
         const cards = [...newsroom.matchAll(new RegExp(`href="https://example.com/${stream}-(\\d+)" target="_blank" rel="noopener"`, "g"))];
         assert.deepEqual(cards.map((card) => Number(card[1])), [1, 2, 3, 4]);
+        assert.match(newsroom, /Fixture press outlet/);
+        for (const [tag] of cards) {
+          const cardBody = newsroom.slice(newsroom.indexOf(tag)).split("</a>", 1)[0];
+          assert.doesNotMatch(cardBody, /<img\b/);
+        }
         assert.doesNotMatch(archive + page2, new RegExp(`example.com/${stream}`));
       }
       for (const path of ["/newsroom/social-1", "/newsroom/press-1", "/newsroom/archive/page/1",
