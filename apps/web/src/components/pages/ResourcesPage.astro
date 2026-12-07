@@ -1,0 +1,21 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import GroupedCardGrid from "../sections/GroupedCardGrid.astro";
+import VideoLibrary from "../sections/VideoLibrary.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import { guideGroups, pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+import { ui } from "../../lib/v2-ui";
+
+const { site, route, locale } = Astro.props;
+const { resources } = site;
+---
+<PageShell {...Astro.props}>
+  <PageHero title={pageTitle(site, route)} subcopy={resources?.heroSubcopy} />
+  <Marquee items={tagline(resources?.taglineMarquee)} />
+  <GroupedCardGrid block="resources" groups={guideGroups(site)} heading={resources?.writtenGuidesHeading}
+    intro={resources?.writtenGuidesSubcopy} id="guides" locale={locale} />
+  <VideoLibrary heading={resources?.videoLibraryHeading} videos={site.videos} playLabel={ui(site.settings)("videoPlay", "Play video:")} />
+  <FullBleedImage image={resources?.bottomImage} />
+</PageShell>

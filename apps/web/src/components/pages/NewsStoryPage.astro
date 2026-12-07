@@ -1,0 +1,21 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import ArticleHero from "../sections/ArticleHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import ProseSection from "../sections/ProseSection.astro";
+import ShareLinks from "../ShareLinks.astro";
+import { articleFor, storyShare, watching, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const story = articleFor(site, route);
+---
+<PageShell {...Astro.props}>
+  {story && <article>
+    <ArticleHero title={story.title} category={story.category} publishedAt={story.publishedAt}
+      author={story.author} image={story.heroImage} locale={locale} />
+    <Marquee {...watching(site, locale)} />
+    <ProseSection block="article-body" body={story.body} locale={locale}>
+      <ShareLinks {...storyShare(site, route, locale)} />
+    </ProseSection>
+  </article>}
+</PageShell>

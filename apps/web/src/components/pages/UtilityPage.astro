@@ -1,0 +1,22 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import Lockup48 from "../sections/Lockup48.astro";
+import ProseSection from "../sections/ProseSection.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import { pageTitle, tagline, utilityContact, utilityFor, utilityProse, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const utility = utilityFor(site, route);
+const { body, sections } = utilityProse(site, route);
+---
+<PageShell {...Astro.props}>
+  <PageHero title={pageTitle(site, route)} subcopy={utility?.heroSubcopy} />
+  <Marquee items={tagline(utility?.taglineMarquee)} />
+  <ProseSection block="prose" body={body} locale={locale}>
+    {sections?.map((section) => <Lockup48 {...section} compact locale={locale} />)}
+  </ProseSection>
+  <Lockup48 {...utilityContact(site, route)} locale={locale} />
+  <FullBleedImage image={utility?.bottomImage} />
+</PageShell>

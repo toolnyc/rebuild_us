@@ -72,13 +72,13 @@ if (fixture) {
       const archive = read(`${prefix}/newsroom/archive`);
       const page2 = read(`${prefix}/newsroom/archive/page/2`);
       const storyRoutes = (html) => [...html.matchAll(/href="(?:\/es)?\/newsroom\/story-(\d+)"/g)].map((match) => Number(match[1]));
-      assert.deepEqual(storyRoutes(newsroom), [1, 2, 3]);
+      assert.deepEqual(storyRoutes(newsroom), [1, 2, 3, 4, 5, 6]);
       assert.deepEqual(storyRoutes(archive), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
       assert.deepEqual(storyRoutes(page2), [10, 11]);
       assert.match(page2, /(?:Page|Página) 2/);
       for (const stream of ["press"]) {
         const cards = [...newsroom.matchAll(new RegExp(`href="https://example.com/${stream}-(\\d+)" target="_blank" rel="noopener"`, "g"))];
-        assert.deepEqual(cards.map((card) => Number(card[1])), [1, 2, 3]);
+        assert.deepEqual(cards.map((card) => Number(card[1])), [1, 2, 3, 4]);
         assert.doesNotMatch(archive + page2, new RegExp(`example.com/${stream}`));
       }
       for (const path of ["/newsroom/social-1", "/newsroom/press-1", "/newsroom/archive/page/1",

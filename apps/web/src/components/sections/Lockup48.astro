@@ -1,25 +1,13 @@
 ---
 import Section from "../layout/Section.astro";
-import Grid from "../layout/Grid.astro";
-import { spans } from "../../lib/layout";
+import Lockup48Grid from "./Lockup48Grid.astro";
 import type { SurfaceName } from "../../lib/surfaces";
-import Button from "../Button.astro";
-import RichText from "../RichText.astro";
-import { internalLink, type Locale, type Lockup } from "../../lib/v2";
+import type { Locale, Lockup } from "../../lib/v2";
 interface Props extends Partial<Lockup> { locale: Locale; compact?: boolean; id?: string; surface?: SurfaceName }
-const { heading, body, headingSize = "h2", bodyScale = "body", linkCta, locale, compact, id, surface = "base" } = Astro.props;
-const Heading = headingSize;
-const Wrapper = compact ? "div" : Section;
+const { compact, id, surface = "base", ...content } = Astro.props;
 ---
-{(heading || body || id || Astro.slots.has("default")) && <Wrapper {...(compact
-  ? { class: "border-t border-line py-8" }
-  : { block: "lockup", surface, id, class: "scroll-mt-28" })}>
-  <Grid>
-    {heading && <Heading class:list={[headingSize === "h2" ? "ty-statement" : "ty-h3", spans.lockup[0]]}>{heading}</Heading>}
-    <div class:list={["v2-prose", spans.lockup[1], bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
-      <RichText value={body} locale={locale} />
-      {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}
-      <slot />
-    </div>
-  </Grid>
-</Wrapper>}
+{(content.heading || content.body || id || Astro.slots.has("default")) && (compact
+  ? <Lockup48Grid {...content} compact><slot /></Lockup48Grid>
+  : <Section block="lockup" surface={surface} id={id} class="scroll-mt-28">
+    <Lockup48Grid {...content}><slot /></Lockup48Grid>
+  </Section>)}

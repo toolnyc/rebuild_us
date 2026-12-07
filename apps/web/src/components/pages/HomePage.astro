@@ -1,0 +1,32 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import Hero from "../sections/Hero.astro";
+import Marquee from "../sections/Marquee.astro";
+import HeadlineSection from "../sections/HeadlineSection.astro";
+import PhotoCarousel from "../sections/PhotoCarousel.astro";
+import CardGridSection from "../sections/CardGridSection.astro";
+import HighlightBlock from "../sections/HighlightBlock.astro";
+import GroupedCardGrid from "../sections/GroupedCardGrid.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import FormEmbed from "../sections/FormEmbed.astro";
+import { carouselLabels, carouselPhotos, foundingSignup, heroSlides, homeGuideGroups, homeHeadline, tagline, watching, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const { home } = site;
+---
+<PageShell {...Astro.props}>
+  <Hero slides={heroSlides(site, route)} locale={locale} {...carouselLabels(site)} />
+  <Marquee {...watching(site, locale)} />
+  <HeadlineSection {...homeHeadline(site)} variant="statement" locale={locale} />
+  <PhotoCarousel variant="photo" items={carouselPhotos(site)} locale={locale} {...carouselLabels(site)} />
+  <CardGridSection variant="photo" section={home?.photoCardsSection} locale={locale} />
+  <Marquee items={tagline(home?.marqueeOne)} />
+  {home?.highlightBlock && <HighlightBlock {...home.highlightBlock} locale={locale} />}
+  <Marquee items={tagline(home?.marqueeTwo)} />
+  <HeadlineSection statement={home?.secondHeadline?.heading} support={home?.secondHeadline?.support} variant="heading" locale={locale} />
+  <CardGridSection variant="surface" section={home?.surfaceCardsSection} locale={locale} />
+  <Marquee items={tagline(home?.marqueeThree)} />
+  <GroupedCardGrid block="resources" groups={homeGuideGroups(site)} id="resources" locale={locale} />
+  <FullBleedImage image={home?.midImage} />
+  {!home && <FormEmbed id="join" {...foundingSignup(site)} locale={locale} />}
+</PageShell>

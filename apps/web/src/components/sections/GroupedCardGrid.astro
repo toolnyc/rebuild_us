@@ -3,6 +3,7 @@ import CompactCard from "../CompactCard.astro";
 import DocumentIcon from "../DocumentIcon.astro";
 import EditorialImage from "../EditorialImage.astro";
 import NewsArticleCard from "../NewsArticleCard.astro";
+import PressCard from "../PressCard.astro";
 import Button from "../Button.astro";
 import RichText from "../RichText.astro";
 import SectionHeader from "./SectionHeader.astro";
@@ -11,28 +12,35 @@ import Grid from "../layout/Grid.astro";
 import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 import { internalLink, type Group, type Locale } from "../../lib/v2";
-interface Props { groups: Group[]; locale: Locale; id?: string; surface?: SurfaceName }
-const { groups, locale, id, surface = "base" } = Astro.props;
+
+interface Props {
+  block: "resources" | "news-grid" | "press-grid" | "hub-cards";
+  groups: Group[]; heading?: string; intro?: string;
+  locale: Locale; id?: string; surface?: SurfaceName;
+}
+const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.props;
 ---
-{(groups.length > 0 || Astro.slots.has("pagination")) && <Section block={groups[0]?.kind === "hub" ? "hub-cards" : groups[0]?.kind === "news" ? "news-grid" : "resources"} surface={surface} id={id} class="scroll-mt-28">
+{(groups.length > 0 || heading || intro || Astro.slots.has("pagination")) && <Section block={block} surface={surface} id={id} class="scroll-mt-28">
+  <SectionHeader heading={heading} intro={intro} />
   <div class="space-y-12">
-  {groups.map((group) => <div>
-    <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined}>
-      {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} />}
-      {group.cta && <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
-    </SectionHeader>
-    {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
-    {group.kind === "hub" ? <Grid>
-      {group.items.map((card) => <div class={spans.thirds[0]}><CompactCard title={card.title} href={card.url} minHeight external>
-        <EditorialImage image={card.icon} width={140} class="size-[70px] shrink-0 object-contain" />
-      </CompactCard></div>)}
-    </Grid> : <div class="grid gap-(--card-gap) md:grid-cols-2 xl:grid-cols-3">
-      {group.kind === "guides" && group.items.map((guide) => <CompactCard title={guide.title} href={guide.fileUrl}>
-        <DocumentIcon section={guide.section} />
-      </CompactCard>)}
-      {group.kind === "news" && group.items.map((article) => <NewsArticleCard article={article} locale={locale} />)}
-    </div>}
-  </div>)}
-  <slot name="pagination" />
+    {groups.map((group) => <div>
+      <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined}>
+        {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} />}
+        {group.cta && <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
+      </SectionHeader>
+      {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
+      {group.kind === "hub" ? <Grid>
+        {group.items.map((card) => <div class={spans.thirds[0]}><CompactCard title={card.title} href={card.url} minHeight external>
+          <EditorialImage image={card.icon} width={140} class="size-[70px] shrink-0 object-contain" />
+        </CompactCard></div>)}
+      </Grid> : <div class="grid gap-(--card-gap) md:grid-cols-2 xl:grid-cols-3">
+        {group.kind === "guides" && group.items.map((guide) => <CompactCard title={guide.title} href={guide.fileUrl}>
+          <DocumentIcon section={guide.section} />
+        </CompactCard>)}
+        {group.kind === "news" && group.items.map((article) => <NewsArticleCard article={article} locale={locale} />)}
+        {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }) => <PressCard title={title} outlet={outlet} url={externalUrl} />)}
+      </div>}
+    </div>)}
+    <slot name="pagination" />
   </div>
 </Section>}

@@ -1,0 +1,21 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import GroupedCardGrid from "../sections/GroupedCardGrid.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import Pagination from "../Pagination.astro";
+import { archivePage, pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const { newsroom } = site;
+const { groups, pagination } = archivePage(site, route, locale);
+---
+<PageShell {...Astro.props}>
+  <PageHero title={pageTitle(site, route)} subcopy={newsroom?.archiveHeroSubcopy} />
+  <Marquee items={tagline(newsroom?.taglineMarquee)} />
+  <GroupedCardGrid block="news-grid" groups={groups} locale={locale}>
+    <Pagination slot="pagination" {...pagination} />
+  </GroupedCardGrid>
+  <FullBleedImage image={newsroom?.bottomImage} />
+</PageShell>

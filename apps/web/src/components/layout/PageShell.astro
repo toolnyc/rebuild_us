@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Nav from "../Nav.astro";
+import Announcement from "../sections/Announcement.astro";
+import FormEmbed from "../sections/FormEmbed.astro";
+import Footer from "../sections/Footer.astro";
+import { announcement, seoFor, signup, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const timelyLine = announcement(site, route, locale);
+---
+<BaseLayout {...seoFor(site, route, locale)} locale={locale}>
+  {timelyLine && <Announcement {...timelyLine} />}
+  <div class="sticky top-0 z-50"><Nav settings={site.settings} locale={locale} route={route.path} /></div>
+  <main id="main">
+    <slot />
+    <FormEmbed {...signup(site, route)} locale={locale} />
+  </main>
+  <Footer settings={site.settings} utility={site.utility} locale={locale} route={route.path} />
+</BaseLayout>

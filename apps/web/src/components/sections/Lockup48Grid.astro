@@ -1,0 +1,18 @@
+---
+import Grid from "../layout/Grid.astro";
+import { spans } from "../../lib/layout";
+import Button from "../Button.astro";
+import RichText from "../RichText.astro";
+import { internalLink, type Locale, type Lockup } from "../../lib/v2";
+interface Props extends Partial<Lockup> { locale: Locale; compact?: boolean }
+const { heading, body, headingSize = "h2", bodyScale = "body", linkCta, locale, compact } = Astro.props;
+const Heading = headingSize;
+---
+<Grid class={compact ? "border-t border-line py-8" : undefined}>
+  {heading && <Heading class:list={[headingSize === "h2" ? "ty-statement" : "ty-h3", spans.lockup[0]]}>{heading}</Heading>}
+  <div class:list={["v2-prose", spans.lockup[1], bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
+    <RichText value={body} locale={locale} />
+    {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}
+    <slot />
+  </div>
+</Grid>

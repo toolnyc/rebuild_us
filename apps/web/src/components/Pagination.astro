@@ -12,4 +12,4 @@ const { page, pageCount, href, labels } = Astro.props;
   {page > 1 && <Button variant="outline" size="sm" href={href(page - 1)} rel="prev" aria-label={labels.previous}>←</Button>}
   <span aria-current="page">{labels.status(page, pageCount)}</span>
   {page < pageCount && <Button variant="outline" size="sm" href={href(page + 1)} rel="next" aria-label={labels.next}>→</Button>}
-</nav>
+</nav>}

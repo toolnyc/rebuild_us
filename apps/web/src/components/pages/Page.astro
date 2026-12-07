@@ -1,0 +1,29 @@
+---
+import HomePage from "./HomePage.astro";
+import ResourcesPage from "./ResourcesPage.astro";
+import MembershipHubPage from "./MembershipHubPage.astro";
+import GetInvolvedPage from "./GetInvolvedPage.astro";
+import NewsroomPage from "./NewsroomPage.astro";
+import NewsArchivePage from "./NewsArchivePage.astro";
+import NewsStoryPage from "./NewsStoryPage.astro";
+import UtilityPage from "./UtilityPage.astro";
+import { getSite } from "../../lib/v2";
+import type { PageKind } from "../../lib/v2-routes";
+import type { PageProps } from "../../lib/v2-view";
+
+type Props = Omit<PageProps, "site">;
+const { route, locale } = Astro.props;
+const templates: Record<PageKind, typeof HomePage> = {
+  home: HomePage,
+  resources: ResourcesPage,
+  "membership-hub": MembershipHubPage,
+  "get-involved": GetInvolvedPage,
+  newsroom: NewsroomPage,
+  archive: NewsArchivePage,
+  story: NewsStoryPage,
+  utility: UtilityPage,
+};
+const Template = templates[route.kind];
+const site = await getSite(locale);
+---
+<Template site={site} route={route} locale={locale} />

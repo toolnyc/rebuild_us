@@ -1,0 +1,19 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import GroupedCardGrid from "../sections/GroupedCardGrid.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import { newsGroups, pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const { newsroom } = site;
+const { latest, press } = newsGroups(site);
+---
+<PageShell {...Astro.props}>
+  <PageHero title={pageTitle(site, route)} subcopy={newsroom?.heroSubcopy} />
+  <Marquee items={tagline(newsroom?.taglineMarquee)} />
+  <GroupedCardGrid block="news-grid" groups={latest} locale={locale} />
+  <GroupedCardGrid block="press-grid" groups={press} locale={locale} />
+  <FullBleedImage image={newsroom?.bottomImage} />
+</PageShell>

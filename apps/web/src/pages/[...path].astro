@@ -1,5 +1,5 @@
 ---
-import V2Page from "../components/V2Page.astro";
+import Page from "../components/pages/Page.astro";
 import { getRoutes, localePath, type Locale } from "../lib/v2";
 import type { Route } from "../lib/v2-routes";
 
@@ -14,4 +14,4 @@ export async function getStaticPaths() {
 interface Props { route: Route; locale: Locale }
 const { route, locale } = Astro.props;
 ---
-<V2Page route={route} locale={locale} />
+<Page route={route} locale={locale} />

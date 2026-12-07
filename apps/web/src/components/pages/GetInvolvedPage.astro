@@ -1,0 +1,32 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import CardGridSection from "../sections/CardGridSection.astro";
+import Lockup48 from "../sections/Lockup48.astro";
+import FormEmbed from "../sections/FormEmbed.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import Button from "../Button.astro";
+import { donateButton, pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const { involved } = site;
+const donate = donateButton(site);
+---
+<PageShell {...Astro.props}>
+  <FullBleedImage image={involved?.topImage} eager />
+  <Marquee items={tagline(involved?.taglineMarquee)} />
+  <PageHero title={pageTitle(site, route)} subcopy={involved?.heroSubcopy} />
+  <CardGridSection variant="photo" section={involved?.jumpCards} locale={locale} />
+  <Marquee items={tagline(involved?.membershipMarquee)} />
+  <Lockup48 {...involved?.membershipLockup} id="membership" locale={locale} />
+  <FormEmbed {...involved?.membershipForm} locale={locale} />
+  <Marquee items={tagline(involved?.volunteerMarquee)} />
+  <Lockup48 {...involved?.volunteerLockup} id="volunteer" locale={locale} />
+  <FormEmbed {...involved?.volunteerForm} locale={locale} />
+  <Marquee items={tagline(involved?.donateMarquee)} />
+  <Lockup48 {...involved?.donateLockup} linkCta={undefined} id="donate" locale={locale}>
+    {donate.campaign && <Button fundraiseUpCampaignId={donate.campaign}>{donate.label}</Button>}
+  </Lockup48>
+  <FullBleedImage image={involved?.donateImage} />
+</PageShell>
