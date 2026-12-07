@@ -1,0 +1,15 @@
+@theme {
+  --color-white: #fffffc;
+  --color-ink: #1c1b19;
+  --color-muted: #6b655c;
+  --color-accent-yellow: #eaf261;
+  --color-accent-sage: #b5c1ab;
+  --color-accent-orange: #fd683e;
+  --color-accent-blue: #dbf1fe;
+
+  --radius: 5px;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Basis Grotesque Pro", system-ui, sans-serif;
+  --font-mono: "Basis Grotesque Mono Pro", ui-monospace, monospace;
+}
