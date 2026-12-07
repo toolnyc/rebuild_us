@@ -30,7 +30,7 @@ const columns = [
       </div>
       {columns.map(({ label, items }) => <div>
         <h2 class="ty-eyebrow mb-3">{label}</h2>
-        <ul class="space-y-2">{items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}</ul>
+        <ul class="ty-body space-y-2">{items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}</ul>
       </div>)}
     </div>
     <div class="space-y-5 border-t border-line pt-5 ty-caption">

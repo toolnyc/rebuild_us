@@ -15,9 +15,9 @@ const other = locale === "en" ? "es" : "en";
 <Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b border-line">
   <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-3">
     <a href={localePath("/", locale)}><Logo /></a>
-    <button type="button" data-menu-toggle class="rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
+    <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
-      <ul class="flex flex-col items-start gap-4 lg:flex-row lg:items-center">
+      <ul class="ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
         {[nav.help, nav.involved].map((group) => <li class="relative">
           <details data-nav-group>
             <summary class="cursor-pointer hover:underline">{group.label}</summary>

@@ -14,7 +14,7 @@ const columns = hasAside ? spans.heroAside : spans.hero;
   <Grid class="items-end">
     <div class={columns[0]}>
       {category && <p class="ty-eyebrow mb-4">{category}</p>}
-      <h1 class="ty-display">{title}</h1>
+      <h1 class="ty-h1">{title}</h1>
       {subcopy && <p class="ty-lead mt-6">{subcopy}</p>}
     </div>
     {(publishedAt || author) && <div class:list={["ty-caption", columns[1]]}>

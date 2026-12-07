@@ -7,7 +7,7 @@ const { heading, intro, surface = "base" } = Astro.props;
 ---
 {(heading || intro || Astro.slots.has("default")) && <header data-surface={surface} class="mb-8">
   <Grid class="items-start">
-  {heading && <h2 class:list={["ty-h2", spans.header[0]]}>{heading}</h2>}
+  {heading && <h2 class:list={["ty-statement", spans.header[0]]}>{heading}</h2>}
   <div class:list={["ty-lead space-y-3", spans.header[1]]}>
     {intro && <p>{intro}</p>}
     <slot />

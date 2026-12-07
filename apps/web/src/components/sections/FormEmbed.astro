@@ -12,10 +12,10 @@ const src = locale === "es" ? esForm(formSrc) : formSrc;
 {src && <Section block="email-signup" surface={surface} id={id} data-form-embed data-campaign-id={fundraiseUpCampaignId} class="scroll-mt-28">
   <Grid>
     <div class:list={["space-y-5", spans.signup[0]]}>
-      {heading && <h2 class="ty-h2">{heading}</h2>}
+      {heading && <h2 class="ty-statement">{heading}</h2>}
       {subcopy && <p class="ty-lead">{subcopy}</p>}
       {finePrint && <p class="ty-caption">{finePrint}</p>}
-      {socials.length > 0 && <ul class="flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url}>{social.label}</a></li>)}</ul>}
+      {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url}>{social.label}</a></li>)}</ul>}
     </div>
     <iframe data-st-embed src={src} class:list={["min-h-[480px] w-full", spans.signup[1]]} title={heading || frameTitle} allow="payment *"></iframe>
   </Grid>

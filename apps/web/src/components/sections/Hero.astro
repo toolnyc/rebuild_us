@@ -10,7 +10,7 @@ const { slides, locale, previous, next, surface = "brand" } = Astro.props;
 {slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-hero-carousel>
   {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2 xl:min-h-(--hero-h)">
     <div class="flex flex-col items-start justify-center gap-6 px-(--page-margin) py-16">
-      {index === 0 ? <h1 class="ty-display">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-display">{slide.headline}</h2>}
+      {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}
       {slide.subcopy && <p class="ty-lead">{slide.subcopy}</p>}
       {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
     </div>

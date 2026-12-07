@@ -15,7 +15,7 @@ const Wrapper = compact ? "div" : Section;
   ? { class: "border-t border-line py-8" }
   : { block: "lockup", surface, id, class: "scroll-mt-28" })}>
   <Grid>
-    {heading && <Heading class:list={[`ty-${headingSize}`, spans.lockup[0]]}>{heading}</Heading>}
+    {heading && <Heading class:list={[headingSize === "h2" ? "ty-statement" : "ty-h3", spans.lockup[0]]}>{heading}</Heading>}
     <div class:list={["v2-prose", spans.lockup[1], bodyScale === "lead" ? "ty-lead" : "ty-body"]}>
       <RichText value={body} locale={locale} />
       {linkCta && <Button href={internalLink(linkCta.url, locale)} variant="outline">{linkCta.label}</Button>}

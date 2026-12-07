@@ -5,14 +5,14 @@ import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 import RichText from "../RichText.astro";
 import type { Copy, Locale } from "../../lib/v2";
-interface Props { statement?: Copy; support?: string; size?: "h1" | "h2"; locale: Locale; surface?: SurfaceName }
-const { statement, support, size = "h2", locale, surface = "base" } = Astro.props;
+interface Props { statement?: Copy; support?: string; variant?: "statement" | "heading"; locale: Locale; surface?: SurfaceName }
+const { statement, support, variant = "statement", locale, surface = "base" } = Astro.props;
 ---
 {(statement || support) && <Section block="headline" pad="loose" surface={surface}>
   <Grid>
     <div class:list={["space-y-5 text-center", spans.headline[0]]}>
-      <div class={`ty-${size}`}><RichText value={statement} locale={locale} /></div>
-      {support && <p class="ty-lead">{support}</p>}
+      <div class={variant === "statement" ? "ty-statement" : "ty-h2"}><RichText value={statement} locale={locale} /></div>
+      {support && <p class="ty-h3 font-normal">{support}</p>}
     </div>
   </Grid>
 </Section>}

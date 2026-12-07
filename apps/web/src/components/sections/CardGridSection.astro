@@ -19,7 +19,7 @@ const { locale, variant, section, surface = "base" } = props;
       <span class="absolute inset-0 bg-linear-to-t from-scrim to-transparent"></span>
       <Button variant="secondary" class="after:absolute after:inset-0" href={internalLink(card.linkCta.url, locale)}>{card.title}</Button>
     </article>) : props.section?.cards?.map((card) => <article data-surface={cardSurface[card.surface]} class:list={[spans.thirds[0], "min-h-[300px] space-y-4 rounded-[var(--radius)] p-6 lg:p-10", cardSurface[card.surface] === "base" && "border border-line"]}>
-      <h3 class="ty-h3">{card.title}</h3><p class="ty-body">{card.body}</p>
+      <h3 class="ty-h3">{card.title}</h3><p class="ty-lead">{card.body}</p>
       {card.linkCta && <Button variant="outline" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
     </article>)}
   </Grid>
