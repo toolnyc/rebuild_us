@@ -1,4 +1,6 @@
 ---
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 interface Video {
   title?: string;
   youtubeUrl?: string;
@@ -8,9 +10,10 @@ interface Props {
   heading?: string;
   videos?: Video[];
   playLabel?: string;
+  surface?: SurfaceName;
 }
 
-const { heading = 'Video Library', videos = [], playLabel = 'Play video:' } = Astro.props;
+const { heading = 'Video Library', videos = [], playLabel = 'Play video:', surface = 'base' } = Astro.props;
 
 const youtubeId = (url?: string): string | null => {
   if (!url) return null;
@@ -27,7 +30,8 @@ const cards = videos
 
 {
   cards.length > 0 && (
-    <section
+    <Section
+      surface={surface}
       id="videos"
       class="scroll-mt-20 mx-auto max-w-7xl px-6 pt-10 pb-20 lg:pt-12 lg:pb-28"
     >
@@ -38,6 +42,7 @@ const cards = videos
           <div class="flex flex-col gap-3">
             <button
               type="button"
+              data-surface="inverse"
               class="video-facade group relative block aspect-video w-full overflow-hidden bg-ink rounded-[var(--radius)]"
               data-video-id={video.id}
               aria-label={`${playLabel} ${video.title}`}
@@ -66,7 +71,7 @@ const cards = videos
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   )
 }
 

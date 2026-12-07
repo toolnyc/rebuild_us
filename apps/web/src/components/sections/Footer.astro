@@ -1,12 +1,14 @@
 ---
 import { Icon } from "astro-icon/components";
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 import Logo from "../Logo.astro";
 import RichText from "../RichText.astro";
 import { localePath, type Locale, type Utility } from "../../lib/v2";
 import { navigation, socialLinks, ui, type Settings } from "../../lib/v2-ui";
 import { utilitySlugs } from "../../lib/v2-routes";
-interface Props { settings?: Settings; utility?: Utility[]; locale?: Locale; route?: string }
-const { settings, utility = [], locale = "en", route = "/" } = Astro.props;
+interface Props { settings?: Settings; utility?: Utility[]; locale?: Locale; route?: string; surface?: SurfaceName }
+const { settings, utility = [], locale = "en", route = "/", surface = "strong" } = Astro.props;
 const t = ui(settings);
 const nav = navigation(t);
 const other = locale === "en" ? "es" : "en";
@@ -16,7 +18,7 @@ const columns = [
   { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
 ];
 ---
-<footer class="relative bg-accent-orange pt-6" style="clip-path: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);">
+<Section as="footer" surface={surface} class="relative pt-6" style="clip-path: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);">
   <div class="v2-container space-y-8">
     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
       <div>
@@ -43,4 +45,4 @@ const columns = [
       <p>© 2026 Rebuild — The National Disaster Survivors Association</p>
     </div>
   </div>
-</footer>
+</Section>

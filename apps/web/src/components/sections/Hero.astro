@@ -1,11 +1,13 @@
 ---
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 import Button from "../Button.astro";
 import EditorialImage from "../EditorialImage.astro";
 import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
-interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string }
-const { slides, locale, previous, next } = Astro.props;
+interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
+const { slides, locale, previous, next, surface = "brand" } = Astro.props;
 ---
-{slides.length > 0 && <section data-hero-carousel class="bg-accent-yellow">
+{slides.length > 0 && <Section surface={surface} data-hero-carousel>
   {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2">
     <div class="flex flex-col items-start justify-center gap-6 px-6 py-16 md:px-[8%]">
       {index === 0 ? <h1 class="ty-display">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-display">{slide.headline}</h2>}
@@ -22,7 +24,7 @@ const { slides, locale, previous, next } = Astro.props;
     {slides.map(({ headline }, i) => <button type="button" data-slide-index={i} aria-label={headline} aria-current={i === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-ink"></button>)}
     <button type="button" data-direction="1" class="rounded-[var(--radius)] border px-3 py-2">{next}</button>
   </div>}
-</section>}
+</Section>}
 <script>
   for (const carousel of document.querySelectorAll("[data-hero-carousel]")) {
     const items = [...carousel.querySelectorAll<HTMLElement>("[data-slide]")];

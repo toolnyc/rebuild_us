@@ -1,0 +1,14 @@
+---
+import type { HTMLTag } from "astro/types";
+import type { SurfaceName } from "../../lib/surfaces";
+
+interface Props {
+  surface?: SurfaceName;
+  as?: HTMLTag;
+  [attr: string]: any;
+}
+
+const { surface = "base", as: Tag = "section", ...rest } = Astro.props;
+---
+
+<Tag data-surface={surface} {...rest}><slot /></Tag>

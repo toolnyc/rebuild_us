@@ -1,9 +1,11 @@
 ---
-interface Props { items: { text: string; url?: string }[]; label?: string }
-const { items, label } = Astro.props;
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
+interface Props { items: { text: string; url?: string }[]; label?: string; surface?: SurfaceName }
+const { items, label, surface = "inverse" } = Astro.props;
 const repeats = label ? 1 : 4;
 ---
-{items.length > 0 && <div class="ticker flex overflow-hidden bg-ink text-white">
+{items.length > 0 && <Section as="div" surface={surface} class="ticker flex overflow-hidden">
   {label && <span class="ty-eyebrow z-10 shrink-0 bg-accent-yellow px-4 py-3 text-ink">{label}</span>}
   <div class="viewport min-w-0 flex-1">
     <div class="track flex w-max">
@@ -14,7 +16,7 @@ const repeats = label ? 1 : 4;
       </div>)}
     </div>
   </div>
-</div>}
+</Section>}
 <style>
   .track { animation: ticker 35s linear infinite; }
   .ticker:hover .track, .ticker:focus-within .track { animation-play-state: paused; }

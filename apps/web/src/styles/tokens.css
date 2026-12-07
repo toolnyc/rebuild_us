@@ -1,15 +1,22 @@
 @theme {
-  --color-white: #fffffc;
-  --color-ink: #1c1b19;
-  --color-muted: #6b655c;
-  --color-accent-yellow: #eaf261;
-  --color-accent-sage: #b5c1ab;
-  --color-accent-orange: #fd683e;
-  --color-accent-blue: #dbf1fe;
-
+  --color-*: initial; /* removes Tailwind's palette, so bg-white, text-black and bg-red-500 stop existing */
   --radius: 5px;
-
   --font-display: "Instrument Serif", Georgia, serif;
   --font-body: "Basis Grotesque Pro", system-ui, sans-serif;
   --font-mono: "Basis Grotesque Mono Pro", ui-monospace, monospace;
+}
+:root {
+  --palette-paper: #fffffc; --palette-ink: #1c1b19; --palette-stone: #6b655c;
+  --palette-yellow: #eaf261; --palette-sage: #b5c1ab; --palette-orange: #fd683e;
+  --palette-sky: #dbf1fe; --palette-rule: #d9d9d9; --palette-shade: #000000;
+  --shape-notch: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+@theme inline {
+  --color-surface: var(--surface-bg);      --color-fg: var(--surface-fg);
+  --color-fg-muted: var(--surface-fg-muted);
+  --color-line: var(--surface-line);       --color-line-strong: var(--surface-line-strong);
+  --color-action: var(--action-bg);        --color-action-fg: var(--action-fg);
+  --color-action-alt: var(--action-alt-bg); --color-action-alt-fg: var(--action-alt-fg);
+  --color-highlight: var(--highlight-bg);  --color-highlight-fg: var(--highlight-fg);
+  --color-scrim: var(--scrim);             --color-veil: var(--veil);
 }

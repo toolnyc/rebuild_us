@@ -1,10 +1,12 @@
 ---
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 import { formatDate, type Locale } from "../../lib/v2";
 
-interface Props { title: string; subcopy?: string; category?: string; publishedAt?: string; author?: string; locale: Locale }
-const { title, subcopy, category, publishedAt, author, locale } = Astro.props;
+interface Props { title: string; subcopy?: string; category?: string; publishedAt?: string; author?: string; locale: Locale; surface?: SurfaceName }
+const { title, subcopy, category, publishedAt, author, locale, surface = "brand" } = Astro.props;
 ---
-<header class="bg-accent-yellow">
+<Section as="header" surface={surface}>
   <div class="v2-container grid gap-8 md:grid-cols-12 md:items-end">
     <div class="md:col-span-8">
       {category && <p class="ty-eyebrow mb-4">{category}</p>}
@@ -16,4 +18,4 @@ const { title, subcopy, category, publishedAt, author, locale } = Astro.props;
       {author && <p>{author}</p>}
     </div>}
   </div>
-</header>
+</Section>

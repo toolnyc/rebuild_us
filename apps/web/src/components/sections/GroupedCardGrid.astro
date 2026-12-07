@@ -6,11 +6,13 @@ import NewsArticleCard from "../NewsArticleCard.astro";
 import Button from "../Button.astro";
 import RichText from "../RichText.astro";
 import SectionHeader from "./SectionHeader.astro";
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 import { internalLink, type Group, type Locale } from "../../lib/v2";
-interface Props { groups: Group[]; locale: Locale; id?: string }
-const { groups, locale, id } = Astro.props;
+interface Props { groups: Group[]; locale: Locale; id?: string; surface?: SurfaceName }
+const { groups, locale, id, surface = "base" } = Astro.props;
 ---
-{(groups.length > 0 || Astro.slots.has("pagination")) && <section id={id} class="v2-container space-y-12 scroll-mt-28">
+{(groups.length > 0 || Astro.slots.has("pagination")) && <Section surface={surface} id={id} class="v2-container space-y-12 scroll-mt-28">
   {groups.map((group) => <div>
     <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined}>
       {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} />}
@@ -28,4 +30,4 @@ const { groups, locale, id } = Astro.props;
     </div>
   </div>)}
   <slot name="pagination" />
-</section>}
+</Section>}

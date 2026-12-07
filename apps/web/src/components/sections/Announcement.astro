@@ -1,14 +1,17 @@
 ---
+import Section from "../layout/Section.astro";
+import type { SurfaceName } from "../../lib/surfaces";
 interface Props {
   text?: string;
   ctaLabel?: string;
   destination?: string;
+  surface?: SurfaceName;
 }
 
-const { text, ctaLabel, destination = '#join' } = Astro.props;
+const { text, ctaLabel, destination = '#join', surface = "alert" } = Astro.props;
 ---
 
-<div data-announcement class="bg-accent-orange text-white">
+<Section as="div" surface={surface} data-announcement>
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-1.5 text-center font-body text-xs sm:px-6 sm:py-2 sm:text-sm">
     <span>{text}</span>
     {
@@ -19,4 +22,4 @@ const { text, ctaLabel, destination = '#join' } = Astro.props;
       )
     }
   </div>
-</div>
+</Section>

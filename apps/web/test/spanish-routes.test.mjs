@@ -123,8 +123,8 @@ if (fixture) {
       assert.match(html, new RegExp(`id="${anchor}"`));
       assert.match(html, new RegExp(`href="#${anchor}"`));
     }
-    assert.match(html, /data-form-embed data-campaign-id="MOCK-MEMBER"/);
-    assert.match(html, /data-form-embed data-campaign-id="MOCK-VOLUNTEER"/);
+    assert.match(html, /data-form-embed(?:="true")? data-campaign-id="MOCK-MEMBER"/);
+    assert.match(html, /data-form-embed(?:="true")? data-campaign-id="MOCK-VOLUNTEER"/);
     assert.match(html, /volunteer\/embed\?existing=1&(?:amp;)?locale=es/);
     assert.match(read("/membership-hub"), /href="https:\/\/example.com\/membership" target="_blank"/);
   });

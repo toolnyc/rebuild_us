@@ -1,1 +1,66 @@
-:root {}
+:root,
+[data-surface="base"] {
+  --surface-bg: var(--palette-paper);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: var(--palette-stone);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+}
+[data-surface="brand"] {
+  --surface-bg: var(--palette-yellow);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: var(--palette-ink);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+}
+[data-surface="soft"] {
+  --surface-bg: var(--palette-sage);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: var(--palette-ink);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+}
+[data-surface="strong"] {
+  --surface-bg: var(--palette-orange);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: var(--palette-ink);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 30%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+}
+[data-surface="alert"] {
+  --surface-bg: var(--palette-orange);
+  --surface-fg: var(--palette-paper);
+  --surface-fg-muted: var(--palette-paper);
+  --surface-line: color-mix(in oklab, var(--palette-paper) 30%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-paper) 50%, transparent);
+}
+[data-surface="inverse"] {
+  --surface-bg: var(--palette-ink);
+  --surface-fg: var(--palette-paper);
+  --surface-fg-muted: var(--palette-paper);
+  --surface-line: color-mix(in oklab, var(--palette-paper) 20%, transparent);
+  --surface-line-strong: color-mix(in oklab, var(--palette-paper) 50%, transparent);
+}
+[data-surface] {
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+}
+:root {
+  --action-bg: var(--palette-orange);
+  --action-fg: var(--palette-paper);
+  --action-alt-bg: var(--palette-ink);
+  --action-alt-fg: var(--palette-paper);
+  --highlight-bg: var(--palette-yellow);
+  --highlight-fg: var(--palette-ink);
+  --link: var(--palette-orange);
+  --scrim: color-mix(in oklab, var(--palette-shade) 85%, transparent);
+  --veil: color-mix(in oklab, var(--palette-paper) 90%, transparent);
+  --doc-rule: var(--palette-rule);
+  --doc-accent-disaster-tipsheets: var(--palette-orange);
+  --doc-accent-survivors-communities: var(--palette-yellow);
+  --doc-accent-fema-government: var(--palette-sage);
+  --doc-accent-insurance: var(--palette-sky);
+}
+.shape-notch {
+  clip-path: var(--shape-notch);
+}
