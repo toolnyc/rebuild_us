@@ -61,3 +61,12 @@ tokens and named surfaces. `tokens.css` owns palette primitives and aliases;
 Components use `Section.astro` or `data-surface` and semantic utilities rather
 than raw colors. Brand values are unchanged. This supersedes the claim that no
 new token names are introduced, not the decision to reuse the visual language.
+
+## Amendment: wireframe layout and statement role (2026-12-07)
+
+Decision 4 still applies to the brand palette, fonts, and visual language. The
+approved wireframes do add layout tokens: `layout.css` records page width,
+insets, gutters, spacing and block heights. The typography scale adds
+`ty-statement` with the existing display font. `Container`, `Section`, and
+`Grid` apply the shared geometry; route templates compose blocks inside
+`PageShell`. See [Layout](../design-system.md#8-layout).

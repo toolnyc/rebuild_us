@@ -8,9 +8,7 @@ The decision record is [ADR-0012](./adr/0012-static-full-site.md).
 - **Scope:** new pages laid out per the V2 wireframes, styled with the existing
   design system ([`design-system.md`](./design-system.md)). Fully static, same
   stack as today. No login, backend, or database.
-- **Status of this doc:** written 2026-11-18 from the Figma file as it stood that
-  day; updated 2026-12-07 to the approved unset-styles scope. Re-fetch layout nodes
-  before building; features absent from the approved scope are not implementation targets.
+- **Status:** updated 2026-12-07 to the approved wireframes and shared layout.
 
 ## Design sources
 
@@ -18,9 +16,7 @@ Figma file: Rebuild - V2 (`EmtlSAPCMoFBiEl5noWHWZ`).
 
 | What | Node | Link |
 | --- | --- | --- |
-| Sitemap | `8:1769` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1769> |
-| Components (layout blocks) | `8:1818` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1818> |
-| Wireframes (pages) | `8:2234` | <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-2234> |
+| Approved wireframes | `49:15094` | [Rebuild V2 wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094) |
 
 The wireframes are grayscale and set in a placeholder sans. They define page
 structure, block order, and draft copy only. Color, type, radius, buttons, and
@@ -28,7 +24,7 @@ decorative patterns come from `design-system.md`, not from the wireframes.
 
 ## Sitemap
 
-Accepted scope (the original sitemap frame is `8:1770`):
+Routes in this implementation (Spec 3 adds the remaining pages):
 
 - **Homepage**
 - **Get Help** (nav dropdown, no landing page): Resources, Membership Hub
@@ -53,19 +49,19 @@ Navigation as drawn in the wireframes:
 Routes below are **accepted for implementation**. Existing routes keep their
 URLs; any later route change requires a redirect and a documentation update.
 
-| # | Page | Wireframe node | Route | State today |
+| # | Page | Wireframe node | Route | Implementation |
 | --- | --- | --- | --- | --- |
-| 01 | Home | `8:2235` | `/` | Splash page lives here; to be replaced |
-| 03 | Resources | `8:2286` | `/resources` | Exists; restyle to wireframe |
-| 04 | Membership Hub | `8:2325` | `/membership-hub` | New |
-| 05 | Get Involved | `8:2368` | `/get-involved` | New |
-| 06 | Newsroom | `8:2334` | `/newsroom` | New; frame is flagged "TO BE UPDATED" |
-| 07 | News Archive | `8:2464` | `/newsroom/archive` | New |
-| 07.1 | News Story | `8:2500` | `/newsroom/<slug>` | New |
-| 8 | Privacy Policy | `8:2387` | `/privacy` | Exists; move to utility-page layout |
-| 9 | Terms of Use | `8:2408` | `/terms` | New |
-| 10 | Donor Policy & Disclosures | `8:2433` | `/donor-policy` | New |
-| 11 | Accessibility Statement | `8:2453` | `/accessibility` | New |
+| 01 | Home | `49:15095` | `/` | Home template, with splash fallback |
+| 02 | Resources | `49:15113` | `/resources` | Resources template |
+| 03 | Membership Hub | `49:15152` | `/membership-hub` | V2 template |
+| 04 | Get Involved | `49:15197` | `/get-involved` | V2 template |
+| 05 | Newsroom | `49:15161` | `/newsroom` | Newsroom template |
+| 06 | News Archive | `49:15383` | `/newsroom/archive` | V2 template |
+| 06.1 | News Story | `49:15419` | `/newsroom/<slug>` | V2 template |
+| 09 | Privacy Policy | `49:15284` | `/privacy` | Utility template, with legacy privacy fallback |
+| 11 | Terms of Use | `49:15327` | `/terms` | V2 template |
+| 12 | Donor Policy & Disclosures | `49:15352` | `/donor-policy` | V2 template |
+| 13 | Accessibility Statement | `49:15372` | `/accessibility` | V2 template |
 
 Archive pages 2+ use `/newsroom/archive/page/<n>` and
 `/es/newsroom/archive/page/<n>`; there is no duplicate `/page/1` route. See the
@@ -75,74 +71,70 @@ Unchanged: `/share/<slug>` (ADR-0011), `/404`, `/sitemap.xml`, `robots.txt`.
 
 ### Block order per page
 
-Every page starts with the announcement bar and nav bar and ends with an Email
-Signup block and the footer. Those four are omitted below.
+Every page starts with `timely-line`, `nav` and ends with `email-signup`,
+`footer`. The intervening blocks in the fixture build are below. The shared
+announcement and forms are omitted when their content is unavailable. Splash
+fallbacks still render on Home before the V2 documents are published.
 
-- **Home:** Full-bleed Hero (6-6) → Currently Watching marquee → Headline with
-  larger text block → 3-Up Photo Cards → Resources Block →
-  Full-bleed image → 3-Up Block.
-- **Resources:** Secondary Page Hero → Tagline marquee → Resources Block (four
-  guide sections of Resources Cards) → Full-bleed image.
-- **Membership Hub:** Secondary Page Hero → Tagline marquee → three Membership
-  Hub Cards (membership, email preferences, recurring donations) →
-  Full-bleed image.
-- **Get Involved:** Full-bleed image → Tagline marquee → Secondary Page Hero →
-  3-Up Photo Cards (Membership, Volunteer, Donate) → Membership Lockup and
-  optional signup → Volunteer Lockup and optional signup → Donate Lockup,
-  direct checkout CTA and optional image. There is no Donate form.
-- **Newsroom:** Secondary Page Hero → Tagline marquee → two rows of News
-  Article Cards ("The Latest from Rebuild", "Press") →
-  Full-bleed image.
-- **News Archive:** Secondary Page Hero → Tagline marquee → paginated grid of
-  News Article Cards (nine per page) with a "Back to the Newsroom" button →
-  Full-bleed image.
-- **News Story:** Full-bleed image → Currently Watching marquee → story header
-  (title, category tag, date, byline) → rich body (headings, paragraphs, inline
-  images, share links).
-- **Utility pages** (Privacy, Terms, Donor Policy, Accessibility): Secondary
-  Page Hero → Tagline marquee → stack of Utility Text Blocks (4-8: section title
-  left, body right) → Lockup (4-8) "Contact Us" with a button → Full-bleed image.
+| Route (wireframe node) | Blocks between `nav` and the final `email-signup` |
+| --- | --- |
+| `/` (`49:15095`) | `hero`, `watching-marquee`, `headline`, `photo-carousel`, `photo-cards`, `marquee`, `highlight`, `marquee`, `headline`, `card-block`, `marquee`, `resources`, `full-bleed` |
+| `/resources` (`49:15113`) | `secondary-hero`, `marquee`, `resources`, `video-library`, `full-bleed` |
+| `/membership-hub` (`49:15152`) | `secondary-hero`, `marquee`, `hub-cards`, `full-bleed` |
+| `/get-involved` (`49:15197`) | `full-bleed`, `marquee`, `secondary-hero`, `photo-cards`, `marquee`, `lockup`, `email-signup`, `marquee`, `lockup`, `email-signup`, `marquee`, `lockup`, `full-bleed` |
+| `/newsroom` (`49:15161`) | `secondary-hero`, `marquee`, `news-grid`, `press-grid`, `full-bleed` |
+| `/newsroom/archive` (`49:15383`) | `secondary-hero`, `marquee`, `news-grid`, `full-bleed` |
+| `/newsroom/story-1` (`49:15419`) | `article-hero`, `watching-marquee`, `article-body` |
+| `/privacy`, `/terms`, `/donor-policy`, `/accessibility` (`49:15284`, `49:15327`, `49:15352`, `49:15372`) | `secondary-hero`, `marquee`, `prose`, `lockup`, `full-bleed` |
+
+The video library is not in the wireframe. It stays by decision and only renders
+when there are videos. Archive page 2+ and all story slugs use the same block
+order as their representative routes. The Spanish routes use the same templates.
 
 ## Layout blocks
 
-The Figma "components" section is a set of grid-based layout blocks. See
-[`v2-standardization-diff.md`](./v2-standardization-diff.md) and
-[ADR-0013](./adr/0013-typed-page-schemas-over-block-builder.md) for the reusable parameterized Astro components and typed Sanity schemas
-used by the approved blocks.
+The IDs below are examples from the approved section. Components live under
+`apps/web/src/components/sections/` unless noted. The logo carousel, image + text,
+testimonials, and donate cards are reusable blocks for pages that will be wired in
+Spec 3. Only top-level blocks have `data-block`; utility prose can include compact
+lockup rows, and archive pagination lives inside the news grid.
 
-| Figma block | Node | Existing code to start from |
-| --- | --- | --- |
-| navigation bar | `8:1819` | `components/Nav.astro` (needs new structure: left wordmark, dropdowns, Donate) |
-| scrolling marquee (announcement bar and tagline band) | `8:2149` | `components/sections/Announcement.astro` covers the announcement line and is wired to `siteSettings` fields, but no page renders it today. Tagline band is new |
-| currently watching marquee | `8:1829` | New |
-| footer | `8:2083` | `components/sections/Footer.astro` (needs link columns and legal row) |
-| Button | `8:2168` | `components/Button.astro` |
-| 2x Column (6-6) - Full-bleed Hero | `8:1838` | `components/sections/Hero.astro` is the closest |
-| 1x Column (8-4) - Secondary Page Hero | `8:2123` | Inline hero in `pages/resources.astro`; extract |
-| 1x Column (12) - Full-bleed img | `8:2120` | New |
-| 2x Column (4-8) Lockup | `8:1858` | New |
-| 2x Column (4-8) Lockup - Stacked Small | `8:2182` | New; not used in any wireframe yet |
-| 2x Column (4-8) Lockup - Utility Pages | `8:2056` | New |
-| 2x Column (4-8) - Utility Text Block | `8:2062` | `pages/privacy.astro` renders the same content as one rich-text column |
-| 1x Column (1-10-1) - Headline | `8:2077` | `components/sections/HeadlineSection.astro` |
-| 1x Column (1-10-1) - Headline Larger Text Block | `8:2080` | Same |
-| 3-Up Block | `8:1865` | New |
-| 3-Up Block - Photo Cards | `8:1885` | New |
-| 4-Up Block - Photo Cards | `8:1908` | New |
-| 3-Up Block - Scrolling Photo Carousel | `8:1937` | `components/sections/PhotoCarousel.astro`, retained for the Rebuild Us logo carousel |
-| 2-Column (6-6) - What We Stand For | `8:1963` | New; not used in any wireframe yet |
-| 2x Column (6-1-5) - Email Signup | `8:2126` | `components/sections/FormEmbed.astro` (Solidarity Tech iframe embed) |
-| Resources Block / Resources Card | `8:2193` / `8:2141` | `components/sections/GroupedCardGrid.astro` |
-| 3x Column (4-4-4) - Membership Hub / Membership Hub Card | `8:2153` / `8:2160` | New |
-| News Article Card | `8:2170` | New |
+| `data-block` | Component | Layout at 1440 | Pad | Example node |
+| --- | --- | --- | --- | --- |
+| `timely-line` | `Announcement` | `--bar-h`, centred | `false` | [`49:15101`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15101) |
+| `nav` | `../Nav` | `--nav-h`, `inset="nav"` | `false` | [`49:15096`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15096) |
+| `hero` | `Hero` | full-bleed 720 / 720, `--hero-h` | `false` | [`49:15098`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15098) |
+| `watching-marquee`, `marquee` | `Marquee` (with and without `label`) | `--bar-h` | `false` | [`49:15097`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15097), [`49:15106`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15106) |
+| `headline` | `HeadlineSection` | `headline` | `loose` | [`49:15102`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15102), [`49:15112`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15112) |
+| `photo-carousel` | `PhotoCarousel variant="photo"` | full-bleed track | `tight` | [`49:15109`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15109) |
+| `logo-carousel` | `PhotoCarousel variant="logo"` | `header`, then track | `tight` | [`49:15240`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15240) |
+| `photo-cards` | `CardGridSection variant="photo"` | `header`, `thirds`, 180 high | `default` | [`49:15103`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15103) |
+| `card-block` | `CardGridSection variant="surface"` | `header`, `thirds`, 300 high | `default` | [`49:15105`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15105) |
+| `highlight` | `HighlightBlock` (new) | `halves`, image 3:4 | `default` | [`49:15110`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15110) |
+| `resources`, `news-grid`, `press-grid`, `hub-cards` | `GroupedCardGrid` | card rows (press: 240 high; hub: `thirds`, 200 high) | `default` | [`49:15116`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15116), [`49:15167`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15167), [`49:15181`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15181), [`49:15158`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15158) |
+| `video-library` | `VideoLibrary` | unchanged inside `Container` | `default` | Not in Figma |
+| `full-bleed` | `FullBleedImage` | `--bleed-h` | `false` | [`49:15111`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15111) |
+| `secondary-hero` | `PageHero` | `hero`, or `heroAside` when the `aside` slot is filled | `loose` | [`49:15147`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15147), [`49:15291`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15291) |
+| `article-hero` | `ArticleHero` (new) | full-bleed 818 / 622 | `false` | [`49:15459`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15459) |
+| `article-body`, `prose` | `ProseSection` (new) | `Container`, `v2-prose` | `tight`, `default` | [`49:15424`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15424), [`49:15292`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15292) |
+| `lockup` | `Lockup48` | `lockup` | `default` | [`49:15205`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15205) |
+| `image-text` | `ImageText` (new) | 197 image, gap 40 | `tight` | [`49:15230`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15230) |
+| `testimonials` | `Testimonials` (new) | `headline`, image 300 square, arrows | `default` | [`49:15235`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15235) |
+| `donate-cards` | `DonateCards` (new) | `header`, two columns | `default` | [`49:15257`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15257) |
+| `email-signup` | `FormEmbed` | `signup` | `default` | [`49:15099`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15099) |
+| `footer` | `Footer` | `inset="nav"` | `false` | [`49:15100`](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15100) |
+
+See [Layout](./design-system.md#8-layout) for geometry and typography and
+[ADR-0013](./adr/0013-typed-page-schemas-over-block-builder.md) for the static
+templates and typed Sanity schemas.
 
 ## Constraints that carry over
 
 - **Static only** (ADR-0012). Forms stay Solidarity Tech embeds; payments stay
   Fundraise Up. Membership Hub cards are links to those systems.
-- **Design system** (ADR-0004, `design-system.md`). Tokens, `ty-*` type scale,
-  5px radius and brand values stay unchanged. Colors use named surfaces and
-  semantic tokens; Button variants are `primary`, `outline`, `secondary`.
+- **Design system** (ADR-0004, `design-system.md`). Brand palette, fonts, and
+  5px radius are unchanged. The design system defines the layout tokens and
+  `ty-statement`. Colors use named surfaces and semantic tokens. Button variants are `primary`, `outline`, `secondary`.
 - **Canonical origin** is `https://www.rebuild.us` (ADR-0010). Every public route
   needs canonical/hreflang metadata, sitemap handling, and page-appropriate
   JSON-LD, enforced by built-output checks (`v2-standardization-diff.md` §6.3–6.4).
@@ -182,16 +174,14 @@ final decision; do not leave them as implicit engineering choices.
 2. **Solidarity Tech form URLs.** Confirm which embed backs each Membership
    and Volunteer form. Donate is a direct checkout CTA, not an embed. The
    default Email Signup uses `getInvolvedFormSrc`.
-3. **Newsroom final design.** The frame remains "TO BE UPDATED"; curated Latest
-   and Press documents are nevertheless the settled static content model.
-4. **Membership Hub link targets.** Supply the exact external Solidarity Tech and
+3. **Membership Hub link targets.** Supply the exact external Solidarity Tech and
    Fundraise Up URLs for the three cards.
-5. **Footer legal copy and organization name.** Replace bracketed placeholders
+4. **Footer legal copy and organization name.** Replace bracketed placeholders
    with counsel-approved copy and confirm the final social links.
-6. **Terms naming.** Confirm "Terms & Conditions" versus "Terms of Use" before
+5. **Terms naming.** Confirm "Terms & Conditions" versus "Terms of Use" before
    content entry; navigation labels and page titles are separately editable.
-7. **Partner category labels.** Confirm final category copy before optionally
+6. **Partner category labels.** Confirm final category copy before optionally
    locking the initial string field to a Sanity options list.
-8. **Photography.** Replace every wireframe placeholder and supply meaningful
+7. **Photography.** Replace every wireframe placeholder and supply meaningful
    alt text or an explicit decorative-image decision.
-9. **Merch Store (optional).** It stays omitted unless a launch URL is supplied.
+8. **Merch Store (optional).** It stays omitted unless a launch URL is supplied.

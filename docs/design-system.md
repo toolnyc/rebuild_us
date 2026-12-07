@@ -214,15 +214,15 @@ global `border-radius: 0 !important` reset is removed.
 
 ## 4. Type scale
 
-Keep the eight existing `ty-*` utility names (components already consume them);
-repoint them to the new fonts and sizes. Sizes use `clamp()` so one token is
-responsive without `lg:` variants.
+The brand `ty-*` utilities use the existing fonts. Fluid roles use `clamp()`
+so one token is responsive without `lg:` variants.
 
 | Utility | Family | Size (clamp min → max) | Line-height | Notes |
 | --- | --- | --- | --- | --- |
-| `ty-display` | Instrument Serif | `clamp(2.5rem, 6vw + 1rem, 5.625rem)` (40 → 90px) | 1.02 | Hero headline |
-| `ty-h1` | Instrument Serif | `clamp(2rem, 4vw + 1rem, 4.375rem)` (32 → 70px) | 1.05 | Major section headline |
+| `ty-display` | Instrument Serif | `clamp(2.5rem, 6vw + 1rem, 5.625rem)` (40 → 90px) | 1.02 | Reserved, no current caller |
+| `ty-h1` | Instrument Serif | `clamp(2rem, 4vw + 1rem, 4.375rem)` (32 → 70px) | 1.05 | Hero and major section headline |
 | `ty-h2` | Instrument Serif | `clamp(1.75rem, 3vw + 1rem, 3.4375rem)` (28 → 55px) | 1.1 | Section heading |
+| `ty-statement` | Instrument Serif | `clamp(1.5rem, 1.6vw + 1rem, 2.375rem)` (24 → 38px) | 1.2 | Statement and section labels |
 | `ty-h3` | Basis Grotesque Pro **Bold** | `clamp(1.375rem, 1.5vw + 0.75rem, 1.875rem)` (22 → 30px) | 1.15 | Card / sub titles — **sans, not serif** |
 | `ty-lead` | Basis Grotesque Pro | `clamp(1.125rem, 1vw + 0.5rem, 1.375rem)` (18 → 22px) | 1.36 | Intro / lead paragraph |
 | `ty-body` | Basis Grotesque Pro | `1.125rem` (18px) | 1.55 | Default body |
@@ -244,7 +244,7 @@ with `box-decoration-clone` so the sweep survives line wraps. Static
 `background-color` fills are the no-JS fallback.
 
 ```html
-<h1 class="ty-display">When things fall apart, we come <em>together.</em></h1>
+<h1 class="ty-h1">When things fall apart, we come <em>together.</em></h1>
 ```
 
 `em` inside a serif heading inherits Instrument Serif and renders italic; do not add
@@ -256,8 +256,9 @@ a color class.
 
 | File (`apps/web/src/styles/`) | Owns |
 | --- | --- |
-| `global.css` | Tailwind and stylesheet imports; body/hidden rules; `v2-container` and `v2-prose` |
+| `global.css` | Tailwind and stylesheet imports; body/hidden rules; `v2-prose` |
 | `tokens.css` | Palette primitives (only source stylesheet with hex), aliases, radius, fonts, footer notch |
+| `layout.css` | Page geometry, gutters, section spacing, and block sizing |
 | `surfaces.css` | Surface rules, shared root semantic values, `.shape-notch` |
 | `typography.css` | `ty-*`, links, mark sweep, `@font-face` |
 
@@ -477,15 +478,73 @@ in this repo; check the live forms.
 
 ---
 
-## 8. Full-site layout blocks (V2)
+## 8. Layout
 
-The V2 Figma file adds a set of grid-based layout blocks (heroes, lockups, 3-up
-and 4-up card rows, marquees, a carousel, and News Article, Partner, and
-Membership Hub cards) and page wireframes built from them. They are grayscale
-structure only. Build each block as a composition of the primitives in §6, using
-the tokens in §2–§4; do not copy the wireframes' grays, placeholder font, or
-square corners.
+The [approved wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094)
+set geometry and block order. Use their measurements, not their grayscale colors
+or placeholder font. See [the block map and page order](./full-site.md#layout-blocks).
 
-The block list, Figma node IDs, and the existing component each block should
-start from are in [`full-site.md`](./full-site.md#layout-blocks). When a block
-ships, document it in §6.
+### Geometry
+
+`layout.css` owns the responsive geometry. `Container.astro` is the only source of
+the page max width and horizontal inset. `Section.astro` sets block spacing,
+surface, and `data-block`, and wraps content in `Container` unless it bleeds.
+
+| Item | Wireframe at 1440 | Token |
+| --- | --- | --- |
+| Frame | 1440 | `--page-max: 90rem` |
+| Side margin | 80 | `--page-margin`: 1.5rem, then 2.5rem from `md`, 5rem from `xl` |
+| Content width | 1280 | result of the two rows above |
+| Grid | 12 columns of 88.33, gutter 20 | `--grid-gutter: 1.25rem` |
+| Card gap | 40 (resource cards, news cards, image pairs) | `--card-gap: 2.5rem` |
+| Section padding | 80 top and bottom | `--section-pad`: 3rem, then 5rem from `lg` |
+| Loose padding | 120 (headline, secondary hero) | `--section-pad-loose`: 4rem, then 7.5rem from `lg` |
+| Tight padding | 40 (carousels, image + text, article body) | `--section-pad-tight`: 1.5rem, then 2.5rem from `lg` |
+| Timely line, marquees | 54 high | `--bar-h: 3.375rem`, applied as min-height |
+| Navigation bar | 80 high, logo at x40, links end at x1400 | `--nav-h: 5rem`; `--nav-inset`: 1.5rem, then 2.5rem from `md` |
+| Footer | content inset 40 | uses `--nav-inset` |
+| Full-bleed hero | 627 high | `--hero-h: 39.1875rem`, min-height from `xl` |
+| Full-bleed image | 600 high | `--bleed-h`: 22.5rem, then 30rem from `sm`, 37.5rem from `lg` |
+| Email signup, footer | 419 and 425 high | result of content, not enforced |
+
+### Grid spans
+
+`Grid.astro` starts as one column and switches to 12 columns at `md`.
+Use the classes in `lib/layout.ts` rather than handwritten column spans.
+`signup` and `thirds` remain stacked until `lg`.
+
+| `spans` key | Wireframe name | Columns | Pixels at 1440 | Used by |
+| --- | --- | --- | --- | --- |
+| `lockup` | 4-8 | 1 to 3, 5 to 12 | 305 / 847 (body starts at x513) | `Lockup48` |
+| `hero` | 8-4 | 1 to 8, 9 to 12 | 847 / 413 | `PageHero` |
+| `heroAside` | 8-1-3 | 1 to 8, 10 to 12 | 847 / 305 (the button hugs its label) | `PageHero` with `aside` slot |
+| `signup` | 6-1-5 | 1 to 6, 8 to 12, from `lg` | 630 / 522 | `FormEmbed` |
+| `headline` | 1-10-1 | 2 to 11 | 1064 at x188 | `HeadlineSection`, `Testimonials` |
+| `header` | section header | 1 to 7, 8 to 12 | 738 / 522 | `SectionHeader` |
+| `halves` | 6-6 | 1 to 6, 7 to 12 | 630 / 630 | `HighlightBlock` (image has `ps-5`, so 610) |
+| `thirds` | 3-up | 4, 4, 4, from `lg` | 413 each | photo cards, surface cards, hub cards |
+
+Full-bleed hero columns are equal; article hero columns use 818:622. Resource,
+press, and news rows are single-column below `md`, two-up at `md`, and three-up
+at `xl`. At 1440px those cards are 400px wide and at least 110px, 240px, and
+520px high, respectively. Donate cards use a 60px split gap and a 300px minimum
+height. Image + text uses a 197px square and a 40px gap. Carousel tracks are
+full-bleed, with a 20px gap and 400px square photo cards or 267 × 200px logo cards.
+
+### Type roles
+
+| Wireframe | Where | Utility (size at 1440) |
+| --- | --- | --- |
+| 68 bold | hero and secondary hero titles; highlight heading | `ty-h1` (70) |
+| 58 bold | article title | `ty-h2` (55) |
+| 48 to 50 bold | headline block heading; image + text heading | `ty-h2` (55) |
+| 38 bold | larger-text statements; section header headings; signup heading; lockup heading when `headingSize` is `h2` | `ty-statement` (38, new) |
+| 32 bold or medium | card titles, donate card titles; lockup heading when `headingSize` is `h3` | `ty-h3` (30) |
+| 32 regular, 28 | headline block support; testimonial quote | `ty-h3 font-normal` |
+| 22 | intros, hero subcopy, card body, image + text body, press card title and outlet | `ty-lead` (22) |
+| 18 | body copy, link and button labels, nav links, footer column links | `ty-body` (18) |
+| 16 | captions, dates, footer legal row | `ty-caption` (15) |
+| 14 | eyebrows, footer column headings | `ty-eyebrow` (14) |
+
+The marquee keeps `ty-eyebrow`; the timely line keeps `text-xs sm:text-sm`.
+`ty-display` remains defined but has no caller.

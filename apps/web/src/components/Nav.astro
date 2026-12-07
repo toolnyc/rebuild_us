@@ -13,7 +13,7 @@ const nav = navigation(t);
 const other = locale === "en" ? "es" : "en";
 ---
 <Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b border-line">
-  <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-3">
+  <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-2">
     <a href={localePath("/", locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
