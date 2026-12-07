@@ -18,25 +18,32 @@ export type Photo = { title: string; image: Image; linkCta: Link };
 export type Surface = { title: string; body: string; surface: "white" | "yellow" | "sage" | "orange"; linkCta?: Link };
 export type CardSection<T> = { heading: string; intro: string; cards: T[] };
 export type HeroSlide = { headline: string; subcopy?: string; image?: Image; linkCta?: Link; accent?: string };
+export type Headline = { heading?: Copy; support?: string };
+export type Highlight = { heading: string; body: string; image: Image; linkCta?: Link };
 export type Partner = { name: string; logo: Image; photo?: Image; location: string; category: string; url?: string };
 export type Guide = { title: string; section: "disaster-tipsheets" | "survivors-communities" | "fema-government" | "insurance"; fileUrl?: string };
 export type Video = { title: string; youtubeUrl: string };
 export type Group = { heading?: string; intro?: string | Copy; cta?: Link; empty?: string } &
-  ({ kind: "guides"; items: Guide[] } | { kind: "news"; items: Article[] } |
+  ({ kind: "guides"; items: Guide[] } | { kind: "news" | "press"; items: Article[] } |
   { kind: "hub"; items: { title: string; url: string; icon?: Image }[] });
 export type Seo = { metaTitle?: string; metaDescription?: string; socialImage?: Image };
 export type Stream = "latest" | "press";
-export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
+export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; outlet?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
 type SharedPage = { seo?: Seo; signupHeading?: string; signupSubcopy?: string };
 type Secondary = SharedPage & { heroHeadline?: string; heroSubcopy?: string; taglineMarquee?: string; bottomImage?: Image };
 export type Utility = Secondary & { navigationLabel: string; title: string; slug: string; intro?: Copy; sections?: Lockup[]; contactHeading?: string; contactBody?: Copy; contactCta?: Link; legacyBody?: Copy };
-type Data = {
+export type Site = {
   settings?: Settings;
-  home?: SharedPage & { heroSlides?: HeroSlide[]; headlineStatement?: Copy; headlineSupport?: string; photoCardsSection?: CardSection<Photo>; resourcesHeading?: string; resourcesIntro?: string | Copy; featuredGuides?: Guide[]; midImage?: Image; surfaceCardsSection?: CardSection<Surface> };
+  home?: SharedPage & {
+    heroSlides?: HeroSlide[]; headlineStatement?: Copy; headlineSupport?: string;
+    photoCarousel?: Image[]; photoCardsSection?: CardSection<Photo>; marqueeOne?: string; marqueeTwo?: string; marqueeThree?: string;
+    highlightBlock?: Highlight; secondHeadline?: Headline; surfaceCardsSection?: CardSection<Surface>;
+    resourcesHeading?: string; resourcesIntro?: string | Copy; featuredGuides?: Guide[]; midImage?: Image;
+  };
   splash?: { heroHeadline?: string; heroHeadlineAccent?: string; heroSubcopy?: string; heroImage?: Image; heroImageCaption?: string; aboutStatement?: Copy; aboutSupport?: string; foundingCtaHeadline?: string; foundingCtaSubcopy?: string; resourcesHeadline?: string; resourcesSubcopy?: Copy; featuredResources?: Guide[]; getInvolvedCopy?: string; getInvolvedFinePrint?: string };
   resources?: Secondary & { title?: string; writtenGuidesHeading?: string; writtenGuidesSubcopy?: string; videoLibraryHeading?: string; newsletterCopy?: string; newsletterFinePrint?: string };
   membership?: Secondary & { cardsHeading?: string; hubCards?: { icon?: Image; title: string; url: string }[] };
-  involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
+  involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipMarquee?: string; volunteerMarquee?: string; donateMarquee?: string; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
   newsroom?: Secondary & { latestHeading?: string; pressHeading?: string; latestArchiveCtaLabel?: string; archiveHeroHeadline?: string; archiveHeroSubcopy?: string; archiveHeading?: string; backToNewsroomLabel?: string; archiveSeo?: Seo };
   legacyPrivacy?: { title: string; body: Copy };
   utility: Utility[]; articles: Article[]; partners: Partner[]; guides: Guide[]; videos: Video[];
@@ -59,12 +66,12 @@ const query = `{
   "videos": *[_type == "resourceVideo"] | order(order asc, _id asc)
 }`;
 
-let loading: Promise<Data> | undefined;
-function load(): Promise<Data> {
+let loading: Promise<Site> | undefined;
+function load(): Promise<Site> {
   const fixture = process.env.REBUILD_TEST_CONTENT;
-  const read = (): Promise<Data> => fixture
+  const read = (): Promise<Site> => fixture
     ? readFile(fixture, "utf8").then(JSON.parse)
-    : sanityClient.fetch<Data>(query, {}, { perspective: "published" });
+    : sanityClient.fetch<Site>(query, {}, { perspective: "published" });
   return loading ??= read().then((data) => ({
     ...data,
     articles: data.articles.sort((a, b) =>
@@ -73,7 +80,7 @@ function load(): Promise<Data> {
   }));
 }
 
-export async function getSite(locale: Locale): Promise<Data> {
+export async function getSite(locale: Locale): Promise<Site> {
   const raw = await load();
   const data = localize(raw, locale);
   // Keep the live policy available until its reviewed replacement is published.

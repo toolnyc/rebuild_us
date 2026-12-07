@@ -325,6 +325,20 @@ export const formConfig = defineType({
   ],
 });
 
+export const highlightBlock = defineType({
+  name: "highlightBlock",
+  title: "Highlight block",
+  type: "object",
+  groups: contentGroups,
+  fields: [
+    ...textPair("heading", "Heading", "string", true),
+    ...textPair("body", "Body", "text", true),
+    defineField({ name: "image", title: "Image", type: "editorialImage", validation: (r) => r.required().assetRequired() }),
+    defineField({ name: "linkCta", title: "Link", type: "linkCta" }),
+  ],
+  preview: { select: { title: "heading", media: "image" } },
+});
+
 export const headlineSection = defineType({
   name: "headlineSection",
   title: "Headline section",

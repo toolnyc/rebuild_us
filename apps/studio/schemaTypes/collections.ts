@@ -105,21 +105,31 @@ export const newsArticle = defineType({
     }),
     defineField({ name: "author", title: "Author", type: "string" }),
     defineField({
+      name: "outlet",
+      title: "Press outlet",
+      type: "string",
+      validation: (r) => r.custom((value, { document }) =>
+        document?.stream !== "press" || Boolean(value?.trim()) || "Press items need an outlet"),
+    }),
+    defineField({
       name: "heroImage",
       title: "Hero image",
       type: "editorialImage",
-      validation: (r) => r.required(),
+      validation: (r) => r.custom((value, { document }) => {
+        const image = value as { asset?: { _ref?: string } } | undefined;
+        return document?.stream !== "latest" || Boolean(image?.asset?._ref) || "Latest stories need a hero image";
+      }),
     }),
     defineField({
       name: "externalUrl",
       title: "External URL",
       type: "url",
-      description: "Required for Social and Press items.",
+      description: "Required for Press items.",
       validation: (r) =>
         r.custom((value, ctx) => {
           const doc = ctx.document as { stream?: string } | undefined;
           if (doc?.stream === "latest" || value) return true;
-          return "Social and Press items need an external URL";
+          return "Press items need an external URL";
         }),
     }),
     defineField({

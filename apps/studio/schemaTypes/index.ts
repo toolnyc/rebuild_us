@@ -16,6 +16,7 @@ import {
   editorialImage,
   formConfig,
   headlineSection,
+  highlightBlock,
   heroSlide,
   imagePair,
   linkCta,
@@ -63,6 +64,7 @@ export const schemaTypes = [
   lockup48,
   formConfig,
   headlineSection,
+  highlightBlock,
 
   // V2 singletons (fixed document IDs)
   homePage,
