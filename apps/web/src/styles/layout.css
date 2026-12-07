@@ -1,0 +1,31 @@
+:root {
+  --page-max: 90rem;
+  --page-margin: 1.5rem;
+  --grid-gutter: 1.25rem;
+  --card-gap: 2.5rem;
+  --section-pad: 3rem;
+  --section-pad-loose: 4rem;
+  --section-pad-tight: 1.5rem;
+  --bar-h: 3.375rem;
+  --nav-h: 5rem;
+  --nav-inset: 1.5rem;
+  --hero-h: 39.1875rem;
+  --bleed-h: 22.5rem;
+
+  @media (width >= 40rem) {
+    --bleed-h: 30rem;
+  }
+  @media (width >= 48rem) {
+    --page-margin: 2.5rem;
+    --nav-inset: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    --section-pad: 5rem;
+    --section-pad-loose: 7.5rem;
+    --section-pad-tight: 2.5rem;
+    --bleed-h: 37.5rem;
+  }
+  @media (width >= 80rem) {
+    --page-margin: 5rem;
+  }
+}

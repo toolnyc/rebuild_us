@@ -1,14 +1,23 @@
 ---
 import type { HTMLTag } from "astro/types";
 import type { SurfaceName } from "../../lib/surfaces";
+import Container from "./Container.astro";
 
 interface Props {
   surface?: SurfaceName;
   as?: HTMLTag;
+  block?: string;
+  pad?: "default" | "loose" | "tight" | false;
+  bleed?: boolean;
+  class?: string;
   [attr: string]: any;
 }
 
-const { surface = "base", as: Tag = "section", ...rest } = Astro.props;
+const { surface = "base", as: Tag = "section", block, pad = block ? "default" : false,
+  bleed = !block, class: className, ...rest } = Astro.props;
+const padding = { default: "py-(--section-pad)", loose: "py-(--section-pad-loose)", tight: "py-(--section-pad-tight)" };
 ---
 
-<Tag data-surface={surface} {...rest}><slot /></Tag>
+<Tag data-block={block} data-surface={surface} class:list={[pad && padding[pad], className]} {...rest}>
+  {bleed ? <slot /> : <Container><slot /></Container>}
+</Tag>

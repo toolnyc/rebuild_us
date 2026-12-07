@@ -1,0 +1,7 @@
+---
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<div class:list={["grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 md:grid-cols-12", className]}>
+  <slot />
+</div>

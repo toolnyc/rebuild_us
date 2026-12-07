@@ -19,6 +19,7 @@ const scanned = [
   ...walk("src/layouts"),
   ...walk("src/pages"),
   "src/styles/global.css",
+  "src/styles/layout.css",
   "src/styles/typography.css",
 ];
 
