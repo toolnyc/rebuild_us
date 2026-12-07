@@ -1,0 +1,12 @@
+---
+interface Props { labels: string[]; previous: string; next: string; class?: string }
+const { labels, previous, next, class: className } = Astro.props;
+---
+{labels.length > 1 && <div data-slideshow-controls hidden class:list={["flex flex-wrap items-center justify-center gap-3 p-3", className]}>
+  <button type="button" data-direction="-1" aria-label={previous} class="ty-body size-10 rounded-[var(--radius)] border">←</button>
+  {labels.map((label, index) => <button type="button" data-slide-index={index} aria-label={label} aria-current={index === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-fg"></button>)}
+  <button type="button" data-direction="1" aria-label={next} class="ty-body size-10 rounded-[var(--radius)] border">→</button>
+</div>}
+<script>
+  import "../scripts/slideshow";
+</script>

@@ -1,26 +1,39 @@
 ---
 import Section from "../layout/Section.astro";
+import Container from "../layout/Container.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import EditorialImage from "../EditorialImage.astro";
 import SectionHeader from "./SectionHeader.astro";
-import type { Partner } from "../../lib/v2";
-interface Props { heading?: string; intro?: string; partners?: Partner[]; previous: string; next: string; surface?: SurfaceName }
-const { heading, intro, partners = [], previous, next, surface = "base" } = Astro.props;
+import { internalLink, type Image, type Locale } from "../../lib/v2";
+interface Props {
+  variant: "photo" | "logo";
+  items?: { image: Image; title?: string; url?: string }[];
+  heading?: string; intro?: string; previous: string; next: string; locale?: Locale; surface?: SurfaceName;
+}
+const { variant, items = [], heading, intro, previous, next, locale = "en", surface = "base" } = Astro.props;
+const cards = items.filter((item) => item?.image?.asset?._ref);
+const logo = variant === "logo";
 ---
-{partners.filter(Boolean).length > 0 && <Section block="logo-carousel" pad="tight" surface={surface} data-photo-carousel>
-  <SectionHeader heading={heading} intro={intro} />
-  <div class="mb-4 flex justify-end gap-3" data-carousel-controls hidden>
-    <button type="button" class="rounded-[var(--radius)] border px-4 py-2" data-scroll="-1">{previous}</button>
-    <button type="button" class="rounded-[var(--radius)] border px-4 py-2" data-scroll="1">{next}</button>
+{cards.length > 0 && <Section block={logo ? "logo-carousel" : "photo-carousel"} pad="tight" bleed surface={surface} data-photo-carousel>
+  {logo && <Container><SectionHeader heading={heading} intro={intro} /></Container>}
+  <div class="relative">
+    <ul data-track tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-(--grid-gutter) overflow-x-auto [scrollbar-width:none]">
+      {cards.map(({ image, title, url }) => {
+        const label = title || image.alt;
+        const Tag = url && label ? "a" : "div";
+        return <li class:list={["relative shrink-0 snap-start overflow-hidden rounded-[var(--radius)]", logo ? "h-[200px] w-[267px]" : "size-[400px]"]} data-surface={logo ? "soft" : undefined}>
+          <Tag href={Tag === "a" ? internalLink(url!, locale) : undefined} class="block size-full">
+            <EditorialImage image={image} decorative={logo && !!title} width={800} ratio={logo ? undefined : 1} class={logo ? "size-full object-contain p-5" : "size-full object-cover"} />
+            {title && <span class="ty-caption absolute inset-x-0 bottom-0 bg-veil p-2">{title}</span>}
+          </Tag>
+        </li>;
+      })}
+    </ul>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end gap-1 p-2" data-carousel-controls hidden>
+      <button type="button" class="ty-body pointer-events-auto size-10 rounded-[var(--radius)] border bg-veil" data-scroll="-1" aria-label={previous}>←</button>
+      <button type="button" class="ty-body pointer-events-auto size-10 rounded-[var(--radius)] border bg-veil" data-scroll="1" aria-label={next}>→</button>
+    </div>
   </div>
-  <ul data-track tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-5 overflow-x-auto">
-    {partners.filter(Boolean).map((partner) => <li class="w-[80%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]">
-      <div data-surface="soft" class="overflow-hidden rounded-[var(--radius)]">
-        <EditorialImage image={partner.photo ?? partner.logo} decorative={!partner.photo} width={800} ratio={partner.photo ? 4/3 : undefined} class={`aspect-[4/3] w-full ${partner.photo ? "object-cover" : "object-contain p-6"}`} />
-      </div>
-      <p class="ty-h3 mt-3">{partner.url ? <a class="underline" href={partner.url}>{partner.name}</a> : partner.name}</p>
-    </li>)}
-  </ul>
 </Section>}
 <script>
   for (const section of document.querySelectorAll("[data-photo-carousel]")) {

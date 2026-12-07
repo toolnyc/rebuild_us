@@ -13,7 +13,7 @@
   & ol { @apply list-decimal ps-6; }
 }
 
-[data-slide][hidden], [data-hero-controls][hidden], [data-carousel-controls][hidden] {
+[data-slide][hidden], [data-slideshow-controls][hidden], [data-carousel-controls][hidden] {
   display: none;
 }
 

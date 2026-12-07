@@ -2,12 +2,13 @@
 import Section from "../layout/Section.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import Button from "../Button.astro";
+import SlideshowControls from "../SlideshowControls.astro";
 import EditorialImage from "../EditorialImage.astro";
 import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
 interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
 const { slides, locale, previous, next, surface = "brand" } = Astro.props;
 ---
-{slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-hero-carousel>
+{slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-slideshow>
   {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2 xl:min-h-(--hero-h)">
     <div class="flex flex-col items-start justify-center gap-6 px-(--page-margin) py-16">
       {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}
@@ -19,30 +20,5 @@ const { slides, locale, previous, next, surface = "brand" } = Astro.props;
       {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
     </figure>
   </div>)}
-  {slides.length > 1 && <div data-hero-controls hidden class="absolute inset-x-0 bottom-0 mx-auto flex w-fit flex-wrap items-center justify-center gap-3 bg-veil p-3">
-    <button type="button" data-direction="-1" class="rounded-[var(--radius)] border px-3 py-2">{previous}</button>
-    {slides.map(({ headline }, i) => <button type="button" data-slide-index={i} aria-label={headline} aria-current={i === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-fg"></button>)}
-    <button type="button" data-direction="1" class="rounded-[var(--radius)] border px-3 py-2">{next}</button>
-  </div>}
+  <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="absolute inset-x-0 bottom-0 mx-auto w-fit bg-veil" />
 </Section>}
-<script>
-  for (const carousel of document.querySelectorAll("[data-hero-carousel]")) {
-    const items = [...carousel.querySelectorAll<HTMLElement>("[data-slide]")];
-    const controls = carousel.querySelector<HTMLElement>("[data-hero-controls]");
-    if (!controls) continue;
-    controls.hidden = false;
-    let current = 0;
-    controls.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLButtonElement>("button");
-      if (!button) return;
-      current = button.dataset.slideIndex === undefined
-        ? (current + Number(button.dataset.direction) + items.length) % items.length
-        : Number(button.dataset.slideIndex);
-      items.forEach((slide, i) => { slide.hidden = i !== current; });
-      controls.querySelectorAll("button[data-slide-index]").forEach((dot, i) => {
-        if (i === current) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
-    });
-  }
-</script>
