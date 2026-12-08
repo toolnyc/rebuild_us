@@ -8,8 +8,7 @@ import CardGridSection from "../sections/CardGridSection.astro";
 import HighlightBlock from "../sections/HighlightBlock.astro";
 import GroupedCardGrid from "../sections/GroupedCardGrid.astro";
 import FullBleedImage from "../sections/FullBleedImage.astro";
-import FormEmbed from "../sections/FormEmbed.astro";
-import { carouselLabels, carouselPhotos, foundingSignup, heroSlides, homeGuideGroups, homeHeadline, tagline, watching, type PageProps as Props } from "../../lib/v2-view";
+import { carouselLabels, carouselPhotos, heroSlides, homeGuideGroups, homeHeadline, tagline, watching, type PageProps as Props } from "../../lib/v2-view";
 
 const { site, route, locale } = Astro.props;
 const { home } = site;
@@ -28,5 +27,4 @@ const { home } = site;
   <Marquee items={tagline(home?.marqueeThree)} />
   <GroupedCardGrid block="resources" groups={homeGuideGroups(site)} id="resources" locale={locale} />
   <FullBleedImage image={home?.midImage} />
-  {!home && <FormEmbed id="join" {...foundingSignup(site)} locale={locale} />}
 </PageShell>

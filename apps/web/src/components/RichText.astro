@@ -4,6 +4,7 @@ import type { PortableTextProps } from "astro-portabletext/types";
 import Highlight from "./Highlight.astro";
 import RichTextImage from "./RichTextImage.astro";
 import RichTextImagePair from "./RichTextImagePair.astro";
+import RichTextLink from "./RichTextLink.astro";
 import type { Locale } from "../lib/v2";
 import { localize } from "../lib/i18n";
 
@@ -11,6 +12,6 @@ interface Props { value?: PortableTextProps["value"]; locale?: Locale }
 const { value, locale = "en" } = Astro.props;
 ---
 {value && <PortableText value={localize(value, locale)} components={{
-  mark: { highlight: Highlight },
+  mark: { highlight: Highlight, link: RichTextLink },
   type: { image: RichTextImage, editorialImage: RichTextImage, imagePair: RichTextImagePair },
 }} />}

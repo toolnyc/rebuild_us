@@ -7,7 +7,7 @@ interface Props { title: string; subcopy?: string; category: string; publishedAt
 const { title, subcopy, category, publishedAt, author, image, locale = "en", surface = "base" } = Astro.props;
 const hasImage = !!image?.asset?._ref;
 ---
-<Section as="header" block="article-hero" pad={false} bleed surface={surface}>
+<Section as="header" block="article-hero" pad={false} bleed surface={surface} data-animate="hero">
   <div class:list={["grid xl:min-h-[491px]", hasImage && "md:grid-cols-[818fr_622fr]"]}>
     <div class="flex flex-col justify-end gap-6 px-(--page-margin) pt-(--section-pad-loose) pb-(--section-pad)">
       <h1 class="ty-h2">{title}</h1>

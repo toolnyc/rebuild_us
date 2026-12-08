@@ -8,6 +8,7 @@ import RichText from "../RichText.astro";
 import { localePath, type Locale, type Utility } from "../../lib/v2";
 import { socialLinks, ui, type Settings } from "../../lib/v2-ui";
 import { footer, pages } from "../../lib/site-map";
+import { linkAttrs } from "../../lib/links";
 interface Props { settings?: Settings; utility?: Utility[]; locale?: Locale; route?: string; surface?: SurfaceName }
 const { settings, utility = [], locale = "en", route = "/", surface = "strong" } = Astro.props;
 const t = ui(settings);
@@ -21,7 +22,7 @@ const utilityLabel = (path: string) => utility.find((doc) => doc.path === path)?
       <div>
         <a href={localePath(pages.home.path, locale)}><Logo /></a>
         <ul class="mt-5 flex flex-wrap gap-4">
-          {socialLinks(settings).map(({ label, url, icon }) => <li><a href={url} aria-label={label}><Icon name={`simple-icons:${icon}`} class="size-5" /></a></li>)}
+          {socialLinks(settings).map(({ label, url, icon }) => <li><a href={url} aria-label={label} {...linkAttrs(url)}><Icon name={`simple-icons:${icon}`} class="size-5" /></a></li>)}
         </ul>
       </div>
       {footer.columns.map(({ label, items }) => <div>

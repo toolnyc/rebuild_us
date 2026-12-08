@@ -7,7 +7,7 @@ interface Props { block: "article-body" | "prose"; body?: Copy; locale: Locale; 
 const { block, body, locale, surface = "base" } = Astro.props;
 ---
 {(body || Astro.slots.has("default")) && <Section block={block} pad={block === "article-body" ? "tight" : "default"} surface={surface}>
-  <div class="space-y-8">
+  <div class="space-y-8" data-animate="fade">
     {body && <div class="v2-prose ty-body"><RichText value={body} locale={locale} /></div>}
     <slot />
   </div>

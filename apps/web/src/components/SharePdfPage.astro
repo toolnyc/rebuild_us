@@ -1,4 +1,6 @@
 ---
+import { linkAttrs } from "../lib/links";
+
 interface Props {
   title: string;
   fileUrl: string;
@@ -51,7 +53,7 @@ const downloadLabel = lang === "es" ? "Descargar PDF" : "Download PDF";
          can't display PDFs inline, e.g. Android Chrome. -->
     <object class="pdf-frame" data={`${fileUrl}#view=FitH`} type="application/pdf" title={title}>
       <div class="fallback">
-        <a href={fileUrl}>{downloadLabel}</a>
+        <a href={fileUrl} {...linkAttrs(fileUrl)}>{downloadLabel}</a>
       </div>
     </object>
   </body>

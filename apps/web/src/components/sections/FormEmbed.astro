@@ -4,6 +4,7 @@ import Grid from "../layout/Grid.astro";
 import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 import { esForm } from "../../lib/i18n";
+import { linkAttrs } from "../../lib/links";
 import type { Embed, Locale } from "../../lib/v2";
 interface Props extends Embed { locale: Locale; socials?: { label: string; url: string }[]; id?: string; frameTitle?: string; surface?: SurfaceName }
 const { heading, subcopy, formSrc, fundraiseUpCampaignId, finePrint, locale, socials = [], id, frameTitle = "Signup form", surface = "soft" } = Astro.props;
@@ -11,11 +12,11 @@ const src = locale === "es" ? esForm(formSrc) : formSrc;
 ---
 {src && <Section block="email-signup" surface={surface} id={id} data-form-embed data-campaign-id={fundraiseUpCampaignId} class="scroll-mt-28">
   <Grid>
-    <div class:list={["space-y-5", spans.signup[0]]}>
+    <div class:list={["space-y-5", spans.signup[0]]} data-animate="fade">
       {heading && <h2 class="ty-statement">{heading}</h2>}
       {subcopy && <p class="ty-lead">{subcopy}</p>}
       {finePrint && <p class="ty-caption">{finePrint}</p>}
-      {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url}>{social.label}</a></li>)}</ul>}
+      {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url} {...linkAttrs(social.url)}>{social.label}</a></li>)}</ul>}
     </div>
     <iframe data-st-embed src={src} class:list={["min-h-[480px] w-full", spans.signup[1]]} title={heading || frameTitle} allow="payment *"></iframe>
   </Grid>

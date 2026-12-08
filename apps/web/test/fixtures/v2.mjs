@@ -1,5 +1,6 @@
 const image = { _type: "editorialImage", asset: { _type: "reference", _ref: "image-abcdef-1600x900-jpg" }, alt: "Fixture image", altEs: "Imagen de prueba" };
 const block = (text, style = "normal") => ({ _type: "block", _key: text, style, markDefs: [], children: [{ _type: "span", _key: "span", text, marks: [] }] });
+const richBlock = { _type: "block", _key: "rich", style: "normal", markDefs: [{ _key: "rich-link", _type: "link", href: "https://example.com/rich" }], children: [{ _type: "span", _key: "rich-span", text: "Rich link", marks: ["rich-link"] }] };
 const link = (url, label = "Open link") => ({ url, label, labelEs: "  " });
 const lockup = (heading) => ({ heading, body: [block(`${heading} contents`)] });
 const secondary = (heroHeadline) => ({ heroHeadline, heroSubcopy: "Page introduction", bottomImage: image, taglineMarquee: "Mock tagline" });
@@ -40,7 +41,7 @@ export default {
     announcementDestination: "/get-involved#membership", announcementCtaLabel: "Join",
     donateCampaignId: "MOCK-DONATE", rebuildUsCampaignId: "MOCK-REBUILD-US",
     navResourcesEs: "Recursos", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.", currentlyWatching: [{ text: "Weather watch", textEs: null }],
-    defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed",
+    defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed", instagramUrl: "https://www.instagram.com/rebuildus",
   },
   home: {
     heroSlides: ["First slide", "Second slide"].map((headline) => ({ headline, image, subcopy: "Mock home copy" })),
@@ -58,7 +59,7 @@ export default {
     surfaceCardsSection: { heading: "More links", intro: "Explore the site",
       cards: ["sage", "white", "yellow"].map((surface) => ({ title: "Surface card", body: "Some details", surface })) },
     marqueeThree: "Before resources",
-    resourcesHeading: "Featured resources", resourcesIntro: [block("Mock resources intro")], featuredGuides: guides,
+    resourcesHeading: "Featured resources", resourcesIntro: [richBlock], featuredGuides: guides,
     midImage: image,
   },
   resources: { ...secondary("Fixture resources"), writtenGuidesHeading: "Written guides", writtenGuidesSubcopy: "Guide introduction" },

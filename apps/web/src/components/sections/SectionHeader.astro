@@ -5,7 +5,7 @@ import type { SurfaceName } from "../../lib/surfaces";
 interface Props { heading?: string; intro?: string; surface?: SurfaceName }
 const { heading, intro, surface = "base" } = Astro.props;
 ---
-{(heading || intro || Astro.slots.has("default")) && <header data-surface={surface} class="mb-8">
+{(heading || intro || Astro.slots.has("default")) && <header data-surface={surface} data-animate="fade" class="mb-8">
   <Grid class="items-start">
     {heading && <h2 class:list={["ty-statement", spans.header[0]]}>{heading}</h2>}
     <div class:list={["ty-lead space-y-3", spans.header[1]]}>

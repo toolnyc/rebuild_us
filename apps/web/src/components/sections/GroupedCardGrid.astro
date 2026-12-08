@@ -29,16 +29,16 @@ const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.pr
         {group.cta && <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
       </SectionHeader>
       {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
-      {group.kind === "hub" ? <Grid>
-        {group.items.map((card) => <div class={spans.thirds[0]}><CompactCard title={card.title} href={card.url} minHeight external>
+      {group.kind === "hub" ? <Grid data-animate-group>
+        {group.items.map((card) => <div class={spans.thirds[0]} data-animate="fade"><CompactCard title={card.title} href={card.url} minHeight>
           <EditorialImage image={card.icon} width={140} class="size-[70px] shrink-0 object-contain" />
         </CompactCard></div>)}
-      </Grid> : <div class="grid gap-(--card-gap) md:grid-cols-2 xl:grid-cols-3">
-        {group.kind === "guides" && group.items.map((guide) => <CompactCard title={guide.title} href={guide.fileUrl}>
+      </Grid> : <div class="grid gap-(--card-gap) md:grid-cols-2 xl:grid-cols-3" data-animate-group>
+        {group.kind === "guides" && group.items.map((guide) => <div data-animate="fade" class="flex *:flex-1"><CompactCard title={guide.title} href={guide.fileUrl}>
           <DocumentIcon section={guide.section} />
-        </CompactCard>)}
-        {group.kind === "news" && group.items.map((article) => <NewsArticleCard article={article} locale={locale} />)}
-        {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }) => <PressCard title={title} outlet={outlet} url={externalUrl} />)}
+        </CompactCard></div>)}
+        {group.kind === "news" && group.items.map((article) => <div data-animate="fade" class="flex *:flex-1"><NewsArticleCard article={article} locale={locale} /></div>)}
+        {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }) => <div data-animate="fade" class="flex *:flex-1"><PressCard title={title} outlet={outlet} url={externalUrl} /></div>)}
       </div>}
     </div>)}
     <slot name="pagination" />

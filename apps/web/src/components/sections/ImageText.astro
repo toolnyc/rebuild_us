@@ -7,7 +7,7 @@ interface Props { image: Image; heading: string; body: string; surface?: Surface
 const { image, heading, body, surface = "base" } = Astro.props;
 ---
 <Section block="image-text" pad="tight" surface={surface}>
-  <div class="grid items-center gap-(--card-gap) md:grid-cols-[197px_minmax(0,1fr)]">
+  <div class="grid items-center gap-(--card-gap) md:grid-cols-[197px_minmax(0,1fr)]" data-animate="fade">
     <EditorialImage image={image} width={400} ratio={1} class="aspect-square w-full max-w-[197px] object-cover" />
     <div class="space-y-4">
       <h2 class="ty-h2">{heading}</h2>

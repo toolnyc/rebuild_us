@@ -8,7 +8,7 @@ import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
 interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
 const { slides, locale, previous, next, surface = "brand" } = Astro.props;
 ---
-{slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-slideshow>
+{slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-slideshow data-animate="hero">
   {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2 xl:min-h-(--hero-h)">
     <div class="flex flex-col items-start justify-center gap-6 px-(--page-margin) py-16">
       {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}

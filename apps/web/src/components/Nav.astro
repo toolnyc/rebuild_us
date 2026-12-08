@@ -16,17 +16,20 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
   <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-2">
     <a href={localePath(pages.home.path, locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
-    <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
+    <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav data-lenis-prevent>
       <ul class="ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
-        {header.map((item) => typeof item === "string"
+        {header.map((item, index) => typeof item === "string"
           ? <li><a class="hover:underline" href={localePath(pages[item].path, locale)}>{labelFor(pages[item].label)}</a></li>
-          : <li class="relative">
-            <details data-nav-group>
-              <summary class="cursor-pointer hover:underline">{labelFor(item.label)}</summary>
-              <ul data-surface="base" class="z-10 mt-2 min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:absolute lg:shadow-sm">
+          : <li class="relative" data-nav-group>
+            <button type="button" class="inline-flex cursor-pointer items-center gap-2 hover:underline" aria-expanded="false" aria-controls={"nav-group-" + index} data-nav-trigger>
+              <span>{labelFor(item.label)}</span>
+              <svg class="nav-chevron size-2.5 shrink-0" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
+            </button>
+            <div data-nav-panel class="pt-2">
+              <ul id={"nav-group-" + index} data-surface="base" class="min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:shadow-sm">
                 {item.items.map((key) => <li><a class="hover:underline" href={localePath(pages[key].path, locale)}>{labelFor(pages[key].label)}</a></li>)}
               </ul>
-            </details>
+            </div>
           </li>)}
         <li><Button href={localePath(pages.donate.path, locale)} size="sm">{labelFor(pages.donate.label)}</Button></li>
       </ul>
@@ -35,45 +38,101 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
 </Section>
 <style>
   [data-menu-toggle] { display: none; }
+  .nav-chevron { transition: transform 0.2s ease; }
+  [data-nav-group][data-open] .nav-chevron { transform: rotate(180deg); }
+  @media (width >= 64rem) {
+    [data-nav-panel] {
+      position: absolute; top: 100%; left: 0; z-index: 10;
+      opacity: 0; visibility: hidden; transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+    [data-nav-group][data-open] > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
+    :global(:root:not(.has-nav-js)) [data-nav-group]:focus-within > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
+    :global(:root:not(.has-nav-js)) [data-nav-group]:focus-within .nav-chevron { transform: rotate(180deg); }
+  }
+  @media (width >= 64rem) and (hover: hover) and (pointer: fine) {
+    :global(:root:not(.has-nav-js)) [data-nav-group]:hover > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
+    :global(:root:not(.has-nav-js)) [data-nav-group]:hover .nav-chevron { transform: rotate(180deg); }
+  }
   @media (width < 64rem) {
     :global(.has-mobile-menu) [data-menu-toggle] { display: inline-flex; }
     :global(.has-mobile-menu) [data-site-nav]:not([data-open]) { display: none; }
     [data-site-nav] { max-height: 65dvh; overflow-y: auto; }
+    :global(.has-nav-js) [data-nav-group]:not([data-open]) > [data-nav-panel] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-chevron, [data-nav-panel] { transition: none; }
   }
 </style>
 <script>
   const nav = document.querySelector<HTMLElement>("[data-site-nav]");
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   if (nav && toggle) {
-    document.documentElement.classList.add("has-mobile-menu");
-    const setOpen = (open: boolean) => {
+    const root = document.documentElement;
+    root.classList.add("has-mobile-menu", "has-nav-js");
+    const desktop = matchMedia("(min-width: 64rem)");
+    const hover = matchMedia("(hover: hover) and (pointer: fine)");
+    const groups = [...nav.querySelectorAll<HTMLElement>("[data-nav-group]")];
+    const triggerOf = (group: HTMLElement) => group.querySelector<HTMLButtonElement>("[data-nav-trigger]");
+    const setGroup = (group: HTMLElement, open: boolean) => {
+      group.toggleAttribute("data-open", open);
+      triggerOf(group)?.setAttribute("aria-expanded", String(open));
+    };
+    const closeGroups = (except?: HTMLElement) => {
+      for (const group of groups) if (group !== except) setGroup(group, false);
+    };
+    const setMenu = (open: boolean) => {
       nav.toggleAttribute("data-open", open);
       toggle.setAttribute("aria-expanded", String(open));
     };
-    toggle.addEventListener("click", () => setOpen(!nav.hasAttribute("data-open")));
-    const groups = [...nav.querySelectorAll<HTMLDetailsElement>("[data-nav-group]")];
-    for (const group of groups) group.querySelector("summary")?.addEventListener("click", () => {
-      for (const other of groups) if (other !== group) other.open = false;
-    });
+
+    toggle.addEventListener("click", () => setMenu(!nav.hasAttribute("data-open")));
+
+    for (const group of groups) {
+      let timer: number | undefined;
+      triggerOf(group)?.addEventListener("click", (event) => {
+        clearTimeout(timer);
+        const open = group.hasAttribute("data-open");
+        const hoverClick = event instanceof PointerEvent && event.pointerType === "mouse"
+          && desktop.matches && hover.matches && group.matches(":hover");
+        closeGroups(group);
+        setGroup(group, !open || hoverClick);
+      });
+      group.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse" || !hover.matches || !desktop.matches) return;
+        clearTimeout(timer);
+        closeGroups(group);
+        setGroup(group, true);
+      });
+      group.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "mouse" || !hover.matches || !desktop.matches) return;
+        timer = window.setTimeout(() => setGroup(group, false), 150);
+      });
+      group.addEventListener("focusout", (event) => {
+        const next = event.relatedTarget;
+        if (!(next instanceof Node) || !group.contains(next)) setGroup(group, false);
+      });
+    }
+
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Node)) return;
-      for (const group of groups) if (!group.contains(event.target)) group.open = false;
-      if (!nav.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+      for (const group of groups) if (!group.contains(event.target)) setGroup(group, false);
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) setMenu(false);
     });
     nav.addEventListener("click", (event) => {
       if (event.target instanceof Element && event.target.closest("a")) {
-        for (const group of groups) group.open = false;
-        setOpen(false);
+        closeGroups();
+        setMenu(false);
       }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      const openGroup = groups.find((group) => group.open);
+      const openGroup = groups.find((group) => group.hasAttribute("data-open"));
       if (openGroup) {
-        openGroup.open = false;
-        openGroup.querySelector("summary")?.focus();
+        setGroup(openGroup, false);
+        triggerOf(openGroup)?.focus();
       } else if (nav.hasAttribute("data-open")) {
-        setOpen(false);
+        setMenu(false);
         toggle.focus();
       }
     });

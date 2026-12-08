@@ -4,6 +4,7 @@ import Nav from "../Nav.astro";
 import Announcement from "../sections/Announcement.astro";
 import FormEmbed from "../sections/FormEmbed.astro";
 import Footer from "../sections/Footer.astro";
+import Motion from "../Motion.astro";
 import { announcement, seoFor, signup, type PageProps as Props } from "../../lib/v2-view";
 
 const { site, route, locale } = Astro.props;
@@ -17,4 +18,5 @@ const timelyLine = announcement(site, route, locale);
     <FormEmbed {...signup(site, route)} locale={locale} />
   </main>
   <Footer settings={site.settings} utility={site.utility} locale={locale} route={route.path} />
+  <Motion />
 </BaseLayout>

@@ -2,7 +2,9 @@ import { readFile } from "node:fs/promises";
 import { sanityClient } from "./sanity";
 import { hasContent } from "./i18n";
 
-export const SITE_ORIGIN = "https://www.rebuild.us";
+import { SITE_ORIGIN } from "./links";
+
+export { SITE_ORIGIN };
 
 export interface SharePage {
   slug: string;

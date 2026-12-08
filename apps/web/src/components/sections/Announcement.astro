@@ -1,6 +1,7 @@
 ---
 import Section from "../layout/Section.astro";
 import type { SurfaceName } from "../../lib/surfaces";
+import { linkAttrs } from "../../lib/links";
 interface Props {
   text?: string;
   ctaLabel?: string;
@@ -8,18 +9,16 @@ interface Props {
   surface?: SurfaceName;
 }
 
-const { text, ctaLabel, destination = '#join', surface = "alert" } = Astro.props;
+const { text, ctaLabel, destination, surface = "alert" } = Astro.props;
 ---
 
 <Section as="div" block="timely-line" pad={false} surface={surface} data-announcement>
   <div class="flex min-h-(--bar-h) flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 text-center font-body text-xs sm:text-sm">
     <span>{text}</span>
-    {
-      ctaLabel && (
-        <a href={destination} class="font-semibold underline underline-offset-2">
-          {ctaLabel}
-        </a>
-      )
-    }
+    {ctaLabel && destination && (
+      <a href={destination} {...linkAttrs(destination)} class="font-semibold underline underline-offset-2">
+        {ctaLabel}
+      </a>
+    )}
   </div>
 </Section>

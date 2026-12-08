@@ -9,7 +9,8 @@
   --palette-paper: #fffffc; --palette-ink: #1c1b19; --palette-stone: #6b655c;
   --palette-yellow: #eaf261; --palette-sage: #b5c1ab; --palette-orange: #fd683e;
   --palette-sky: #dbf1fe; --palette-rule: #d9d9d9; --palette-shade: #000000;
-  --shape-notch: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) 24px, calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);
+  --notch-h: 24px;
+  --shape-notch: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) var(--notch-h), calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);
 }
 @theme inline {
   --color-surface: var(--surface-bg);      --color-fg: var(--surface-fg);
@@ -19,4 +20,5 @@
   --color-action-alt: var(--action-alt-bg); --color-action-alt-fg: var(--action-alt-fg);
   --color-highlight: var(--highlight-bg);  --color-highlight-fg: var(--highlight-fg);
   --color-scrim: var(--scrim);             --color-veil: var(--veil);
+  --color-action-invert: var(--action-invert-bg);
 }

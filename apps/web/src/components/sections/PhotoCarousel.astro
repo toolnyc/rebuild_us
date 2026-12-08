@@ -5,6 +5,7 @@ import type { SurfaceName } from "../../lib/surfaces";
 import EditorialImage from "../EditorialImage.astro";
 import SectionHeader from "./SectionHeader.astro";
 import { internalLink, type Image, type Locale } from "../../lib/v2";
+import { linkAttrs } from "../../lib/links";
 interface Props {
   variant: "photo" | "logo";
   items?: { image: Image; title?: string; url?: string }[];
@@ -17,12 +18,13 @@ const logo = variant === "logo";
 {cards.length > 0 && <Section block={logo ? "logo-carousel" : "photo-carousel"} pad="tight" bleed surface={surface} data-photo-carousel>
   {logo && <Container><SectionHeader heading={heading} intro={intro} /></Container>}
   <div class="relative">
-    <ul data-track tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-(--grid-gutter) overflow-x-auto [scrollbar-width:none]">
+    <ul data-track data-lenis-prevent tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-(--grid-gutter) overflow-x-auto [scrollbar-width:none]">
       {cards.map(({ image, title, url }) => {
         const label = title || image.alt;
-        const Tag = url && label ? "a" : "div";
+        const href = url && label ? internalLink(url, locale) : undefined;
+        const Tag = href ? "a" : "div";
         return <li class:list={["relative shrink-0 snap-start overflow-hidden rounded-[var(--radius)]", logo ? "h-[200px] w-[267px]" : "size-[400px]"]} data-surface={logo ? "soft" : undefined}>
-          <Tag href={Tag === "a" ? internalLink(url!, locale) : undefined} class="block size-full">
+          <Tag href={href} {...linkAttrs(href)} class="block size-full">
             <EditorialImage image={image} decorative={logo && !!title} width={800} ratio={logo ? undefined : 1} class={logo ? "size-full object-contain p-5" : "size-full object-cover"} />
             {title && <span class="ty-caption absolute inset-x-0 bottom-0 bg-veil p-2">{title}</span>}
           </Tag>

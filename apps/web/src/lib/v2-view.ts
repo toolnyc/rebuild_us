@@ -24,7 +24,7 @@ function secondaryFor(site: Site, route: Route) {
 export function pageTitle(site: Site, route: Route) {
   const t = ui(site.settings);
   switch (route.kind) {
-    case "home": return site.home?.heroSlides?.[0]?.headline ?? site.splash?.heroHeadline ?? "Rebuild";
+    case "home": return site.home?.heroSlides?.[0]?.headline ?? "Rebuild";
     case "resources": return site.resources?.heroHeadline ?? t("navResources", "Resources");
     case "membership-hub": return site.membership?.heroHeadline ?? t("navMembershipHub", "Membership Hub");
     case "get-involved": return site.involved?.heroHeadline ?? t("navGetInvolved", "Get Involved");
@@ -38,7 +38,7 @@ export function pageTitle(site: Site, route: Route) {
 }
 
 export function pageHeroImage(site: Site, route: Route) {
-  if (route.kind === "home") return site.home?.heroSlides?.[0]?.image ?? site.splash?.heroImage;
+  if (route.kind === "home") return site.home?.heroSlides?.[0]?.image;
   if (route.kind === "get-involved") return site.involved?.topImage;
   if (route.kind === "rebuild-us") return site.rebuildUs?.heroSlides?.[0]?.image ?? site.rebuildUs?.bottomImage;
   return articleFor(site, route)?.heroImage ?? secondaryFor(site, route)?.bottomImage;
@@ -56,8 +56,7 @@ export function announcement(site: Site, route: Route, locale: Locale) {
   const text = t("announcementText");
   if (!site.settings?.showAnnouncement || !text) return;
   const url = t("announcementDestination");
-  const destination = url === "#join" && site.home ? "/get-involved#membership"
-    : url.startsWith("#") && route.kind !== "home" ? `/${url}` : url;
+  const destination = url.startsWith("#") && route.kind !== "home" ? "/" + url : url;
   return { text, ctaLabel: destination ? t("announcementCtaLabel") : undefined, destination: internalLink(destination, locale) };
 }
 
@@ -78,40 +77,21 @@ export function carouselLabels(site: Site) {
 export const carouselPhotos = (site: Site) => (site.home?.photoCarousel ?? []).filter(Boolean).map((image) => ({ image }));
 
 export function heroSlides(site: Site, route: Route): HeroSlide[] {
-  const { home, splash, settings } = site;
-  const t = ui(settings);
-  if (home?.heroSlides?.length) return home.heroSlides;
-  return [{
-    headline: pageTitle(site, route), accent: splash?.heroHeadlineAccent, subcopy: splash?.heroSubcopy,
-    image: splash?.heroImage && { ...splash.heroImage, caption: splash.heroImageCaption },
-    linkCta: settings && t("foundingMemberFormSrc") && !home ? { label: t("navJoin", "Join"), url: "#join" } : undefined,
-  }];
+  return site.home?.heroSlides?.length ? site.home.heroSlides : [{ headline: pageTitle(site, route) }];
 }
 
 export function homeHeadline(site: Site) {
-  return {
-    statement: site.home?.headlineStatement ?? site.splash?.aboutStatement,
-    support: site.home?.headlineSupport ?? site.splash?.aboutSupport,
-  };
+  return { statement: site.home?.headlineStatement, support: site.home?.headlineSupport };
 }
 
 export function homeGuideGroups(site: Site): Group[] {
-  const { home, splash, settings } = site;
-  if (!(home?.resourcesHeading || home?.featuredGuides?.length || splash?.featuredResources?.length)) return [];
+  const { home, settings } = site;
+  if (!(home?.resourcesHeading || home?.featuredGuides?.length)) return [];
   return [{
-    kind: "guides", heading: home?.resourcesHeading ?? splash?.resourcesHeadline,
-    intro: home?.resourcesIntro ?? splash?.resourcesSubcopy,
-    items: (home?.featuredGuides ?? splash?.featuredResources ?? []).filter(Boolean),
+    kind: "guides", heading: home?.resourcesHeading, intro: home?.resourcesIntro,
+    items: (home?.featuredGuides ?? []).filter(Boolean),
     cta: { label: ui(settings)("navResources", "Resources"), url: "/resources" },
   }];
-}
-
-export function foundingSignup(site: Site) {
-  const t = ui(site.settings);
-  return {
-    heading: site.splash?.foundingCtaHeadline, subcopy: site.splash?.foundingCtaSubcopy,
-    formSrc: t("foundingMemberFormSrc"), fundraiseUpCampaignId: t("fundraiseUpCampaignId"),
-  };
 }
 
 const guideSections = [
@@ -168,14 +148,13 @@ export function hubGroups(site: Site): Group[] {
 }
 
 export function signup(site: Site, route: Route) {
-  const { home, splash, resources, settings } = site;
+  const { home, resources, settings } = site;
   const t = ui(settings);
   const page = route.kind === "home" ? home : secondaryFor(site, route);
-  const splashSignup = route.kind === "home" && !home;
   return {
     heading: page?.signupHeading ?? t("defaultSignupHeading"),
-    subcopy: page?.signupSubcopy ?? (route.kind === "resources" ? resources?.newsletterCopy : splashSignup ? splash?.getInvolvedCopy : undefined) ?? t("defaultSignupSubcopy"),
-    finePrint: route.kind === "resources" ? resources?.newsletterFinePrint : splashSignup ? splash?.getInvolvedFinePrint : undefined,
+    subcopy: page?.signupSubcopy ?? (route.kind === "resources" ? resources?.newsletterCopy : undefined) ?? t("defaultSignupSubcopy"),
+    finePrint: route.kind === "resources" ? resources?.newsletterFinePrint : undefined,
     formSrc: t("getInvolvedFormSrc"), socials: socialLinks(settings), frameTitle: t("signupFormLabel", "Signup form"),
   };
 }

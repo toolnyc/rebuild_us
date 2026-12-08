@@ -47,6 +47,7 @@
 }
 :root {
   --action-bg: var(--palette-orange);
+  --action-invert-bg: var(--palette-paper);
   --action-fg: var(--palette-paper);
   --action-alt-bg: var(--palette-ink);
   --action-alt-fg: var(--palette-paper);
@@ -63,4 +64,5 @@
 }
 .shape-notch {
   clip-path: var(--shape-notch);
+  margin-top: calc(-1 * var(--notch-h));
 }

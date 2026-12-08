@@ -3,6 +3,7 @@ import Section from '../components/layout/Section.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/sections/Footer.astro';
+import Motion from '../components/Motion.astro';
 import Button from '../components/Button.astro';
 import { getSite, localePath } from '../lib/v2';
 import { pages } from '../lib/site-map';
@@ -36,5 +37,6 @@ const { settings, utility } = await getSite("en");
   </Section>
   </main>
   <Footer settings={settings} utility={utility} route={pages.home.path} />
+  <Motion />
   </div>
 </BaseLayout>

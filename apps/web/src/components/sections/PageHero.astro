@@ -9,7 +9,7 @@ const { title, subcopy, surface = "brand" } = Astro.props;
 const hasAside = Astro.slots.has("aside");
 const columns = hasAside ? spans.heroAside : spans.hero;
 ---
-<Section as="header" block="secondary-hero" pad="loose" surface={surface}>
+<Section as="header" block="secondary-hero" pad="loose" surface={surface} data-animate="hero">
   <Grid class="items-end">
     <div class={columns[0]}>
       <h1 class="ty-h1">{title}</h1>

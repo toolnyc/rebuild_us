@@ -121,7 +121,7 @@ if (fixture) {
     assert.match(story, /Newsroom signup override/);
     const pdf = read("/es/share/fixture-pdf");
     assert.match(pdf, /Fallback PDF/);
-    assert.match(pdf, /share-en.pdf/);
+    assert.match(pdf, /<a [^>]*href="[^"]*share-en\.pdf"[^>]*target="_blank" rel="noopener"/);
   });
 
   test("rendered CTAs encode link versus popup and keep independent embed campaigns", () => {
@@ -144,5 +144,11 @@ if (fixture) {
     assert.match(html, /data-form-embed(?:="true")? data-campaign-id="MOCK-VOLUNTEER"/);
     assert.match(html, /volunteer\/embed\?existing=1&(?:amp;)?locale=es/);
     assert.match(read("/membership-hub"), /href="https:\/\/example.com\/membership" target="_blank"/);
+    assert.match(read("/es/resources"), /<a [^>]*href="https:\/\/example.com\/guide-en.pdf"[^>]*target="_blank" rel="noopener"/);
+    assert.doesNotMatch(read("/es/resources"), /<a [^>]*href="\/es\/resources"[^>]*target=/);
+    assert.match(read("/rebuild-us"), /<a [^>]*href="https:\/\/example.com\/partner"[^>]*target="_blank" rel="noopener"/);
+    assert.doesNotMatch(read("/es/privacy").match(/<a [^>]*href="mailto:contact@example.com"[^>]*>/)[0], /target=/);
+    assert.match(read("/").match(/<a [^>]*aria-label="Instagram"[^>]*>/)[0], /target="_blank"/);
+    assert.match(read("/"), /<a [^>]*href="https:\/\/example.com\/rich"[^>]*target="_blank"/);
   });
 }

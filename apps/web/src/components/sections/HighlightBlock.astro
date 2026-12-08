@@ -11,12 +11,12 @@ const { heading, body, image, linkCta, locale = "en", surface = "base" } = Astro
 ---
 <Section block="highlight" surface={surface}>
   <Grid class="items-center">
-    <div class:list={["space-y-6", spans.halves[0]]}>
+    <div class:list={["space-y-6", spans.halves[0]]} data-animate="fade">
       <h2 class="ty-h1">{heading}</h2>
       <p class="ty-lead whitespace-pre-line">{body}</p>
       {linkCta && <Button href={internalLink(linkCta.url, locale)}>{linkCta.label}</Button>}
     </div>
-    <div class:list={[spans.halves[1], "md:ps-5"]}>
+    <div class:list={[spans.halves[1], "md:ps-5"]} data-animate="fade">
       <EditorialImage image={image} ratio={3/4} sizes="(min-width: 768px) 50vw, 100vw" class="aspect-[3/4] w-full object-cover" />
     </div>
   </Grid>

@@ -13,14 +13,14 @@ const { locale, variant, section, surface = "base" } = props;
 ---
 {section && <Section block={variant === "photo" ? "photo-cards" : "card-block"} surface={surface}>
   <SectionHeader heading={section.heading} intro={section.intro} />
-  <Grid>
-    {props.variant === "photo" ? props.section?.cards?.map((card) => <article data-surface="inverse" class:list={[spans.thirds[0], "relative flex min-h-[180px] items-end overflow-hidden rounded-[var(--radius)] p-6 lg:p-10"]}>
+  <Grid data-animate-group>
+    {props.variant === "photo" ? props.section?.cards?.map((card) => <article data-surface="inverse" data-animate="fade" class:list={[spans.thirds[0], "relative flex min-h-[180px] items-end overflow-hidden rounded-[var(--radius)] p-6 lg:p-10"]}>
       <EditorialImage image={card.image} width={800} ratio={413/180} sizes="(min-width: 1024px) 33vw, 100vw" class="absolute inset-0 size-full object-cover" />
       <span class="absolute inset-0 bg-linear-to-t from-scrim to-transparent"></span>
       <Button variant="secondary" class="z-10 after:absolute after:inset-0" href={internalLink(card.linkCta.url, locale)}>{card.title}</Button>
-    </article>) : props.section?.cards?.map((card) => <article data-surface={cardSurface[card.surface]} class:list={[spans.thirds[0], "min-h-[300px] space-y-4 rounded-[var(--radius)] p-6 lg:p-10", cardSurface[card.surface] === "base" && "border border-line"]}>
+    </article>) : props.section?.cards?.map((card) => <article data-surface={cardSurface[card.surface]} data-animate="fade" class:list={[spans.thirds[0], "flex min-h-[300px] flex-col items-start gap-4 rounded-[var(--radius)] p-6 lg:p-10", cardSurface[card.surface] === "base" && "border border-line"]}>
       <h3 class="ty-h3">{card.title}</h3><p class="ty-lead">{card.body}</p>
-      {card.linkCta && <Button variant="outline" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
+      {card.linkCta && <Button variant="outline" class="mt-auto" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
     </article>)}
   </Grid>
 </Section>}

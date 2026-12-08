@@ -14,7 +14,7 @@ const { items, previous = "Previous", next = "Next", surface = "base" } = Astro.
 ---
 {items.length > 0 && <Section block="testimonials" surface={surface} data-slideshow>
   <Grid>
-    <div class={spans.headline[0]}>
+    <div class={spans.headline[0]} data-animate="fade">
       {items.map(({ quote, name, role, organization, image }, index) => <figure data-slide hidden={index > 0} class:list={["grid items-center gap-(--card-gap)", image?.asset?._ref && "lg:grid-cols-[300px_minmax(0,1fr)]"]}>
         <EditorialImage image={image} width={600} ratio={1} class="aspect-square w-full max-w-[300px] object-cover" />
         <div class="space-y-5">

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const links = (html) => [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
   .map(([, path, label]) => [path, label.trim().replaceAll("&amp;", "&")]);
 const headings = (html) => [...html.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(([, label]) => label);
+const triggers = (html) => [...html.matchAll(/<button [^>]*data-nav-trigger[^>]*>\s*<span[^>]*>([^<]+)<\/span>/g)].map(([, label]) => label);
 
 for (const prefix of ["", "/es"]) {
   test(`header and footer follow the approved sitemap: ${prefix || "/"}`, { skip: !process.env.REBUILD_TEST_CONTENT }, () => {
@@ -12,7 +13,11 @@ for (const prefix of ["", "/es"]) {
     const nav = html.match(/<header\b[^>]*data-block="nav"[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
     const resources = prefix ? "Recursos" : "Resources";
-    assert.equal([...nav.matchAll(/<summary[^>]*>([^<]+)<\/summary>/g)].map(([, label]) => label).join(), "Get Help");
+    assert.deepEqual(triggers(nav), ["Get Help"]);
+    const trigger = nav.match(/<button [^>]*data-nav-trigger[^>]*>/)[0];
+    const controls = trigger.match(/aria-controls="([^"]+)"/)[1];
+    assert.match(trigger, /aria-expanded="false"/);
+    assert.match(nav, new RegExp(`<ul id="${controls}"`));
     assert.match(nav, new RegExp(`href="${prefix}/"[^>]*><img`));
     assert.deepEqual(links(nav), [
       [`${prefix}/resources`, resources], [`${prefix}/membership-hub`, "Membership Hub"],

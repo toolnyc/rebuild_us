@@ -1,6 +1,7 @@
 ---
 import Section from "../layout/Section.astro";
 import type { SurfaceName } from "../../lib/surfaces";
+import { linkAttrs } from "../../lib/links";
 interface Props { items: { text: string; url?: string }[]; label?: string; surface?: SurfaceName }
 const { items, label, surface = "inverse" } = Astro.props;
 const repeats = label ? 1 : 4;
@@ -11,7 +12,7 @@ const repeats = label ? 1 : 4;
     <div class="track flex w-max">
       {[false, true].map((duplicate) => <div class:list={["sequence flex min-h-(--bar-h) min-w-[100vw] items-center justify-around gap-8 px-4 py-3", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
         {Array.from({ length: repeats }, (_, i) => items.map(({ text, url }) => url && !duplicate && i === 0
-          ? <a href={url} class="ty-eyebrow underline">{text}</a>
+          ? <a href={url} class="ty-eyebrow underline" {...linkAttrs(url)}>{text}</a>
           : <span class:list={["ty-eyebrow", i > 0 && "repeat"]} aria-hidden={i > 0 ? "true" : undefined}>{text}</span>))}
       </div>)}
     </div>

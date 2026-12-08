@@ -1,4 +1,6 @@
 ---
+import { linkAttrs } from '../lib/links';
+
 type Props = ({ href: string; fundraiseUpCampaignId?: never } |
   { href?: never; fundraiseUpCampaignId: string }) & {
   variant?: 'primary' | 'outline' | 'secondary';
@@ -9,7 +11,7 @@ type Props = ({ href: string; fundraiseUpCampaignId?: never } |
 
 const { href, fundraiseUpCampaignId, variant = 'primary', size = 'base', class: className = '', ...rest } = Astro.props;
 
-const base = 'inline-flex items-center justify-center font-bold transition'
+const base = 'inline-flex items-center justify-center font-bold transition-colors duration-200'
   + ' rounded-[var(--radius)]'
   + ' ty-body';
 
@@ -19,10 +21,11 @@ const sizes = {
   lg: 'px-8 py-4',
 };
 
+// Every variant swaps fill and text on hover and focus-visible (D9). Borders keep their colour.
 const variants = {
-  primary: 'bg-action text-action-fg hover:opacity-90',
+  primary: 'border border-action bg-action text-action-fg hover:bg-action-invert hover:text-action focus-visible:bg-action-invert focus-visible:text-action',
   outline: 'border border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg',
-  secondary: 'bg-action-alt text-action-alt-fg hover:opacity-90',
+  secondary: 'border border-action-alt bg-action-alt text-action-alt-fg hover:bg-action-invert hover:text-action-alt focus-visible:bg-action-invert focus-visible:text-action-alt',
 };
 
 const sizeClass = sizes[size];
@@ -30,5 +33,5 @@ const variantClass = variants[variant];
 ---
 
 {href
-  ? <a class:list={[base, sizeClass, variantClass, className]} {...rest} href={href}><slot /></a>
+  ? <a class:list={[base, sizeClass, variantClass, className]} {...rest} {...linkAttrs(href)} href={href}><slot /></a>
   : fundraiseUpCampaignId && <button class:list={[base, sizeClass, variantClass, className]} {...rest} type="button" data-fundraise-up-campaign={fundraiseUpCampaignId}><slot /></button>}

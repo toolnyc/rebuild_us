@@ -17,6 +17,10 @@
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html, body { overscroll-behavior-y: none; }
+}
+
 body {
   background-color: var(--surface-bg);
   color: var(--surface-fg);

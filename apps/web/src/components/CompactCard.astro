@@ -1,9 +1,10 @@
 ---
-interface Props { title: string; href?: string; subtitle?: string; minHeight?: boolean; external?: boolean }
-const { title, href, subtitle, minHeight, external } = Astro.props;
+import { linkAttrs } from "../lib/links";
+interface Props { title: string; href?: string; subtitle?: string; minHeight?: boolean }
+const { title, href, subtitle, minHeight } = Astro.props;
 const Tag = href ? "a" : "div";
 ---
-<Tag href={href} target={href && external ? "_blank" : undefined} rel={href && external ? "noopener" : undefined} data-surface="base" class:list={["flex items-center gap-5 rounded-[var(--radius)] border border-line p-5", href && "transition-colors hover:border-line-strong", minHeight ? "min-h-[200px]" : "min-h-[110px]"]}>
+<Tag href={href} {...linkAttrs(href)} data-surface="base" class:list={["flex items-center gap-5 rounded-[var(--radius)] border border-line p-5", href && "transition-colors hover:border-line-strong", minHeight ? "min-h-[200px]" : "min-h-[110px]"]}>
   <slot />
   <div>
     <p class="ty-body font-bold">{title}</p>

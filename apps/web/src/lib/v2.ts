@@ -40,7 +40,6 @@ export type Site = {
     highlightBlock?: Highlight; secondHeadline?: Headline; surfaceCardsSection?: CardSection<Surface>;
     resourcesHeading?: string; resourcesIntro?: string | Copy; featuredGuides?: Guide[]; midImage?: Image;
   };
-  splash?: { heroHeadline?: string; heroHeadlineAccent?: string; heroSubcopy?: string; heroImage?: Image; heroImageCaption?: string; aboutStatement?: Copy; aboutSupport?: string; foundingCtaHeadline?: string; foundingCtaSubcopy?: string; resourcesHeadline?: string; resourcesSubcopy?: Copy; featuredResources?: Guide[]; getInvolvedCopy?: string; getInvolvedFinePrint?: string };
   resources?: Secondary & { title?: string; writtenGuidesHeading?: string; writtenGuidesSubcopy?: string; videoLibraryHeading?: string; newsletterCopy?: string; newsletterFinePrint?: string };
   membership?: Secondary & { cardsHeading?: string; hubCards?: { icon?: Image; title: string; url: string }[] };
   involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipMarquee?: string; volunteerMarquee?: string; donateMarquee?: string; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
@@ -68,7 +67,6 @@ const guideFields = `..., "fileUrl": file.asset->url, "fileUrlEs": fileEs.asset-
 const query = `{
   "settings": *[_id == "siteSettings" && _type == "siteSettings"][0],
   "home": *[_id == "homePage" && _type == "homePage"][0]{..., featuredGuides[]->{${guideFields}}},
-  "splash": *[_id == "splashPage" && _type == "splashPage"][0]{..., featuredResources[]->{${guideFields}}},
   "resources": *[_id == "resourcesPage" && _type == "resourcesPage"][0],
   "membership": *[_id == "membershipHubPage" && _type == "membershipHubPage"][0],
   "involved": *[_id == "getInvolvedPage" && _type == "getInvolvedPage"][0],

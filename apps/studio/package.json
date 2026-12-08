@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@sanity/client": "^6.29.1",
+    "@types/node": "^26.1.1",
     "dotenv": "^17.4.2"
   }
 }

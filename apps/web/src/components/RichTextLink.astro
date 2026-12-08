@@ -1,0 +1,8 @@
+---
+import { linkAttrs } from "../lib/links";
+
+interface Props { node: { markDef?: { href?: string } } }
+const href = Astro.props.node.markDef?.href;
+---
+
+<a href={href} {...linkAttrs(href)}><slot /></a>

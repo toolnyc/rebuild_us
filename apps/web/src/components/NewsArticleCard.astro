@@ -1,12 +1,13 @@
 ---
 import EditorialImage from "./EditorialImage.astro";
 import { articlePath, formatDate, localePath, type Article, type Locale } from "../lib/v2";
+import { linkAttrs } from "../lib/links";
 interface Props { article: Article; locale: Locale }
 const { article, locale } = Astro.props;
 const external = article.stream !== "latest";
 const href = external ? article.externalUrl : article.slug && localePath(articlePath(article.slug), locale);
 ---
-{href && <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} class="group block min-h-[520px] overflow-hidden rounded-[var(--radius)] border border-line hover:border-line-strong">
+{href && <a href={href} {...linkAttrs(href)} class="group block min-h-[520px] overflow-hidden rounded-[var(--radius)] border border-line hover:border-line-strong">
   <EditorialImage image={article.heroImage} width={800} ratio={20/13} sizes="(min-width: 1024px) 400px, 100vw" class="aspect-[20/13] w-full object-cover" />
   <div class="space-y-3 p-5">
     <span class="ty-eyebrow inline-block rounded-[var(--radius)] bg-highlight text-highlight-fg px-2 py-1">{article.category}</span>
