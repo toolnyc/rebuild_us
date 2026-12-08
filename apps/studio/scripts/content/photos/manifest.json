@@ -1,0 +1,107 @@
+[
+  {
+    "key": "production-embrace",
+    "assetId": "image-531a01a3fb2c6f070201066ba42381dee81ea818-3211x2207-jpg",
+    "sourceUrl": "https://cdn.sanity.io/images/nj0067fd/production/531a01a3fb2c6f070201066ba42381dee81ea818-3211x2207.jpg",
+    "photographer": null,
+    "alt": "Two people in caps hug at an indoor gathering."
+  },
+  {
+    "key": "production-fiona",
+    "assetId": "image-317742311ce134f710311c67f7b5bf67ad2187da-7008x3944-jpg",
+    "sourceUrl": "https://cdn.sanity.io/images/nj0067fd/production/317742311ce134f710311c67f7b5bf67ad2187da-7008x3944.jpg",
+    "photographer": null,
+    "alt": "Volunteers in purple shirts carry boxes from a truck along a palm-lined road."
+  },
+  {
+    "key": "production-training",
+    "assetId": "image-ebb9299b21c7eb66f734268a741c7750ddfc7d10-2630x1526-png",
+    "sourceUrl": "https://cdn.sanity.io/images/nj0067fd/production/ebb9299b21c7eb66f734268a741c7750ddfc7d10-2630x1526.png",
+    "photographer": null,
+    "alt": "Two participants smile and talk across a training table with notebooks and supplies."
+  },
+  {
+    "key": "production-meeting",
+    "assetId": "image-2f2c9bbde4616f32ff547e0990d4c58a9fd5e97a-2560x1743-jpg",
+    "sourceUrl": "https://unsplash.com/photos/KdeqA3aTnBY",
+    "photographer": "Dylan Gillis",
+    "alt": "People sit in rows with notebooks open on their laps."
+  },
+  {
+    "key": "production-volunteers",
+    "assetId": "image-1ea155ba41df9d3a0406ed200f26e43a2d78ba0c-2560x1707-jpg",
+    "sourceUrl": "https://unsplash.com/photos/people-loading-strawberry-boxes-onto-truck-A4Ax1ApccfA",
+    "photographer": "Joel Muniz",
+    "alt": "Volunteers in masks and gloves pass boxes of food at the back of a truck."
+  },
+  {
+    "key": "cleanup",
+    "file": "cleanup.jpg",
+    "sourceUrl": "https://unsplash.com/photos/volunteers-collecting-trash-along-a-riverbank-tX-A7eBc45Q",
+    "photographer": "Vitaly Gariev",
+    "alt": "Volunteers in blue shirts collect litter along a riverbank."
+  },
+  {
+    "key": "community-advocacy",
+    "file": "community-advocacy.jpg",
+    "sourceUrl": "https://unsplash.com/photos/a-diverse-crowd-of-people-holding-protest-signs-outdoors-aSxQnvzKLqM",
+    "photographer": "Andrii Solok",
+    "alt": "People gather outdoors holding handwritten cardboard signs."
+  },
+  {
+    "key": "community-gathering",
+    "file": "community-gathering.jpg",
+    "sourceUrl": "https://unsplash.com/photos/a-group-of-people-standing-outside-BMovZvj7-ow",
+    "photographer": "Jimmy Jiménez",
+    "alt": "Three people smile and talk together outdoors."
+  },
+  {
+    "key": "relief-supplies",
+    "file": "relief-supplies.jpg",
+    "sourceUrl": "https://unsplash.com/photos/women-packing-food-bags-at-distribution-Cns0h4ypRyA",
+    "photographer": "Ismael Paramo",
+    "alt": "Two masked volunteers pack paper bags beneath a white canopy."
+  },
+  {
+    "key": "portrait-organizer",
+    "file": "portrait-organizer.jpg",
+    "sourceUrl": "https://unsplash.com/photos/four-people-collaborating-around-a-table-with-documents-i4BPnD5nrPc",
+    "photographer": "Vitaly Gariev",
+    "alt": "Four people review charts and notes around a table."
+  },
+  {
+    "key": "portrait-volunteer",
+    "file": "portrait-volunteer.jpg",
+    "sourceUrl": "https://unsplash.com/photos/woman-smiling-holding-trash-bags-by-lake-OYHEaFr25fU",
+    "photographer": "Vitaly Gariev",
+    "alt": "A volunteer holds a blue trash bag while others clean a lakeshore."
+  },
+  {
+    "key": "neighbors-helping",
+    "file": "neighbors-helping.jpg",
+    "sourceUrl": "https://unsplash.com/photos/people-gathered-around-a-table-preparing-food-together-8cxuRk9N0Ns",
+    "photographer": "Kwami Fattah Al Sissi",
+    "alt": "A group works together preparing food around a kitchen table."
+  },
+  {
+    "key": "pantry",
+    "file": "pantry.jpg",
+    "sourceUrl": "https://unsplash.com/photos/a-group-of-people-cooking-WpY2isfW6rI",
+    "photographer": "Marketa Wranova",
+    "alt": "Two people grate an ingredient and stir food in a pan."
+  },
+  {
+    "key": "rebuild-work",
+    "file": "rebuild-work.jpg",
+    "sourceUrl": "https://unsplash.com/photos/group-of-people-repairing-brown-wooden-fence-during-daytime-Ai98ProjadE",
+    "photographer": "Greyson Joralemon",
+    "alt": "People work together on a wooden frame outdoors."
+  },
+  {
+    "key": "portrait-rebuilding",
+    "file": "portrait-rebuilding.jpg",
+    "sourceUrl": "https://unsplash.com/photos/a-group-of-men-working-on-a-project-TltGIe9PK4Y",
+    "photographer": "Nate Johnston",
+    "alt": "Three builders lean over plans at a workbench."
+  }
+]

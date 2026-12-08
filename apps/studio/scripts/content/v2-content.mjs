@@ -25,13 +25,16 @@ const lockup = (heading, body, headingSize, bodyScale, linkCta) => ({
 });
 const singleton = (_type, content) => ({ _id: _type, _type, ...content });
 
-export function v2Content(assetIds, existing = {}) {
-  const image = (size, alt) => ({ _type: "editorialImage", asset: ref(assetIds[size]), alt });
-  const full = (alt) => image("wide", alt);
-  const photos = (alt) => array(Array.from({ length: 4 }, (_, i) => image("square", `${alt} ${i + 1}`)));
+export function v2Content(photoAssets, placeholderId, existing = {}) {
+  const image = (key) => {
+    const photo = photoAssets[key];
+    if (!photo) throw new Error(`Unknown V2 photo key: ${key}`);
+    return { _type: "editorialImage", asset: ref(photo.assetId), alt: photo.alt };
+  };
+  const photos = (...keys) => array(keys.map(image));
   const form = (heading, subcopy, formSrc) => ({ _type: "formConfig", heading, subcopy, formSrc });
-  const photoCard = (title, url) => ({
-    _type: "photoCard", title, image: image("square", `Placeholder for the ${title} card`), linkCta: link(title, url),
+  const photoCard = (title, url, photo) => ({
+    _type: "photoCard", title, image: image(photo), linkCta: link(title, url),
   });
   const surfaceCard = (title, body, surface, label, url) => ({
     _type: "surfaceCard", title, body, surface, linkCta: link(label, url),
@@ -43,20 +46,24 @@ export function v2Content(assetIds, existing = {}) {
   add("homePage", {
     heroSlides: array([{
       _type: "heroSlide", headline: "When things fall apart, we come together.",
-      subcopy: "Survivors demanding fully-funded recovery in Washington, D.C.", image: image("portrait", "Placeholder for survivors advocating in Washington, D.C."),
+      subcopy: "Survivors demanding fully-funded recovery in Washington, D.C.", image: image("production-embrace"),
       linkCta: link("Watch the Film →", "/resources#videos"),
     }]),
     headlineStatement: copy("Rebuild: The National Disaster Survivors Association is a national membership organization built by and for people who have lived through hurricanes, floods, wildfires, and tornadoes."), headlineSupport: "We connect survivors to community, tools, training, and hope, and we organize so every survivor gets a real shot at getting back on their feet. We know what it takes, because we've been there, and no survivor should have to go through it alone. When things fall apart, we come together. Join us.",
-    photoCarousel: photos("Placeholder for a survivor recovery photo"),
+    photoCarousel: photos("production-fiona", "production-volunteers", "cleanup", "community-advocacy"),
     photoCardsSection: {
       heading: "Every survivor has a home at Rebuild", intro: "Whatever you need, we’ve probably got someone who’s been through it.",
-      cards: array([photoCard("Resources", "/resources"), photoCard("Get Involved", "/get-involved"), photoCard("Newsroom", "/newsroom")]),
+      cards: array([
+        photoCard("Resources", "/resources", "production-meeting"),
+        photoCard("Get Involved", "/get-involved", "relief-supplies"),
+        photoCard("Newsroom", "/newsroom", "community-gathering"),
+      ]),
     },
     marqueeOne: "By Survivors, For Survivors",
     highlightBlock: {
       _type: "highlightBlock", heading: "Moving beyond traditional disaster relief",
       body: "We are leaders who have lived through a catastrophic climate disaster or love someone who has. We are disaster response professionals, community organizers, philanthropy experts, fundraising wizards, and fiscal oversight specialists dedicated to building a new disaster relief system ready to meet the climate reality of 2025 and beyond.\n\nWe understand that someday we are all going to experience a devastating climate disaster.\n\nWhether we survived Hurricane Katrina 20 years ago or the California Wildfires just months ago, we know that we are not victims; we are agents of change.\n\nOnly by coming together and bringing the expertise and power that each of us holds can we effectively respond to the disaster, rebuild from destruction, and reimagine a new future where we can all be safe and thrive.",
-      image: image("portrait", "Placeholder for a photo of local disaster recovery leaders"),
+      image: image("portrait-organizer"),
     },
     marqueeTwo: "We’re Stronger Together",
     secondHeadline: headline("We come together to share wisdom, advocate for our interests, and build a national network with the strength in numbers to win a full recovery for every survivor.", "We know what it takes to get back on your feet, and we're here to help. Rebuild exists so that no survivor has to go through this alone."),
@@ -71,7 +78,7 @@ export function v2Content(assetIds, existing = {}) {
     marqueeThree: "Resources for Before and After Disaster Strikes",
     resourcesHeading: "Some want to profit off our worst day. We don’t let it stand", resourcesIntro: copy("We offer an extensive list of resources for survivors at every stage of recovery. Check out our resources page for more."),
     featuredGuides: array((existing.guideIds ?? []).map(ref)),
-    midImage: full("Placeholder for a full-width survivor recovery photo"),
+    midImage: image("production-training"),
     seo: seo(association, "A national membership organization built by and for disaster survivors."),
   });
 
@@ -83,27 +90,29 @@ export function v2Content(assetIds, existing = {}) {
       { title: "Manage your Rebuild membership", url: "https://act.rebuild.us/" },
       { title: "Update your email communications preferences", url: "https://act.rebuild.us/" },
       { title: "Manage your recurring donations and gifting", url: "https://donorportal.org/" },
-    ].map((card) => ({ _type: "hubCard", icon: { _type: "image", asset: ref(assetIds.square) }, ...card }))),
-    bottomImage: full("Placeholder for the Membership Hub closing photo"),
+    ].map((card) => ({ _type: "hubCard", icon: { _type: "image", asset: ref(placeholderId) }, ...card }))),
+    bottomImage: image("community-gathering"),
     seo: seo("Membership Hub", "Manage your Rebuild membership, communications preferences, and recurring gifts."),
   });
 
   // 04 Get Involved (49:15197)
   add("getInvolvedPage", {
-    topImage: full("Placeholder for the Get Involved hero photo"), taglineMarquee: tagline,
+    topImage: image("production-volunteers"), taglineMarquee: tagline,
     heroHeadline: "Get Involved", heroSubcopy: "Stay up to date on our recovery work. See below for our latest articles, updates, and press releases.",
     jumpCards: { heading: "Learn more about getting involved at any level", intro: "They can’t outmaneuver all of us. When we come together, we’re unstoppable.", cards: array([
-      photoCard("Membership", "#membership"), photoCard("Volunteer", "#volunteer"), photoCard("Donate", "#donate"),
+      photoCard("Membership", "#membership", "production-training"),
+      photoCard("Volunteer", "#volunteer", "portrait-volunteer"),
+      photoCard("Donate", "#donate", "relief-supplies"),
     ]) },
     membershipMarquee: "Become a Member",
     membershipLockup: lockup("Membership", [["h3", "Becoming a REBUILD member means joining a national community of people who refuse to wait for the next disaster to act. Members get a say in our legislative priorities and early access to campaigns, trainings and events. You’ll also get regular updates on extreme weather and recovery efforts where you live."],"Membership connects you to your local chapter, so you can organize alongside neighbors before, during and after a crisis. It’s how we build the power to change policy and get communities back on their feet faster."], "h2", "lead"),
-    membershipForm: form("Sign up to become a member of Rebuild", "Your membership includes benefits and member-only perks. Sign up for more information and updates from Rebuild.", existing.foundingMemberFormSrc || "https://act.rebuild.us/founding-member/embed"),
+    membershipForm: form("Sign up to become a member of Rebuild", "Your membership includes benefits and member-only perks. Sign up for more information and updates from Rebuild.", existing.getInvolvedFormSrc || "https://act.rebuild.us/web/embed"),
     volunteerMarquee: "Volunteer With Rebuild",
     volunteerLockup: lockup("Volunteer", [["h3", "When disaster hits, recovery depends on people who show up. REBUILD volunteers do everything from on-the-ground relief and supply drives to phone banking for climate-resilience legislation and reporting local weather conditions."],"Whether you have an hour a month or can deploy after a storm, there’s a role that fits your skills and schedule.","Sign up and we’ll match you with opportunities through your local chapter."], "h2", "lead"),
     volunteerForm: form("Sign up for our newsletter to be notified about volunteering opportunities in your area", "Sign-up to receive emails and texts from REBUILD.US to get real-time updates to support families across the United States living through catastrophic climate disasters.", existing.getInvolvedFormSrc || "https://act.rebuild.us/web/embed"),
     donateMarquee: "Donate to Rebuild",
     donateLockup: lockup("Donate", [["h3", "Your donation goes where it’s needed most: to the local organizers leading relief and rebuilding in their own communities."],"We get funds directly to people on the ground who know what their neighbors need, from emergency supplies to long-term recovery. Donations also support our fight for policies that make communities safer before the next disaster.","Give once or become a monthly supporter to help us respond faster every time."], "h2", "lead", link("Donate →", "/donate")),
-    donateImage: full("Placeholder for the Get Involved closing photo"),
+    donateImage: image("production-fiona"),
     seo: seo("Get Involved", "Join Rebuild, volunteer with survivors, or support disaster recovery with a donation."),
   });
 
@@ -113,7 +122,7 @@ export function v2Content(assetIds, existing = {}) {
     latestHeading: "The Latest from Rebuild", pressHeading: "Press", latestArchiveCtaLabel: "See more articles →",
     archiveHeroHeadline: "News Archive", archiveHeroSubcopy: "Our full news archive.", archiveHeading: "The Latest from Rebuild",
     backToNewsroomLabel: "← Back to the Newsroom",
-    bottomImage: full("Placeholder for the Newsroom and archive closing photo"),
+    bottomImage: image("community-advocacy"),
     seo: seo("Newsroom", "Read recent Rebuild reports, updates, and press coverage."),
     archiveSeo: seo("News Archive", "Browse the complete archive of articles and updates from Rebuild."),
   });
@@ -122,18 +131,18 @@ export function v2Content(assetIds, existing = {}) {
   add("rebuildUsPage", {
     heroSlides: array([{
       _type: "heroSlide", headline: "REBUILD US directs millions of dollars to the most effective local organizations on the ground in areas hit by climate disasters", subcopy: "We move money to experienced local leaders and organizations to immediately help people in need while working in communities to recover fully and build solutions for a better future.",
-      image: image("portrait", "Placeholder for a Rebuild Us local partner photo"),
+      image: image("portrait-volunteer"),
     }]),
     taglineMarquee: fundingTagline,
     introHeadline: headline("Funding organizations for survivor recovery", "REBUILD US provides financial support for local organizations on the ground, providing resources and recovery for survivors across the country."),
-    photoCarousel: photos("Placeholder for a community relief photo"),
+    photoCarousel: photos("production-embrace", "neighbors-helping", "production-meeting", "pantry"),
     pillarsMarquee: "What We Do",
     pillars: array([
-      { _type: "imageText", heading: "Respond", body: "REBUILD delivers money to vetted frontline organizations within 48 hours or less, supercharging rapid-response donations for community care and relief. We eliminate bureaucracy: efficient systems and relationships are pre-built, ready to respond to disasters no matter where and when they hit. Immediate care and relief funding is distributed, including for food and water, cash assistance, mutual aid, and cleanup brigades.", image: image("square", "Placeholder for the Respond pillar") },
-      { _type: "imageText", heading: "Rebuild", body: "REBUILD funds local operations that carry out immediate relief, recovery, and local organizing to impact the decisions that determine how local communities are rebuilt. REBUILD earmarks 30% of all funds raised for long-term recovery and rebuilding. Organizations we support protect their communities from land speculation and displacement, securing recovery funds from the federal and state are distributed, and making sure families are not taken advantage of by insurance companies or others who profit during disasters.", image: image("square", "Placeholder for the Rebuild pillar") },
-      { _type: "imageText", heading: "Reimagine", body: "REBUILD invests in strategies to reimagine and shape a better future, not just rebuild what was. Communities know what they need best; that’s why we support organizing and campaigns to address sustainable housing, climate resilience, local jobs, energy solutions, and a strong democracy. 30% of all funds raised go to organizations on the ground for the long term as they build a better future for all.", image: image("square", "Placeholder for the Reimagine pillar") },
+      { _type: "imageText", heading: "Respond", body: "REBUILD delivers money to vetted frontline organizations within 48 hours or less, supercharging rapid-response donations for community care and relief. We eliminate bureaucracy: efficient systems and relationships are pre-built, ready to respond to disasters no matter where and when they hit. Immediate care and relief funding is distributed, including for food and water, cash assistance, mutual aid, and cleanup brigades.", image: image("production-volunteers") },
+      { _type: "imageText", heading: "Rebuild", body: "REBUILD funds local operations that carry out immediate relief, recovery, and local organizing to impact the decisions that determine how local communities are rebuilt. REBUILD earmarks 30% of all funds raised for long-term recovery and rebuilding. Organizations we support protect their communities from land speculation and displacement, securing recovery funds from the federal and state are distributed, and making sure families are not taken advantage of by insurance companies or others who profit during disasters.", image: image("rebuild-work") },
+      { _type: "imageText", heading: "Reimagine", body: "REBUILD invests in strategies to reimagine and shape a better future, not just rebuild what was. Communities know what they need best; that’s why we support organizing and campaigns to address sustainable housing, climate resilience, local jobs, energy solutions, and a strong democracy. 30% of all funds raised go to organizations on the ground for the long term as they build a better future for all.", image: image("portrait-rebuilding") },
     ]),
-    midImage: full("Placeholder for a photo of local relief work"),
+    midImage: image("production-fiona"),
     partnersHeadline: headline("Rebuild is already on the ground in 33 states, with the help of our Rebuild Ready Network of organizing partners", "Rebuild Ready groups are the trusted local organizations we move money to within 48 hours after disaster strikes. The network is densest where disasters hit hardest: across the Southeast, the Gulf, Texas, and California."),
     partnersCarousel: {
       heading: "Selected organizing partners", intro: "We’re able to provide rapid recovery essentials through our extensive network of affiliated organizing partners.",
@@ -144,14 +153,13 @@ export function v2Content(assetIds, existing = {}) {
     testimonials: array([{
       _type: "testimonial", quote: "“When Hurricane Helene struck western North Carolina, our ability to resource teams of community volunteers distributing water and supplies to remote and rural areas was life saving – and having funds dedicated for the long run has allowed us to ensure millions of federal rebuilding dollars are invested to protect our communities from land speculation and displacement.”",
       name: "Todd Zimmer", role: "Co-Executive Director", organization: "Down Home North Carolina",
-      image: image("square", "Placeholder for the testimonial portrait"),
     }]),
     supportLockup: lockup("Support our mission", ["Interested in funding our mission? Contact us at info@rebuild.us for more information."], "h2", "lead", link("Get in touch →", "mailto:info@rebuild.us")),
     policiesMarquee: "Together We Rebuild",
     policiesHeadline: headline("Disasters have changed. They are more frequent, intense, and severe. Our relief system must change to meet the moment.", "Let’s Rebuild."),
     disclosuresLockup: lockup("Donor Disclosures", ["Rebuild Us is a 501(c)(3) charitable organization. Donations are tax-deductible to the extent allowed by law. [CONFIRM: tax status] When you support REBUILD US, you are building towards a future of recovery funds for the growing number of disaster survivors across the country. Read our full Donor Policy & Disclosures documentation below.","[CONFIRM: single donor policy]"], "h3", "lead", link("Rebuild Us Donor Policy & Disclosures →", "/donor-policy")),
     privacyLockup: lockup("Privacy Policy", ["Read our full Privacy Policy documentation below."], "h3", "lead", link("Rebuild Us Privacy Policy →", "/rebuild-us/privacy")),
-    bottomImage: full("Placeholder for the Rebuild Us closing photo"),
+    bottomImage: image("cleanup"),
     seo: seo("Rebuild Us", "Learn how Rebuild Us supports local organizations leading disaster relief and recovery."),
   });
 
@@ -173,21 +181,25 @@ export function v2Content(assetIds, existing = {}) {
       lockup("By Securities Transfer", ["If you are making a securities contribution, our brokerage instructions are:","Pershing, LLC","Assets Under Movement","[BANK DETAILS: entered in Sanity at cutover]","IMPORTANT: Please note which entity you would like to contribute to in the memo or special instructions, either “Rebuild: The National Disaster Survivors Association” or “Rebuild Us.”"], "h3", "body"),
       lockup("By Grant from a Donor-advised Fund or Private Foundation", ["Assets Under Movement","Please note our mailing address:","[BANK DETAILS: entered in Sanity at cutover]"], "h3", "body"),
     ]),
-    midImage: full("Placeholder for a photo of disaster relief funding in action"),
+    midImage: image("production-fiona"),
     closingHeadline: headline("Disasters have changed. They are more frequent, intense, and severe. Our relief system must change to meet the moment.", "Let’s Rebuild."),
     disclosuresLockup: lockup("Donor Disclosures", ["When you support Rebuild, you are building towards a future of recovery funds for the growing number of disaster survivors across the country. Read our full Donor Policy & Disclosures documentation at the link below."], "h3", "lead", link("Donor Policy & Disclosures →", "/donor-policy")),
     contactLockup: lockup("Contact Us", ["Please contact us with any questions regarding other forms of contributions, including stock certificates at info@rebuild.us."], "h3", "lead"),
-    bottomImage: full("Placeholder for the Donate closing photo"),
+    bottomImage: image("neighbors-helping"),
     seo: seo("Donate", "Choose which Rebuild organization to support and learn about other ways to give."),
   });
 
-  documents.push(...utilityPages(full), ...newsArticles(image), ...partners(image));
+  documents.push(...utilityPages(image), ...newsArticles(image), ...partners(placeholderId));
 
   return {
     documents,
-    settings: {
-      showAnnouncement: true, announcementText: "Supporting survivors of Hurricane Isaias in Florida with clean up, resources, and hope!", announcementCtaLabel: "Learn more →",
+    announcement: {
+      showAnnouncement: true,
+      announcementText: "Supporting survivors of Hurricane Isaias in Florida with clean up, resources, and hope!",
+      announcementCtaLabel: "Learn more →",
       announcementDestination: "/newsroom",
+    },
+    settings: {
       currentlyWatching: array([{"_type":"watchingItem","text":"Hurricane Isaias (FL, CA, LA, TX),"},{"_type":"watchingItem","text":"El Niño Storm Paths (LA, AK),"},{"_type":"watchingItem","text":"Altadena Fires Aftermath (CA),"}]),
       watchingLabel: "Currently watching →",
       defaultSignupHeading: "Stay up to date", defaultSignupSubcopy: "Sign-up to receive emails and texts from REBUILD.US to get real-time updates to support families across the United States living through catastrophic climate disasters.",
@@ -199,7 +211,7 @@ export function v2Content(assetIds, existing = {}) {
     // 02 Resources (49:15113): imported content takes precedence.
     resources: {
       title: "Resources", heroHeadline: "Resources", heroSubcopy: "We know that facing a disaster — or even preparing for one — can feel overwhelming. Our resource guides are a starting point to help make the process easier.",
-      taglineMarquee: tagline, bottomImage: full("Placeholder for the Resources closing photo"),
+      taglineMarquee: tagline, bottomImage: image("production-training"),
       signupHeading: "We’ll be building out our set of exclusive member benefits, discounts, and resources in the coming months.", signupSubcopy: "Sign up today to get updates on our growing list of member benefits – and weigh in on what you and your community need to get back on your feet!", newsletterFinePrint: "Opt in to mobile messages from REBUILD.US. Message and data rates may apply. Reply STOP to unsubscribe.",
       seo: seo("Resources", "Guides and videos to help disaster survivors prepare, respond, and recover."),
     },
@@ -207,14 +219,14 @@ export function v2Content(assetIds, existing = {}) {
 }
 
 const section = (heading, ...body) => ({ _type: "utilitySection", heading, body: copy(...body) });
-function utilityPages(full) {
-  const make = (slug, title, heroSubcopy, intro, sections, seoDescription, options = {}) => ({
+function utilityPages(image) {
+  const make = (slug, title, heroSubcopy, intro, sections, seoDescription, photo, options = {}) => ({
     _id: `utility-${options.parent ? `${options.parent}-` : ""}${slug}`,
     _type: "utilityPage", slug: { _type: "slug", current: slug },
     navigationLabel: title, title, heroSubcopy, taglineMarquee: tagline, ...options,
     intro, sections: array(sections),
     contactHeading: "Contact Us", contactBody: copy("Questions or requests about this policy or your information can be sent to info@rebuild.us."),
-    bottomImage: full(`Placeholder for the closing image on ${options.parent ? "Rebuild Us " : ""}${title}`),
+    bottomImage: image(photo),
     seo: seo(options.parent ? `Rebuild Us ${title}` : title, seoDescription),
   });
 
@@ -234,10 +246,10 @@ function utilityPages(full) {
   ];
   return [
     make("privacy", "Privacy Policy", "This policy applies to Rebuild: The National Disaster Survivors Association, a 501(c)(4) organization.\n\nFor Rebuild Us, click here or the button on the right, to navigate to the Rebuild Us 501(c)(3) Privacy Policy.", privacyIntro, privacySections,
-      "Read the privacy policy for Rebuild: The National Disaster Survivors Association.",
+      "Read the privacy policy for Rebuild: The National Disaster Survivors Association.", "production-meeting",
       { heroCta: link("Rebuild Us Privacy Policy →", "/rebuild-us/privacy") }),
     make("privacy", "Privacy Policy", "This policy applies to Rebuild Us, a 501(c)(3) organization.\n\nFor Rebuild: The National Disaster Survivors Association, click here or the button on the right, to navigate to the Association 501(c)(4) Privacy Policy.", privacyIntro, privacySections,
-      "Read the privacy policy that applies to Rebuild Us.",
+      "Read the privacy policy that applies to Rebuild Us.", "production-training",
       { parent: "rebuild-us", heroCta: link("Rebuild Association Privacy Policy →", "/privacy") }),
     // 11 Terms (49:15327)
     make("terms", "Terms of Use", "Description text goes here.", copy("Effective date: November 12, 2026.", "These Terms of Use govern your use of rebuild.us, the REBUILD member portal, and related online services (the \"Services\") operated by [LEGAL NAME]. By using the Services, you agree to these Terms and our Privacy Policy."), [
@@ -255,7 +267,7 @@ function utilityPages(full) {
     section("SMS Program Terms", ["bullet","Program: REBUILD Alerts & Updates, operated by [LEGAL NAME]."], ["bullet","What you'll receive: By opting in, you agree to receive recurring automated text messages from REBUILD at the number you provide, including emergency and weather alerts, volunteer and event updates, chapter news, calls to action, and fundraising appeals. Consent is not a condition of donating, joining, or volunteering."], ["bullet","Frequency: Message frequency varies. Expect up to 8 messages per month, with more during active disasters."], ["bullet","Cost: Message and data rates may apply."], ["bullet","Opting out: Reply STOP to any message to unsubscribe. You'll get one confirmation message and no further texts unless you opt in again."], ["bullet","Help: Reply HELP for help, or contact info@rebuild.us."], ["bullet","Carriers: Carriers are not liable for delayed or undelivered messages. Texts are not a guaranteed emergency warning system — always follow official alerts."], ["bullet","Privacy: See our Privacy Policy. Mobile numbers and SMS opt-in consent will not be shared with third parties or affiliates for their marketing purposes."]),
     section("Weather & Emergency Information", "REBUILD shares weather information, community reports, and preparedness resources to help neighbors stay informed. This information is provided for general awareness only.", ["bullet","It is not an official warning. REBUILD is not a government agency or the National Weather Service. Always follow official alerts and instructions from the National Weather Service, FEMA, and your state and local emergency management officials."], ["bullet","In an emergency, call 911. Do not use REBUILD's website, email, portal, or text line to request emergency help."], ["bullet","Community reports are unverified. Reports and photos submitted by members and the public may be incomplete, outdated, or inaccurate. We may review or moderate them, but we can't guarantee their accuracy."], ["bullet","Conditions change quickly. Information may not reflect current conditions in your area."], ["bullet","Use your judgment. Decisions about evacuation, travel, and safety are yours. REBUILD is not responsible for actions taken based on information on our Services."], ["bullet","Official sources: weather.gov · ready.gov · your local emergency management office."]),
     section("Changes", "We may update these Terms and will post the new effective date here. Continued use means you accept the changes."),
-    ], "Review the terms for using Rebuild’s website, communications, and related services."),
+    ], "Review the terms for using Rebuild’s website, communications, and related services.", "community-gathering"),
     // 12 Donor Policy & Disclosures (49:15352)
     make("donor-policy", "Donor Policy & Disclosures", "Description text goes here.", copy("Effective date: [EFFECTIVE DATE]", "Thank you for supporting REBUILD. This policy explains how gifts are processed, used, and acknowledged."), [
     section("Tax Status", "REBUILD has two affiliated organizations. Every donation form must clearly say which one the gift goes to.", "[C3 LEGAL NAME] is a tax-exempt organization under Section 501(c)(3) of the Internal Revenue Code (EIN [C3 EIN]). Contributions are tax-deductible to the extent allowed by law. No goods or services are provided in exchange for your gift unless otherwise stated. Gifts to [C3 LEGAL NAME] support disaster relief, preparedness, weather reporting, education, and grants to local organizers, and are not used for partisan political activity.", "[C4 LEGAL NAME] is a social welfare organization under Section 501(c)(4) of the Internal Revenue Code (EIN [C4 EIN]). Contributions to [C4 LEGAL NAME] are not tax-deductible as charitable contributions for federal income tax purposes. Gifts to [C4 LEGAL NAME] support legislative advocacy and related organizing."),
@@ -267,10 +279,12 @@ function utilityPages(full) {
     section("Donor Privacy", "We never sell, rent, or trade donor information. See our Privacy Policy. Donor names are published only with your consent."),
     section("Financial Transparency", "Our most recent IRS Form 990 and annual report are available at [link] or by request to [GENERAL EMAIL]."),
     section("State Charitable Solicitation Disclosures", "[LEGAL NAME] is a [TAX STATUS] nonprofit organization. Our mailing address is [MAILING ADDRESS]. Many states require charitable organizations to register before soliciting contributions and to disclose that information to donors. A copy of our most recent financial report is available on request at [GENERAL EMAIL] or the address above. Registration with a state agency does not constitute or imply endorsement, approval, or recommendation of REBUILD by that state.", "New York: A copy of the latest annual report may be obtained from the organization or from the Office of the Attorney General by writing to the Charities Bureau, 28 Liberty Street, New York, NY 10005.", "[STATE]: [Insert state-required disclosure text and registration number, if any.]", "[STATE]: [Repeat for each registered state.]"),
-    ], "Learn how the Rebuild organizations handle gifts, receipts, donor privacy, and disclosures."),
+    ], "Learn how the Rebuild organizations handle gifts, receipts, donor privacy, and disclosures.", "relief-supplies"),
     // 13 Accessibility (49:15372)
-    make("accessibility", "Accessibility Statement", "Description text goes here.", copy("REBUILD is committed to making our website and member portal usable by everyone, including people with disabilities — especially in emergencies, when access to information matters most.", "Our standard. We aim to conform to the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. We test with keyboard navigation and screen readers and review new content and features before launch.", "Third-party tools. Some features — donation forms, event sign-ups, and email or text tools — are provided by partners. We choose partners with accessibility commitments and report issues we find, but we don't fully control their interfaces.", "Known limitations. [List any, e.g. older PDF reports, embedded maps.] We're working to fix these.", "Tell us about a barrier. If you have trouble accessing anything, email [GENERAL EMAIL] or call [PHONE]. Tell us the page and the problem, and we'll aim to respond within 2 business days and provide the information in another format if needed.", "Last reviewed: [EFFECTIVE DATE]"), [],
-      "Read Rebuild’s accessibility commitment and learn how to report barriers.",
+    make("accessibility", "Accessibility Statement", "Description text goes here.", copy("REBUILD is committed to making our website and member portal usable by everyone, including people with disabilities — especially in emergencies, when access to information matters most.", "Our standard. We aim to conform to the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. We test with keyboard navigation and screen readers and review new content and features before launch.", "Third-party tools. Some features — donation forms, event sign-ups, and email or text tools — are provided by partners. We choose partners with accessibility commitments and report issues we find, but we don't fully control their interfaces.", "Known limitations. [List any, e.g. older PDF reports, embedded maps.] We're working to fix these.", "Tell us about a barrier. If you have trouble accessing anything, email [GENERAL EMAIL] or call [PHONE]. Tell us the page and the problem, and we'll aim to respond within 2 business days and provide the information in another format if needed.", "Last reviewed: [EFFECTIVE DATE]",
+      { _type: "imagePair", leftImage: image("production-training"), rightImage: image("production-meeting") },
+      image("neighbors-helping")), [],
+      "Read Rebuild’s accessibility commitment and learn how to report barriers.", "production-embrace",
       { navigationLabel: "Accessibility" }),
   ];
 }
@@ -291,6 +305,13 @@ function newsArticles(image) {
     ["Putting Recovery Resources in Reach", "Article", "2026-06-15", "How local organizers can help neighbors find and use disaster recovery resources."],
     ["Making a Family Communication Plan", "Guide", "2026-06-01", "Decide how your household will stay in touch if a disaster disrupts phone or internet service."],
   ];
+  // The newsroom and archive also render the closing image, so do not use its key here.
+  const latestPhotos = [
+    "cleanup", "production-training", "portrait-organizer",
+    "production-embrace", "production-fiona", "portrait-rebuilding",
+    "rebuild-work", "neighbors-helping", "production-meeting",
+    "portrait-volunteer", "pantry", "relief-supplies",
+  ];
   const press = [
     ["US disaster survivors still await at least $10bn in federal aid: ‘It’s devastating’", "The Guardian", "https://www.theguardian.com/us-news"],
     ["Texas flood victims go to U.S. Capitol seeking more flood relief", "Texas Public Radio |TPR", "https://www.tpr.org/"],
@@ -303,8 +324,8 @@ function newsArticles(image) {
     "When a hurricane tears through a town or a river jumps its banks, the first people on the scene are almost never wearing a contractor's logo. They're neighbors. The woman who runs the church pantry. The guy with a chainsaw and a truck. The tenant organizer who already has a group text with half the building. By the time the big relief operations arrive, those people have been working for days.",
     "At REBUILD, we made a deliberate choice: when we move money after a disaster, we move it to local organizers first. Not to national contractors, not to layers of subcontractors, and not to whoever submits the slickest bid. Here's why.",
     { _type: "imagePair",
-      leftImage: image("landscape", "Placeholder for a photo of neighbors responding to a storm"),
-      rightImage: image("landscape", "Placeholder for a photo of local disaster relief"),
+      leftImage: image("production-volunteers"),
+      rightImage: image("production-fiona"),
     },
     ["h2","The relief economy wasn't built for the people it serves"],
     "Most large-scale disaster recovery runs through a familiar pipeline. Big contracts are awarded to national firms. Those firms subcontract the work, sometimes several layers deep, and every layer takes a cut. By the time a dollar reaches an actual roof, a meal, or a family's rent, a large share of it has been spent on overhead, management, and margin.",
@@ -315,7 +336,7 @@ function newsArticles(image) {
     ["h2","The bigger picture"],
     "Direct funding is one part of the work. Disasters are getting more frequent and more severe, and the systems meant to respond to them still route most resources away from the communities doing the work on the ground. That's why REBUILD also works for policy change: so that public recovery dollars reach local, community-rooted groups, and so that people hit hardest have a real say in how their communities are rebuilt.",
     "Our local chapters are part of that same idea. When people are organized before a disaster strikes, they're ready to act the moment it does.",
-    image("wide", "Placeholder for a photo of community recovery in Gary, Indiana"),
+    image("neighbors-helping"),
     ["h2","How you can help"],
     "Donate. Every gift to our relief fund goes toward supporting local organizers on the front lines. [Link]",
     "Join a local chapter. Get connected with people preparing your community for what's next. [Link]",
@@ -327,7 +348,7 @@ function newsArticles(image) {
       _id: `seed-news-latest-${i + 1}`, _type: "newsArticle", stream: "latest", title, category,
       slug: { _type: "slug", current: slugify(title) },
       publishedAt: `${date}T12:00:00Z`,
-      heroImage: image("landscape", `Placeholder for the story: ${title}`),
+      heroImage: image(latestPhotos[i]),
       ...(i === 0 && { storyHeadline: "Relief for storm survivors in Gary, IN", storySubcopy: description }),
       body: i === 0 ? storyBody : copy(description), seo: seo(title, description),
     })),
@@ -339,7 +360,7 @@ function newsArticles(image) {
   ];
 }
 
-function partners(image) {
+function partners(placeholderId) {
   const entries = [
     ["Down Home North Carolina", "North Carolina", "Community organizing"],
     ["Coastal Relief Partners", "Gulf Coast", "Disaster relief"],
@@ -353,6 +374,6 @@ function partners(image) {
   ];
   return entries.map(([name, location, category], i) => ({
     _id: `seed-partner-${i + 1}`, _type: "partner", name, location, category, order: i + 1,
-    logo: { _type: "image", asset: image("square", "").asset },
+    logo: { _type: "image", asset: ref(placeholderId) },
   }));
 }
