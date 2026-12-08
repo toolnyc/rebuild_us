@@ -83,9 +83,10 @@ export const siteSettings = defineType({
     // V2 site-wide settings
     defineField({
       name: 'donateCampaignId',
-      title: 'Donate Fundraise Up campaign ID (global nav Donate)',
+      title: 'Association Fundraise Up campaign ID',
       type: 'string',
     }),
+    defineField({ name: 'rebuildUsCampaignId', title: 'Rebuild Us Fundraise Up campaign ID', type: 'string' }),
     defineField({
       name: 'xUrl',
       title: 'X URL',
@@ -116,7 +117,6 @@ export const siteSettings = defineType({
     // V2 shared UI strings (nav, footer, pagination, sharing, and controls)
     // Nav "Resources" reuses the legacy navResourcesEs field below.
     defineField({ name: 'navResources', title: 'Nav "Resources" label', type: 'string' }),
-    ...textPair('navHome', 'Nav "Home" label'),
     ...textPair('navMenu', 'Mobile menu button label'),
     ...textPair('navLabel', 'Main navigation accessible label'),
     ...textPair('navGetHelp', 'Nav "Get Help" label'),
@@ -125,12 +125,13 @@ export const siteSettings = defineType({
     ...textPair('navMembership', 'Nav "Membership" label'),
     ...textPair('navVolunteer', 'Nav "Volunteer" label'),
     ...textPair('navDonate', 'Nav "Donate" label'),
-    ...textPair('donateLabel', 'Direct donation button label'),
     ...textPair('navNewsroom', 'Nav "Newsroom" label'),
-    ...textPair('footerAbout', 'Footer "About Us" heading'),
+    ...textPair('navRebuildUs', 'Nav "Rebuild Us" label'),
+    ...textPair('footerAssociation', 'Footer Association heading'),
+    ...textPair('footerRebuildUs', 'Footer Rebuild Us heading'),
+    ...textPair('footerRebuildUsHome', 'Footer "Rebuild Us Home" link label'),
+    defineField({ name: 'footerCopyright', title: 'Footer copyright line', type: 'string' }),
     ...textPair('footerGetInvolved', 'Footer "Get Involved" heading'),
-    ...textPair('footerForMembers', 'Footer "For Members" heading'),
-    ...textPair('footerEdit', 'Footer "Edit" link label'),
     ...textPair('paginationPrevious', 'Pagination "Previous" label'),
     ...textPair('paginationNext', 'Pagination "Next" label'),
     ...textPair('paginationLabel', 'Pagination aria label'),

@@ -1,0 +1,30 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import PageHero from "../sections/PageHero.astro";
+import Marquee from "../sections/Marquee.astro";
+import HeadlineSection from "../sections/HeadlineSection.astro";
+import DonateCards from "../sections/DonateCards.astro";
+import Lockup48 from "../sections/Lockup48.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import { pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const page = site.donate;
+const cards = page?.donateCards;
+const campaigns = { association: site.settings?.donateCampaignId, "rebuild-us": site.settings?.rebuildUsCampaignId };
+---
+<PageShell {...Astro.props}>
+  <PageHero title={pageTitle(site, route)} subcopy={page?.heroSubcopy} />
+  <Marquee items={tagline(page?.taglineMarquee)} />
+  <HeadlineSection statement={page?.introHeadline?.heading} support={page?.introHeadline?.support} locale={locale} />
+  {cards && <DonateCards {...cards} cards={(cards.cards ?? []).map((card) => ({
+    ...card, fundraiseUpCampaignId: campaigns[card.entity]?.trim(),
+  }))} />}
+  <Marquee items={tagline(page?.waysMarquee)} />
+  {page?.waysToGive?.map((way) => <Lockup48 {...way} locale={locale} />)}
+  <FullBleedImage image={page?.midImage} />
+  <HeadlineSection statement={page?.closingHeadline?.heading} support={page?.closingHeadline?.support} locale={locale} />
+  <Lockup48 {...page?.disclosuresLockup} locale={locale} />
+  <Lockup48 {...page?.contactLockup} locale={locale} />
+  <FullBleedImage image={page?.bottomImage} />
+</PageShell>

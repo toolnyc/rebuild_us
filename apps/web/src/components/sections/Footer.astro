@@ -6,44 +6,52 @@ import type { SurfaceName } from "../../lib/surfaces";
 import Logo from "../Logo.astro";
 import RichText from "../RichText.astro";
 import { localePath, type Locale, type Utility } from "../../lib/v2";
-import { navigation, socialLinks, ui, type Settings } from "../../lib/v2-ui";
-import { utilitySlugs } from "../../lib/v2-routes";
+import { socialLinks, ui, type Settings } from "../../lib/v2-ui";
+import { footer, pages } from "../../lib/site-map";
 interface Props { settings?: Settings; utility?: Utility[]; locale?: Locale; route?: string; surface?: SurfaceName }
 const { settings, utility = [], locale = "en", route = "/", surface = "strong" } = Astro.props;
 const t = ui(settings);
-const nav = navigation(t);
+const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback);
 const other = locale === "en" ? "es" : "en";
-const columns = [
-  { label: t("footerAbout", "About Us"), items: [{ label: t("navHome", "Home"), path: "/" }, nav.help.items[0], nav.newsroom] },
-  { label: t("footerGetInvolved", "Get Involved"), items: nav.involved.items },
-  { label: t("footerForMembers", "For Members"), items: [nav.help.items[1]] },
-];
+const utilityLabel = (path: string) => utility.find((doc) => doc.path === path)?.navigationLabel;
 ---
 <Section as="footer" block="footer" pad={false} bleed surface={surface} class="relative shape-notch">
   <Container inset="nav" class="space-y-8 py-(--section-pad)">
     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
       <div>
-        <a href={localePath("/", locale)}><Logo /></a>
+        <a href={localePath(pages.home.path, locale)}><Logo /></a>
         <ul class="mt-5 flex flex-wrap gap-4">
           {socialLinks(settings).map(({ label, url, icon }) => <li><a href={url} aria-label={label}><Icon name={`simple-icons:${icon}`} class="size-5" /></a></li>)}
         </ul>
       </div>
-      {columns.map(({ label, items }) => <div>
-        <h2 class="ty-eyebrow mb-3">{label}</h2>
-        <ul class="ty-body space-y-2">{items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}</ul>
+      {footer.columns.map(({ label, items }) => <div>
+        <h2 class="ty-eyebrow mb-3">{labelFor(label)}</h2>
+        <ul class="ty-body space-y-2">{items.map((item) => {
+          const label = "label" in item ? labelFor(item.label) : utilityLabel(item.path);
+          return label && <li><a class="hover:underline" href={localePath(item.path, locale)}>{label}</a></li>;
+        })}</ul>
       </div>)}
     </div>
     <div class="space-y-5 border-t border-line pt-5 ty-caption">
       <ul class="flex flex-wrap gap-x-5 gap-y-2">
-        {utilitySlugs.map((slug) => {
-          const page = utility.find((doc) => doc.slug === slug);
-          return page && <li><a class="underline" href={localePath(`/${slug}`, locale)}>{page.navigationLabel}</a></li>;
+        {footer.legal.map((path) => {
+          const label = utilityLabel(path);
+          return label && <li><a class="underline" href={localePath(path, locale)}>{label}</a></li>;
         })}
         <li><a data-language-switch class="underline" lang={other} hreflang={other} href={localePath(route, other)}>{locale === "en" ? t("spanishLanguageLabel", "Español") : t("englishLanguageLabel", "English")}</a></li>
-        <li><a class="underline" href="https://rebuild-us.sanity.studio/">{t("footerEdit", "Edit")}</a></li>
       </ul>
       <div class="v2-prose"><RichText value={settings?.footerLegalDisclosure} locale={locale} /></div>
-      <p>© 2026 Rebuild — The National Disaster Survivors Association</p>
+      <p>{t("footerCopyright", "© Organizing Resilience, 2026.")}</p>
     </div>
   </Container>
 </Section>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) {
+    const href = link.getAttribute("href");
+    const sync = () => link.setAttribute("href", `${href}${location.hash}`);
+    sync();
+    window.addEventListener("hashchange", sync);
+    link.addEventListener("click", sync);
+  }
+</script>

@@ -1,8 +1,10 @@
 import type { APIRoute } from "astro";
-import { getRoutes, localePath, SITE_ORIGIN } from "../lib/v2";
+import { getSite, localePath, SITE_ORIGIN } from "../lib/v2";
+import { buildRoutes } from "../lib/v2-routes";
 
 export const GET: APIRoute = async () => {
-  const routes = await getRoutes();
+  const { articles, utility } = await getSite("en");
+  const routes = buildRoutes(articles, utility);
   const entries = routes.map(({ path }) => {
     const en = SITE_ORIGIN + path;
     const es = SITE_ORIGIN + localePath(path, "es");

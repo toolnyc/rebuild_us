@@ -16,6 +16,7 @@ const { resources } = site;
   <Marquee items={tagline(resources?.taglineMarquee)} />
   <GroupedCardGrid block="resources" groups={guideGroups(site)} heading={resources?.writtenGuidesHeading}
     intro={resources?.writtenGuidesSubcopy} id="guides" locale={locale} />
-  <VideoLibrary heading={resources?.videoLibraryHeading} videos={site.videos} playLabel={ui(site.settings)("videoPlay", "Play video:")} />
+  <VideoLibrary heading={resources?.videoLibraryHeading} videos={site.videos} playLabel={ui(site.settings)("videoPlay", "Play video:")}
+    emptyLabel={locale === "es" ? "Todavía no hay videos disponibles." : undefined} />
   <FullBleedImage image={resources?.bottomImage} />
 </PageShell>

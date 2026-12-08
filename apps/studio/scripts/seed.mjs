@@ -3,6 +3,12 @@ import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
+const dataset = process.env.SANITY_STUDIO_DATASET ?? process.env.SANITY_DATASET;
+if (!dataset?.trim() || dataset.trim() === "production") {
+  console.error("Set SANITY_STUDIO_DATASET to an explicit non-production dataset before seeding.");
+  process.exit(1);
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 // Token lives in apps/web/.env; project/dataset in apps/studio/.env.
 config({ path: resolve(here, "../.env") });
@@ -10,10 +16,6 @@ config({ path: resolve(here, "../../web/.env") });
 
 const projectId =
   process.env.SANITY_STUDIO_PROJECT_ID ?? process.env.SANITY_PROJECT_ID;
-const dataset =
-  process.env.SANITY_STUDIO_DATASET ??
-  process.env.SANITY_DATASET ??
-  "production";
 const token = process.env.SANITY_API_TOKEN;
 
 if (!projectId || !token) {

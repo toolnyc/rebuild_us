@@ -11,11 +11,11 @@ _Avoid_: victim — the organization explicitly rejects this framing ("we are no
 **Rebuild**:
 The short name of the organization and the product. Used as the wordmark (`REBUILD★`) and in running copy.
 
-**The National Disaster Survivors Association**:
-The canonical long-form name / descriptor of the organization, shown as a tagline lockup beside the wordmark in the nav and footer and in the copyright line ("© 2026 Rebuild — The National Disaster Survivors Association"). Hardcoded in the layout (not editor-controlled). "Rebuild" is the short name; this is its formal descriptor.
+**Rebuild: The National Disaster Survivors Association**:
+The canonical long name of the Association. The wordmark uses the short name “Rebuild”; the footer copyright is separately editable as `footerCopyright`.
 
 **Association**:
-The organizational positioning of the rebuilt site — a membership/community framing, not only a fundraising vehicle. Its canonical name is **The National Disaster Survivors Association**.
+The 501(c)(4) social welfare organization, one of two legal entities on the site. It focuses on survivor membership, community, and advocacy. Its canonical name is **Rebuild: The National Disaster Survivors Association**.
 _Avoid_: charity, fund (when describing the org itself)
 
 **Founding member**:
@@ -37,8 +37,15 @@ _Avoid_: vertical
 **Claims Ready** (our page) / **ClaimReady** (the vendor):
 "Claims Ready" (with "s") is the rebuild.us page and program. "ClaimReady" (no space, no "s") is the third-party vendor product — a white-label policy-scan tool (upload a policy → AI coverage-gap analysis → hosted report). The Claims Ready page is a static "Coming Soon" section with a link to claimreadyapp.com. Always keep the two names distinct in code, copy, and route names.
 
-**Rebuild Foundation**:
-A nav destination referring to the foundation entity (currently TBD — hidden via Sanity `siteSettings` in Phase 1).
+**Rebuild Us**:
+The 501(c)(3) charitable entity and its landing page at `/rebuild-us`. It funds local recovery organizations. The entity’s status and deductibility remain subject to client confirmation.
+_Avoid_: Rebuild Fund, Rebuild Foundation.
+
+**Donate page**:
+The shared destination at `/donate` where donors choose an entity and learn about other ways to give. The two cards use separate Fundraise Up campaigns.
+
+**Staging dataset**:
+The public Sanity dataset used by the V2 review build and the branch-specific Vercel Preview. It contains the seeded wireframe copy and a copy of existing content; it never publishes to production.
 
 **Solidarity Tech**:
 The CRM and form platform used by rebuild.us. The Solidarity Tech instance is hosted at `act.rebuild.us`. It provides iframe embeds for the founding-member signup and Get Involved forms. On submission it dispatches `st:embed:submitted` on the originating iframe. The event bubbles to the form wrapper, which handles any Fundraise Up handoff (see ADR-0005). UTM parameters on inbound links are persisted and forwarded into form submissions for campaign attribution (see ADR-0009).
@@ -62,13 +69,13 @@ The page where existing members manage their membership, email preferences, and 
 _Avoid_: member portal — implies an authenticated area, which is out of scope.
 
 **Get Help** / **Get Involved**:
-The two nav dropdown groups. **Get Help** holds Resources and the Membership Hub. **Get Involved** holds Membership, Volunteer, and Donate.
+**Get Help** is a nav dropdown for Resources and Membership Hub. **Get Involved** is a plain page link with sections for Membership, Volunteer, and Donate.
 
 **Newsroom**:
 The news landing page and its children: the News Archive (paginated list) and News Story pages (one per **News article**).
 
 **Utility page**:
-A text-only policy page linked from the footer: Privacy Policy, Terms, Donor Policy & Disclosures, Accessibility Statement.
+One of five policy pages linked from the footer: Association Privacy, Rebuild Us Privacy, Terms of Use, a Donor Policy & Disclosures page shared by both entities, and Accessibility.
 
 **Currently watching**:
 The ticker of active disasters Rebuild is tracking, shown as a marquee on the Home and News Story pages.
@@ -86,7 +93,7 @@ helper in `apps/web/src/lib/i18n.ts`). There is no build-time translation pipeli
 
 - The **Association** has many **Founding members**.
 - A **News article** belongs to one **stream** and carries one **category**.
-- The **Association** works with **Partners**.
+- **Rebuild Us** funds **Partners**, featured in its logo carousel.
 - The **Newsroom** groups **News articles** by **stream**; Latest items have a News Story page and appear in the News Archive, while Press items link to their outside source.
 - A **Guide** belongs to one **section** (one of four locked values); a **Video** has no section.
 - The splash features a curated, ordered subset of **Guides** (referenced from the splash page).

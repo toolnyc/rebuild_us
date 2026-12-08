@@ -17,6 +17,11 @@ const routes = {
   "/newsroom/archive": archive,
   "/newsroom/archive/page/2": archive,
   ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`/newsroom/story-${i + 1}`, story])),
+  "/rebuild-us": ["hero", "marquee", "headline", "photo-carousel", "marquee", "image-text", "image-text", "image-text",
+    "full-bleed", "headline", "logo-carousel", "lockup", "marquee", "testimonials", "lockup", "marquee", "headline", "lockup", "lockup", "full-bleed"],
+  "/donate": ["secondary-hero", "marquee", "headline", "donate-cards", "marquee", "lockup", "lockup", "lockup", "lockup",
+    "full-bleed", "headline", "lockup", "lockup", "full-bleed"],
+  "/rebuild-us/privacy": utility,
   "/privacy": utility, "/terms": utility, "/donor-policy": utility, "/accessibility": utility,
 };
 

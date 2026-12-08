@@ -7,8 +7,8 @@ const origin = "https://www.rebuild.us";
 const file = (path) => new URL(`../dist${path.replace(/\/$/, "")}/index.html`, import.meta.url);
 const read = (path) => readFileSync(file(path), "utf8");
 const sitemap = readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
-const englishPaths = ["/", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive", "/privacy"];
-if (fixture) englishPaths.push("/terms", "/donor-policy", "/accessibility", "/newsroom/archive/page/2",
+const englishPaths = ["/", "/resources", "/membership-hub", "/get-involved", "/newsroom", "/newsroom/archive", "/rebuild-us", "/donate", "/privacy"];
+if (fixture) englishPaths.push("/rebuild-us/privacy", "/terms", "/donor-policy", "/accessibility", "/newsroom/archive/page/2",
   ...Array.from({ length: 11 }, (_, i) => `/newsroom/story-${i + 1}`));
 
 test("all indexable routes are paired, canonical, uniquely described, and listed", () => {
@@ -24,7 +24,7 @@ test("all indexable routes are paired, canonical, uniquely described, and listed
         assert.ok(html.includes(`hreflang="${tag}" href="${origin}${url}"`), path);
       }
       const switches = [...html.matchAll(/<a [^>]*data-language-switch[^>]*>/g)];
-      assert.equal(switches.length, 2, path);
+      assert.equal(switches.length, 1, path);
       assert.ok(switches.every(([link]) => link.includes(`href="${other}"`)), path);
       assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`), path);
       const title = html.match(/<title>(.*?)<\/title>/)?.[1];
@@ -104,6 +104,7 @@ if (fixture) {
     assert.match(resources, /Guía traducida/);
     assert.match(resources, /https:\/\/example.com\/second-es.pdf/);
     assert.match(resources, /Fallback video/);
+    assert.doesNotMatch(resources, /Invalid video URL/);
     const home = read("/es/");
     assert.match(home, /Fallback photo card/);
     assert.match(home, /href="\/es\/resources"/);
@@ -125,8 +126,16 @@ if (fixture) {
 
   test("rendered CTAs encode link versus popup and keep independent embed campaigns", () => {
     const html = read("/es/get-involved");
-    assert.equal([...html.matchAll(/data-fundraise-up-campaign="MOCK-DONATE"/g)].length, 2);
-    assert.match(html, /href="\/es\/get-involved#donate"/);
+    for (const prefix of ["", "/es"]) {
+      for (const path of englishPaths) {
+        const page = read(prefix + path);
+        const campaigns = [...page.matchAll(/data-fundraise-up-campaign="([^"]+)"/g)].map(([, id]) => id);
+        assert.deepEqual(campaigns, path === "/donate" ? ["MOCK-DONATE", "MOCK-REBUILD-US"] : [], prefix + path);
+      }
+    }
+    assert.match(html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "", /href="\/es\/donate"/);
+    assert.match(read("/es/privacy"), /href="\/es\/rebuild-us\/privacy"[^>]*>Rebuild Us Privacy Policy/);
+    assert.match(read("/es/rebuild-us/privacy"), /href="\/es\/privacy"[^>]*>Association Privacy Policy/);
     for (const anchor of ["membership", "volunteer", "donate"]) {
       assert.match(html, new RegExp(`id="${anchor}"`));
       assert.match(html, new RegExp(`href="#${anchor}"`));

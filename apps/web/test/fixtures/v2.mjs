@@ -38,7 +38,8 @@ export default {
   settings: {
     showAnnouncement: true, announcementText: "Fixture announcement", announcementTextEs: "",
     announcementDestination: "/get-involved#membership", announcementCtaLabel: "Join",
-    donateCampaignId: "MOCK-DONATE", currentlyWatching: [{ text: "Weather watch", textEs: null }],
+    donateCampaignId: "MOCK-DONATE", rebuildUsCampaignId: "MOCK-REBUILD-US",
+    navResourcesEs: "Recursos", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.", currentlyWatching: [{ text: "Weather watch", textEs: null }],
     defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed",
   },
   home: {
@@ -47,8 +48,8 @@ export default {
     photoCarousel: Array.from({ length: 4 }, () => ({ ...image })),
     photoCardsSection: {
       heading: "Explore", intro: "More ways to explore",
-      cards: ["Fallback photo card", "Membership Hub", "Get involved"].map((title, i) =>
-        ({ title, titleEs: "", image, linkCta: link(["/resources", "/membership-hub", "/get-involved"][i]) })),
+      cards: ["Fallback photo card", "Membership Hub", "Donate"].map((title, i) =>
+        ({ title, titleEs: "", image, linkCta: link(["/resources", "/membership-hub", "/donate"][i]) })),
     },
     marqueeOne: "Before highlight", marqueeOneEs: "Antes del destacado",
     highlightBlock: { heading: "Fixture highlight", body: "The highlight details", image, linkCta: link("/newsroom") },
@@ -79,13 +80,43 @@ export default {
     archiveSeo: { metaTitle: "Fixture archive meta", metaDescription: "Fixture archive description" },
     signupHeading: "Newsroom signup override",
   },
-  utility: ["privacy", "terms", "donor-policy", "accessibility", "not-a-utility"].map((slug) => ({
-    slug, navigationLabel: `${slug} nav label`, title: `${slug} page title`, ...secondary(`Fixture ${slug}`),
+  rebuildUs: {
+    heroSlides: [{ headline: "Fixture Rebuild Us", subcopy: "The Rebuild Us introduction", image }],
+    taglineMarquee: "Rebuild Us tagline", introHeadline: { heading: [block("Introduction")] },
+    photoCarousel: [image, image, image], pillarsMarquee: "Pillars marquee",
+    pillars: ["Advocate", "Support", "Connect"].map((heading) => ({ image, heading, body: "Pillar details" })),
+    midImage: image, partnersHeadline: { heading: [block("Partners")] },
+    partnersCarousel: { heading: "Our partners", intro: "Meet our partners", partners },
+    partnersLockup: lockup("Partner with us"), testimonialsMarquee: "Testimonials marquee",
+    testimonials: [{ quote: "A fixture quote", name: "Test speaker", image }],
+    supportLockup: lockup("Support us"), policiesMarquee: "Policies marquee",
+    policiesHeadline: { heading: [block("Policies")] },
+    disclosuresLockup: lockup("Donor disclosures"), privacyLockup: lockup("Privacy"), bottomImage: image,
+  },
+  donate: {
+    ...secondary("Fixture Donate"), introHeadline: { heading: [block("Give today")] },
+    donateCards: { heading: "Choose where to give", intro: "Two ways to donate", cards: [
+      { entity: "association", title: "Support the Association", note: "Association note", ctaLabel: "Give to the Association" },
+      { entity: "rebuild-us", title: "Support Rebuild Us", note: "Rebuild Us note", ctaLabel: "Give to Rebuild Us" },
+    ] },
+    waysMarquee: "Ways to give", waysToGive: ["Check", "Wire", "Stocks", "Other"].map(lockup),
+    midImage: image, closingHeadline: { heading: [block("Other ways to help")] },
+    disclosuresLockup: lockup("Donor disclosures"), contactLockup: lockup("Contact us"),
+  },
+  utility: [
+    ["/privacy", "Privacy Policy"], ["/rebuild-us/privacy", "Privacy Policy"],
+    ["/terms", "Terms of Use"], ["/donor-policy", "Donor Policy & Disclosures"],
+    ["/accessibility", "Accessibility"], ["/not-a-utility", "Not a utility"],
+  ].map(([path, navigationLabel]) => ({
+    slug: path.split("/").at(-1), path, navigationLabel, title: `${path.slice(1)} page title`, ...secondary(`Fixture ${path.slice(1)}`),
+    ...(path === "/privacy" && { heroCta: link("/rebuild-us/privacy", "Rebuild Us Privacy Policy") }),
+    ...(path === "/rebuild-us/privacy" && { heroCta: link("/privacy", "Association Privacy Policy") }),
     sections: [{ ...lockup("Legal section"), headingEs: null, bodyEs: [] }],
     contactHeading: "Contact us", contactBody: [block("Send us a note")], contactCta: link("mailto:contact@example.com"),
   })),
   articles: articles.reverse(), partners,
   guides,
-  videos: [{ title: "Fallback video", titleEs: null, youtubeUrl: "https://www.youtube.com/watch?v=abcdefghijk" }],
+  videos: [{ title: "Fallback video", titleEs: null, youtubeUrl: "https://www.youtube.com/watch?v=abcdefghijk" },
+    { title: "Invalid video URL", youtubeUrl: "https://www.youtube.com" }],
   share: [{ slug: "fixture-pdf", title: "Fallback PDF", titleEs: " ", fileUrl: "https://example.com/share-en.pdf", fileUrlEs: null }],
 };

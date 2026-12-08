@@ -33,6 +33,8 @@ export default defineConfig({
                     singleton(S, "membershipHubPage", "Membership Hub"),
                     singleton(S, "getInvolvedPage", "Get Involved"),
                     singleton(S, "newsroomPage", "Newsroom"),
+                    singleton(S, "rebuildUsPage", "Rebuild Us"),
+                    singleton(S, "donatePage", "Donate"),
                     S.documentTypeListItem("utilityPage").title("Utility Pages"),
                   ]),
               ),

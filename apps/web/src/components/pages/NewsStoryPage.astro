@@ -11,7 +11,7 @@ const story = articleFor(site, route);
 ---
 <PageShell {...Astro.props}>
   {story && <article>
-    <ArticleHero title={story.title} category={story.category} publishedAt={story.publishedAt}
+    <ArticleHero title={story.storyHeadline ?? story.title} subcopy={story.storySubcopy} category={story.category} publishedAt={story.publishedAt}
       author={story.author} image={story.heroImage} locale={locale} />
     <Marquee {...watching(site, locale)} />
     <ProseSection block="article-body" body={story.body} locale={locale}>

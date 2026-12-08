@@ -104,6 +104,8 @@ export const newsArticle = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: "author", title: "Author", type: "string" }),
+    ...textPair("storyHeadline", "Story headline (if different from the card title)"),
+    ...textPair("storySubcopy", "Story introduction", "text"),
     defineField({
       name: "outlet",
       title: "Press outlet",
@@ -154,31 +156,44 @@ export const utilityPage = defineType({
   type: "document",
   groups: contentGroups,
   fields: [
+    defineField({
+      name: "parent",
+      title: "Parent page",
+      type: "string",
+      description: "Leave empty for a root-level policy.",
+      options: { list: [{ title: "Rebuild Us", value: "rebuild-us" }] },
+      validation: (r) => r.custom((value) => !value || value === "rebuild-us" || "Use Rebuild Us or leave empty"),
+    }),
     ...textPair("navigationLabel", "Navigation label", "string", true),
     ...textPair("title", "Title", "string", true),
     defineField({
       name: "slug",
       title: "URL slug",
       type: "slug",
-      description: `One of: ${UTILITY_SLUGS.join(", ")}`,
-      options: { source: "title" },
+      description: "Root: privacy, terms, donor-policy or accessibility. Under Rebuild Us: privacy only.",
+      options: {
+        source: "title",
+        // Rule below owns uniqueness, including the parent and draft ID.
+        isUnique: () => true,
+      },
       validation: (r) =>
         r.required().custom(async (slug, context) => {
           const value = slug?.current ?? "";
-          if (!UTILITY_SLUGS.includes(value)) {
-            return `Use one of: ${UTILITY_SLUGS.join(", ")}`;
-          }
-          const doc = context.document as { _id?: string } | undefined;
+          const doc = context.document as { _id?: string; parent?: string } | undefined;
+          const parent = doc?.parent || "";
+          const allowed = parent === "rebuild-us" ? ["privacy"] : UTILITY_SLUGS;
+          if (!allowed.includes(value)) return `Use one of: ${allowed.join(", ")}`;
           const client = context.getClient({ apiVersion: "2024-01-01" });
           const id = doc?._id?.replace(/^drafts\./, "") ?? "";
           const duplicate = await client.fetch(
-            `*[_type == "utilityPage" && slug.current == $slug && !(_id in [$id, $draftId])][0]._id`,
-            { slug: value, id, draftId: `drafts.${id}` },
+            `*[_type == "utilityPage" && slug.current == $slug && coalesce(parent, "") == $parent && !(_id in [$id, $draftId])][0]._id`,
+            { slug: value, parent, id, draftId: `drafts.${id}` },
           );
-          return duplicate ? "Another utility page already uses this slug" : true;
+          return duplicate ? "Another utility page under this parent already uses this slug" : true;
         }),
     }),
     ...textPair("heroSubcopy", "Hero subcopy", "text"),
+    defineField({ name: "heroCta", title: "Hero CTA", type: "linkCta" }),
     ...textPair("taglineMarquee", "Tagline marquee"),
     ...bodyPair("intro", "Intro"),
     defineField({

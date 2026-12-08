@@ -11,7 +11,7 @@ const timelyLine = announcement(site, route, locale);
 ---
 <BaseLayout {...seoFor(site, route, locale)} locale={locale}>
   {timelyLine && <Announcement {...timelyLine} />}
-  <div class="sticky top-0 z-50"><Nav settings={site.settings} locale={locale} route={route.path} /></div>
+  <div class="sticky top-0 z-50"><Nav settings={site.settings} locale={locale} /></div>
   <main id="main">
     <slot />
     <FormEmbed {...signup(site, route)} locale={locale} />

@@ -5,7 +5,7 @@ import type RichText from "../components/RichText.astro";
 import { localize } from "./i18n";
 import { sanityClient, urlFor } from "./sanity";
 import { SITE_ORIGIN } from "./sharePages";
-import { archivePath, buildRoutes, type Route } from "./v2-routes";
+import { archivePath, articlePath, buildRoutes, type Route } from "./v2-routes";
 import type { Settings } from "./v2-ui";
 
 export type Locale = "en" | "es";
@@ -28,10 +28,10 @@ export type Group = { heading?: string; intro?: string | Copy; cta?: Link; empty
   { kind: "hub"; items: { title: string; url: string; icon?: Image }[] });
 export type Seo = { metaTitle?: string; metaDescription?: string; socialImage?: Image };
 export type Stream = "latest" | "press";
-export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; outlet?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
+export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; storyHeadline?: string; storySubcopy?: string; outlet?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
 type SharedPage = { seo?: Seo; signupHeading?: string; signupSubcopy?: string };
 type Secondary = SharedPage & { heroHeadline?: string; heroSubcopy?: string; taglineMarquee?: string; bottomImage?: Image };
-export type Utility = Secondary & { navigationLabel: string; title: string; slug: string; intro?: Copy; sections?: Lockup[]; contactHeading?: string; contactBody?: Copy; contactCta?: Link; legacyBody?: Copy };
+export type Utility = Secondary & { path: string; heroCta?: Link; navigationLabel: string; title: string; slug: string; intro?: Copy; sections?: Lockup[]; contactHeading?: string; contactBody?: Copy; contactCta?: Link; legacyBody?: Copy };
 export type Site = {
   settings?: Settings;
   home?: SharedPage & {
@@ -45,6 +45,21 @@ export type Site = {
   membership?: Secondary & { cardsHeading?: string; hubCards?: { icon?: Image; title: string; url: string }[] };
   involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipMarquee?: string; volunteerMarquee?: string; donateMarquee?: string; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
   newsroom?: Secondary & { latestHeading?: string; pressHeading?: string; latestArchiveCtaLabel?: string; archiveHeroHeadline?: string; archiveHeroSubcopy?: string; archiveHeading?: string; backToNewsroomLabel?: string; archiveSeo?: Seo };
+  rebuildUs?: SharedPage & {
+    heroSlides?: HeroSlide[]; taglineMarquee?: string; introHeadline?: Headline;
+    photoCarousel?: Image[]; pillarsMarquee?: string; pillars?: { image: Image; heading: string; body: string }[];
+    midImage?: Image; partnersHeadline?: Headline; partnersCarousel?: { heading?: string; intro?: string; partners?: Partner[] };
+    partnersLockup?: Lockup; testimonialsMarquee?: string;
+    testimonials?: { quote: string; name: string; role?: string; organization?: string; image?: Image }[];
+    supportLockup?: Lockup; policiesMarquee?: string; policiesHeadline?: Headline;
+    disclosuresLockup?: Lockup; privacyLockup?: Lockup; bottomImage?: Image;
+  };
+  donate?: Secondary & {
+    introHeadline?: Headline;
+    donateCards?: CardSection<{ title: string; note: string; ctaLabel: string; entity: "association" | "rebuild-us" }>;
+    waysMarquee?: string; waysToGive?: Lockup[]; midImage?: Image; closingHeadline?: Headline;
+    disclosuresLockup?: Lockup; contactLockup?: Lockup;
+  };
   legacyPrivacy?: { title: string; body: Copy };
   utility: Utility[]; articles: Article[]; partners: Partner[]; guides: Guide[]; videos: Video[];
 };
@@ -58,8 +73,11 @@ const query = `{
   "membership": *[_id == "membershipHubPage" && _type == "membershipHubPage"][0],
   "involved": *[_id == "getInvolvedPage" && _type == "getInvolvedPage"][0],
   "newsroom": *[_id == "newsroomPage" && _type == "newsroomPage"][0],
+  "rebuildUs": *[_id == "rebuildUsPage" && _type == "rebuildUsPage"][0]{..., partnersCarousel{..., partners[]->}},
+  "donate": *[_id == "donatePage" && _type == "donatePage"][0],
   "legacyPrivacy": *[_id == "privacyPage" && _type == "privacyPage"][0],
-  "utility": *[_type == "utilityPage"] | order(_id asc){..., "slug": slug.current},
+  "utility": *[_type == "utilityPage"] | order(_id asc){..., "slug": slug.current,
+    "path": select(defined(parent) && parent != "" => "/" + parent + "/" + slug.current, "/" + slug.current)},
   "articles": *[_type == "newsArticle"]{..., "slug": slug.current},
   "partners": *[_type == "partner"] | order(order asc, _id asc),
   "guides": *[_type == "resourceGuide"] | order(order asc, _id asc){${guideFields}},
@@ -84,9 +102,10 @@ export async function getSite(locale: Locale): Promise<Site> {
   const raw = await load();
   const data = localize(raw, locale);
   // Keep the live policy available until its reviewed replacement is published.
-  if (data.legacyPrivacy && !data.utility.some(({ slug }) => slug === "privacy")) {
+  if (data.legacyPrivacy && !data.utility.some(({ path }) => path === "/privacy")) {
     return { ...data, utility: [...data.utility, {
       slug: "privacy",
+      path: "/privacy",
       title: data.legacyPrivacy.title,
       navigationLabel: typeof data.settings?.footerPrivacy === "string" ? data.settings.footerPrivacy : data.legacyPrivacy.title,
       legacyBody: data.legacyPrivacy.body,
@@ -117,8 +136,7 @@ export const imageUrl = (image?: Image, width = 1600, height?: number) => {
   return (height ? url.height(height).fit("crop") : url).url();
 };
 
-export const articlePath = (slug: string) => `/newsroom/${slug}`;
-export { archivePath, SITE_ORIGIN };
+export { archivePath, articlePath, SITE_ORIGIN };
 
 export function formatDate(date: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale === "es" ? "es-US" : "en-US", {

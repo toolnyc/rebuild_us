@@ -343,6 +343,8 @@ export const resourcesPage = defineType({
       type: "string",
     }),
 
+    defineField({ name: "signupHeading", title: "Signup heading", type: "string" }),
+    defineField({ name: "signupSubcopy", title: "Signup subcopy", type: "text" }),
     defineField({ name: "taglineMarquee", title: "Tagline marquee", type: "string" }),
     defineField({ name: "taglineMarqueeEs", title: "Tagline marquee (Español)", type: "string" }),
     defineField({ name: "bottomImage", title: "Bottom image", type: "editorialImage" }),
@@ -356,6 +358,7 @@ export const resourcesPage = defineType({
       ["videoLibraryHeadingEs", "Video Library heading (Español)"],
       ["newsletterCopyEs", "Newsletter copy (Español)"],
       ["newsletterFinePrintEs", "Newsletter fine print (Español)"],
+      ["signupHeadingEs", "Signup heading (Español)"],
     ].map(([name, title]) =>
       defineField({ name, title, type: "string" }),
     ),

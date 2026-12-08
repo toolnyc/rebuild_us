@@ -12,18 +12,14 @@ The splash site (Phase 1) is live at `www.rebuild.us`. The project is now buildi
 
 Read `docs/full-site.md` before building any page. It holds the sitemap, the page list with proposed routes, the block order per page, the mapping from Figma layout blocks to existing components, and the open questions.
 
-Design sources (Figma file `EmtlSAPCMoFBiEl5noWHWZ`, "Rebuild - V2"):
-
-- Sitemap: <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1769>
-- Components (layout blocks): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-1818>
-- Wireframes (pages): <https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=8-2234>
+Approved [V2 wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094) define page layout and copy. The sitemap slides and Styled page are stale.
 
 The wireframes are grayscale and define layout and draft copy only. Visual styling comes from `docs/design-system.md`.
 
 ## Stack
 
 - **Frontend:** Astro `output: 'static'` with the Vercel adapter, Tailwind CSS v4 with brand design tokens (`docs/design-system.md`)
-- **CMS:** Sanity (Studio on Sanity hosting); document types in use — `siteSettings`, `splashPage`, `privacyPage`, `resourcesPage`, `resourceGuide`, `resourceVideo`, `sharePage` (unlisted PDF pages at `/share/<slug>`, ADR-0011). Five placeholder page singletons from the earlier IA also exist, hidden and unrendered: `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`. Spanish is editor-managed via parallel `*Es` fields (ADR-0008)
+- **CMS:** Sanity (Studio on Sanity hosting); document types in use — `siteSettings`, `homePage`, `resourcesPage`, `membershipHubPage`, `getInvolvedPage`, `newsroomPage`, `rebuildUsPage`, `donatePage`, `utilityPage`, `newsArticle`, `partner`, `resourceGuide`, `resourceVideo`, `sharePage` (unlisted PDF pages at `/share/<slug>`, ADR-0011). Five placeholder page singletons from the earlier IA also exist, hidden and unrendered: `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`. Spanish is editor-managed via parallel `*Es` fields (ADR-0008)
 - **Structure:** pnpm-workspace monorepo (`apps/web`, `apps/studio`)
 - **Hosting:** Vercel, rebuilt on publish via Sanity webhook → Vercel deploy hook; canonical origin is `https://www.rebuild.us` (ADR-0010). A push to `main` deploys to production
 - **Integrations:** Solidarity Tech (`act.rebuild.us`) — founding-member signup and get-involved form embeds, whose URLs are set in `siteSettings`, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
@@ -49,6 +45,10 @@ cd apps/web && pnpm dlx --package=@astrojs/check --package=typescript@6 astro-ch
 cd apps/studio && pnpm dlx --package=typescript@6 tsc --noEmit -p .
 ```
 
+### V2 staging
+
+Set `SANITY_DATASET=staging` in the V2 worktree’s `apps/web/.env.local`; do not edit the shared `apps/web/.env`. Vercel uses this variable for `v2-standardization` in Preview only. Run Studio with `SANITY_STUDIO_DATASET=staging pnpm --filter studio dev`. See [the cutover runbook](docs/v2-cutover.md) for approval, seed, and marker checks. Do not submit live forms or complete donations on a preview.
+
 ### After any Sanity schema change
 
 Schema changes in `apps/studio/schemaTypes/` are not reflected in the live Studio until you redeploy:
@@ -61,7 +61,7 @@ Studio is hosted at `https://rebuild-us.sanity.studio/`. The web app (`apps/web`
 
 ### Do not run the seed script against production
 
-`pnpm --filter studio seed` (`apps/studio/scripts/seed.mjs`) calls `createOrReplace` on `siteSettings`, the page singletons, and the seeded guides and videos. Run against the production dataset it overwrites live content with placeholder copy.
+`pnpm --filter studio seed` (`apps/studio/scripts/seed.mjs`) calls `createOrReplace` on `siteSettings`, the page singletons, and the seeded guides and videos. Both `seed` and `seed:v2` reject an unset or production dataset. Do not deploy Studio while reviewing V2.
 
 ## Agent skills
 

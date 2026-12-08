@@ -1,6 +1,6 @@
 # V2 content cutover
 
-The worktree does not deploy Studio or write to Sanity. Keep the live legacy
+The worktree does not deploy Studio or write to production. Keep the live legacy
 documents and the Studio legacy desk group until the cutover is verified.
 
 1. Export the entire selected Sanity dataset with assets to a timestamped file
@@ -22,6 +22,48 @@ documents and the Studio legacy desk group until the cutover is verified.
 5. After verification, retire the old desk and schema entries and seed
    definitions. Delete legacy documents only after separate approval and
    verification. Never run the seed script against production.
+
+## Staging workflow
+
+Use public `staging` for V2 previews; static builds read published content without
+a token. Create/import only with explicit approval. From `apps/studio`:
+
+```sh
+npx sanity dataset export production /tmp/rebuild-production.tar.gz
+npx sanity dataset create staging --visibility public
+npx sanity dataset import /tmp/rebuild-production.tar.gz staging
+SANITY_STUDIO_DATASET=staging pnpm --filter studio seed:v2
+```
+
+Keep the export outside Git. If creating a second dataset is not permitted, stop
+and report. Record production `count(*)` and newest `_updatedAt` before and after;
+never seed production. Put `SANITY_DATASET=staging` in the V2 worktree’s ignored
+`apps/web/.env.local`; do not change the shared `apps/web/.env` symlink. Set the
+same Vercel variable for the `v2-standardization` branch in **Preview only**.
+Run Studio locally with `SANITY_STUDIO_DATASET=staging pnpm --filter studio dev`.
+Staging publishes do not trigger a deploy. Redeploy the Preview manually as
+needed. Do not submit live forms or complete donations in a preview.
+
+## Marker gate and cutover inputs
+
+From `apps/studio`, run `node scripts/check-markers.mjs staging`. A nonzero exit
+is expected during review. Before launch, replace all marked copy in the final
+candidate dataset and rerun against that dataset; exit 0 is required. The gate
+includes confirmation notes, redacted bank details, placeholder EINs, description
+placeholders, and bracketed capital placeholders. Also review unmarked targets
+and editorial placeholders, including photos, press URLs, and Membership Hub URLs.
+
+1. One Donor Policy & Disclosures page for both entities.
+2. Rebuild Us tax status and deductibility: 501(c)(3), tax-deductible to the extent allowed by law.
+3. Canonical Association name: Rebuild: The National Disaster Survivors Association.
+4. Legal names, EINs, contact details, mailing addresses, and effective dates for policy placeholders.
+5. Bank, wire, and brokerage details, entered in Sanity at cutover, never in Git.
+6. Fundraise Up campaign IDs for both entities. Neither campaign ID was present in the imported settings.
+7. Keep the Resources video library although the wireframe omits it. Supply playable video URLs and the Home film destination.
+8. Get Help contains Resources and Membership Hub.
+9. Terms date 2026 and the copyright line “© Organizing Resilience, 2026.”
+10. Spanish translation of all new copy before launch.
+11. Exact names and roles of Organizing Resilience and Assets Under Movement: check payee, brokerage account holder, and copyright holder.
 
 ## Rollback
 

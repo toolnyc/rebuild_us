@@ -5,30 +5,30 @@ import type { SurfaceName } from "../lib/surfaces";
 import Button from "./Button.astro";
 import Logo from "./Logo.astro";
 import { localePath, type Locale } from "../lib/v2";
-import { navigation, ui, type Settings } from "../lib/v2-ui";
-interface Props { settings?: Settings; locale?: Locale; route?: string; surface?: SurfaceName }
-const { settings, locale = "en", route = "/", surface = "base" } = Astro.props;
+import { header, pages } from "../lib/site-map";
+import { ui, type Settings } from "../lib/v2-ui";
+interface Props { settings?: Settings; locale?: Locale; surface?: SurfaceName }
+const { settings, locale = "en", surface = "base" } = Astro.props;
 const t = ui(settings);
-const nav = navigation(t);
-const other = locale === "en" ? "es" : "en";
+const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback);
 ---
 <Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b border-line">
   <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-2">
-    <a href={localePath("/", locale)}><Logo /></a>
+    <a href={localePath(pages.home.path, locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav>
       <ul class="ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
-        {[nav.help, nav.involved].map((group) => <li class="relative">
-          <details data-nav-group>
-            <summary class="cursor-pointer hover:underline">{group.label}</summary>
-            <ul data-surface="base" class="z-10 mt-2 min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:absolute lg:shadow-sm">
-              {group.items.map(({ path, label }) => <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>)}
-            </ul>
-          </details>
-        </li>)}
-        <li><a class="hover:underline" href={localePath(nav.newsroom.path, locale)}>{nav.newsroom.label}</a></li>
-        <li><a data-language-switch class="underline" lang={other} hreflang={other} href={localePath(route, other)}>{locale === "en" ? t("spanishLanguageLabel", "Español") : t("englishLanguageLabel", "English")}</a></li>
-        {settings?.donateCampaignId && <li><Button fundraiseUpCampaignId={settings.donateCampaignId} size="sm">{t("donateLabel", "Donate")}</Button></li>}
+        {header.map((item) => typeof item === "string"
+          ? <li><a class="hover:underline" href={localePath(pages[item].path, locale)}>{labelFor(pages[item].label)}</a></li>
+          : <li class="relative">
+            <details data-nav-group>
+              <summary class="cursor-pointer hover:underline">{labelFor(item.label)}</summary>
+              <ul data-surface="base" class="z-10 mt-2 min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:absolute lg:shadow-sm">
+                {item.items.map((key) => <li><a class="hover:underline" href={localePath(pages[key].path, locale)}>{labelFor(pages[key].label)}</a></li>)}
+              </ul>
+            </details>
+          </li>)}
+        <li><Button href={localePath(pages.donate.path, locale)} size="sm">{labelFor(pages.donate.label)}</Button></li>
       </ul>
     </nav>
   </Container>
@@ -77,12 +77,5 @@ const other = locale === "en" ? "es" : "en";
         toggle.focus();
       }
     });
-  }
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) {
-    const href = link.getAttribute("href");
-    const sync = () => link.setAttribute("href", `${href}${location.hash}`);
-    sync();
-    window.addEventListener("hashchange", sync);
-    link.addEventListener("click", sync);
   }
 </script>

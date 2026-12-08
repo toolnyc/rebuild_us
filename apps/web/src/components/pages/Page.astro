@@ -6,6 +6,8 @@ import GetInvolvedPage from "./GetInvolvedPage.astro";
 import NewsroomPage from "./NewsroomPage.astro";
 import NewsArchivePage from "./NewsArchivePage.astro";
 import NewsStoryPage from "./NewsStoryPage.astro";
+import RebuildUsPage from "./RebuildUsPage.astro";
+import DonatePage from "./DonatePage.astro";
 import UtilityPage from "./UtilityPage.astro";
 import { getSite } from "../../lib/v2";
 import type { PageKind } from "../../lib/v2-routes";
@@ -21,6 +23,8 @@ const templates: Record<PageKind, typeof HomePage> = {
   newsroom: NewsroomPage,
   archive: NewsArchivePage,
   story: NewsStoryPage,
+  "rebuild-us": RebuildUsPage,
+  donate: DonatePage,
   utility: UtilityPage,
 };
 const Template = templates[route.kind];

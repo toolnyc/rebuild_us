@@ -1,0 +1,40 @@
+---
+import PageShell from "../layout/PageShell.astro";
+import Hero from "../sections/Hero.astro";
+import Marquee from "../sections/Marquee.astro";
+import HeadlineSection from "../sections/HeadlineSection.astro";
+import PhotoCarousel from "../sections/PhotoCarousel.astro";
+import ImageText from "../sections/ImageText.astro";
+import FullBleedImage from "../sections/FullBleedImage.astro";
+import Lockup48 from "../sections/Lockup48.astro";
+import Testimonials from "../sections/Testimonials.astro";
+import { carouselLabels, pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+
+const { site, route, locale } = Astro.props;
+const page = site.rebuildUs;
+const slides = page?.heroSlides?.length ? page.heroSlides : [{ headline: pageTitle(site, route) }];
+const labels = carouselLabels(site);
+const photos = (page?.photoCarousel ?? []).filter(Boolean).map((image) => ({ image }));
+const partners = (page?.partnersCarousel?.partners ?? []).filter(Boolean)
+  .map(({ name, photo, logo, url }) => ({ image: photo ?? logo, title: name, url }));
+---
+<PageShell {...Astro.props}>
+  <Hero slides={slides} locale={locale} {...labels} />
+  <Marquee items={tagline(page?.taglineMarquee)} />
+  <HeadlineSection statement={page?.introHeadline?.heading} support={page?.introHeadline?.support} locale={locale} />
+  <PhotoCarousel variant="photo" items={photos} locale={locale} {...labels} />
+  <Marquee items={tagline(page?.pillarsMarquee)} />
+  {page?.pillars?.map((pillar) => <ImageText {...pillar} />)}
+  <FullBleedImage image={page?.midImage} />
+  <HeadlineSection statement={page?.partnersHeadline?.heading} support={page?.partnersHeadline?.support} locale={locale} />
+  <PhotoCarousel variant="logo" items={partners} heading={page?.partnersCarousel?.heading} intro={page?.partnersCarousel?.intro} locale={locale} {...labels} />
+  <Lockup48 {...page?.partnersLockup} locale={locale} />
+  <Marquee items={tagline(page?.testimonialsMarquee)} />
+  <Testimonials items={page?.testimonials ?? []} {...labels} />
+  <Lockup48 {...page?.supportLockup} locale={locale} />
+  <Marquee items={tagline(page?.policiesMarquee)} />
+  <HeadlineSection statement={page?.policiesHeadline?.heading} support={page?.policiesHeadline?.support} locale={locale} />
+  <Lockup48 {...page?.disclosuresLockup} locale={locale} />
+  <Lockup48 {...page?.privacyLockup} locale={locale} />
+  <FullBleedImage image={page?.bottomImage} />
+</PageShell>

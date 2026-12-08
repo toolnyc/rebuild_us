@@ -367,3 +367,51 @@ export const seo = defineType({
     }),
   ],
 });
+
+export const imageText = defineType({
+  name: "imageText",
+  title: "Image and text",
+  type: "object",
+  groups: contentGroups,
+  fields: [
+    defineField({ name: "image", title: "Image", type: "editorialImage", validation: (r) => r.required() }),
+    ...textPair("heading", "Heading", "string", true),
+    ...textPair("body", "Body", "text", true),
+  ],
+  preview: { select: { title: "heading", media: "image" } },
+});
+
+export const testimonial = defineType({
+  name: "testimonial",
+  title: "Testimonial",
+  type: "object",
+  groups: contentGroups,
+  fields: [
+    ...textPair("quote", "Quote", "text", true),
+    defineField({ name: "name", title: "Name", type: "string", validation: (r) => r.required() }),
+    ...textPair("role", "Role"),
+    defineField({ name: "organization", title: "Organization", type: "string" }),
+    defineField({ name: "image", title: "Image", type: "editorialImage" }),
+  ],
+  preview: { select: { title: "name", media: "image" } },
+});
+
+export const donateCard = defineType({
+  name: "donateCard",
+  title: "Donate card",
+  type: "object",
+  groups: contentGroups,
+  fields: [
+    ...textPair("title", "Title", "string", true),
+    ...textPair("note", "Note", "text", true),
+    ...textPair("ctaLabel", "Button label", "string", true),
+    defineField({
+      name: "entity",
+      title: "Entity",
+      type: "string",
+      options: { list: [{ title: "Association", value: "association" }, { title: "Rebuild Us", value: "rebuild-us" }] },
+      validation: (r) => r.required(),
+    }),
+  ],
+  preview: { select: { title: "title" } },
+});

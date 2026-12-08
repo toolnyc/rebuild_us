@@ -13,17 +13,20 @@ import { resourceGuide, resourceVideo } from "./resources";
 import { sharePage } from "./sharePage";
 import {
   contactCta,
+  donateCard,
   editorialImage,
   formConfig,
   headlineSection,
   highlightBlock,
   heroSlide,
   imagePair,
+  imageText,
   linkCta,
   lockup48,
   photoCard,
   seo,
   surfaceCard,
+  testimonial,
 } from "./shared";
 import {
   newsArticle,
@@ -35,6 +38,8 @@ import {
   homePage,
   membershipHubPage,
   newsroomPage,
+  rebuildUsPage,
+  donatePage,
 } from "./pagesV2";
 
 export const schemaTypes = [
@@ -53,13 +58,16 @@ export const schemaTypes = [
   sharePage,
 
   // V2 shared field shapes
+  donateCard,
   editorialImage,
   imagePair,
+  imageText,
   seo,
   linkCta,
   contactCta,
   heroSlide,
   surfaceCard,
+  testimonial,
   photoCard,
   lockup48,
   formConfig,
@@ -71,6 +79,8 @@ export const schemaTypes = [
   membershipHubPage,
   getInvolvedPage,
   newsroomPage,
+  rebuildUsPage,
+  donatePage,
 
   // V2 collections
   partner,

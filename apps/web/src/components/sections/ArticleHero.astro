@@ -3,14 +3,15 @@ import Section from "../layout/Section.astro";
 import EditorialImage from "../EditorialImage.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import { formatDate, type Image, type Locale } from "../../lib/v2";
-interface Props { title: string; category: string; publishedAt: string; author?: string; image?: Image; locale?: Locale; surface?: SurfaceName }
-const { title, category, publishedAt, author, image, locale = "en", surface = "base" } = Astro.props;
+interface Props { title: string; subcopy?: string; category: string; publishedAt: string; author?: string; image?: Image; locale?: Locale; surface?: SurfaceName }
+const { title, subcopy, category, publishedAt, author, image, locale = "en", surface = "base" } = Astro.props;
 const hasImage = !!image?.asset?._ref;
 ---
 <Section as="header" block="article-hero" pad={false} bleed surface={surface}>
   <div class:list={["grid xl:min-h-[491px]", hasImage && "md:grid-cols-[818fr_622fr]"]}>
     <div class="flex flex-col justify-end gap-6 px-(--page-margin) pt-(--section-pad-loose) pb-(--section-pad)">
       <h1 class="ty-h2">{title}</h1>
+      {subcopy && <p class="ty-lead">{subcopy}</p>}
       {author && <p class="ty-lead">{author}</p>}
       <div class="flex flex-wrap items-center justify-between gap-4">
         <time class="ty-caption" datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>

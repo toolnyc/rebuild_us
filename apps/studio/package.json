@@ -7,7 +7,8 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "seed:v2": "node scripts/seed-v2.mjs"
   },
   "dependencies": {
     "@sanity/icons": "^3.8.0",

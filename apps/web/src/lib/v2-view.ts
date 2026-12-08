@@ -2,10 +2,11 @@ import { archivePath, internalLink, localePath, type Group, type HeroSlide, type
 import { archiveSize, latestArticles, type Route } from "./v2-routes";
 import { pageSeo } from "./v2-seo";
 import { socialLinks, ui } from "./v2-ui";
+import { pages } from "./site-map";
 
 export interface PageProps { site: Site; route: Route; locale: Locale }
 
-export const utilityFor = (site: Site, route: Route) => site.utility.find(({ slug }) => slug === route.utility);
+export const utilityFor = (site: Site, route: Route) => site.utility.find(({ path }) => path === route.utility);
 export const articleFor = (site: Site, route: Route) => route.story ? latestArticles(site.articles).find(({ slug }) => slug === route.story) : undefined;
 
 function secondaryFor(site: Site, route: Route) {
@@ -14,6 +15,8 @@ function secondaryFor(site: Site, route: Route) {
     case "membership-hub": return site.membership;
     case "get-involved": return site.involved;
     case "utility": return utilityFor(site, route);
+    case "rebuild-us": return site.rebuildUs;
+    case "donate": return site.donate;
     default: return site.newsroom;
   }
 }
@@ -25,6 +28,8 @@ export function pageTitle(site: Site, route: Route) {
     case "resources": return site.resources?.heroHeadline ?? t("navResources", "Resources");
     case "membership-hub": return site.membership?.heroHeadline ?? t("navMembershipHub", "Membership Hub");
     case "get-involved": return site.involved?.heroHeadline ?? t("navGetInvolved", "Get Involved");
+    case "rebuild-us": return site.rebuildUs?.heroSlides?.[0]?.headline ?? t(...pages.rebuildUs.label);
+    case "donate": return site.donate?.heroHeadline ?? t(...pages.donate.label);
     case "archive": return site.newsroom?.archiveHeroHeadline ?? t("archiveLabel", "News Archive");
     case "utility": return utilityFor(site, route)?.title ?? t("navNewsroom", "Newsroom");
     case "story": return articleFor(site, route)?.title ?? site.newsroom?.heroHeadline ?? t("navNewsroom", "Newsroom");
@@ -35,6 +40,7 @@ export function pageTitle(site: Site, route: Route) {
 export function pageHeroImage(site: Site, route: Route) {
   if (route.kind === "home") return site.home?.heroSlides?.[0]?.image ?? site.splash?.heroImage;
   if (route.kind === "get-involved") return site.involved?.topImage;
+  if (route.kind === "rebuild-us") return site.rebuildUs?.heroSlides?.[0]?.image ?? site.rebuildUs?.bottomImage;
   return articleFor(site, route)?.heroImage ?? secondaryFor(site, route)?.bottomImage;
 }
 
@@ -171,13 +177,6 @@ export function signup(site: Site, route: Route) {
     subcopy: page?.signupSubcopy ?? (route.kind === "resources" ? resources?.newsletterCopy : splashSignup ? splash?.getInvolvedCopy : undefined) ?? t("defaultSignupSubcopy"),
     finePrint: route.kind === "resources" ? resources?.newsletterFinePrint : splashSignup ? splash?.getInvolvedFinePrint : undefined,
     formSrc: t("getInvolvedFormSrc"), socials: socialLinks(settings), frameTitle: t("signupFormLabel", "Signup form"),
-  };
-}
-
-export function donateButton(site: Site) {
-  return {
-    campaign: site.settings?.donateCampaignId,
-    label: site.involved?.donateLockup?.linkCta?.label ?? ui(site.settings)("donateLabel", "Donate"),
   };
 }
 

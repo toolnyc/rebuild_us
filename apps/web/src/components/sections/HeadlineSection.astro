@@ -12,7 +12,7 @@ const { statement, support, variant = "statement", locale, surface = "base" } = 
   <Grid>
     <div class:list={["space-y-5 text-center", spans.headline[0]]}>
       <div class={variant === "statement" ? "ty-statement" : "ty-h2"}><RichText value={statement} locale={locale} /></div>
-      {support && <p class="ty-h3 font-normal">{support}</p>}
+      {support && <p class="ty-h3 whitespace-pre-line font-normal">{support}</p>}
     </div>
   </Grid>
 </Section>}

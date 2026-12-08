@@ -85,7 +85,7 @@ flowchart LR
 | Target Astro Component | Figma Node(s) | Current Site File(s) | Action & Standardization Notes |
 | --- | --- | --- | --- |
 | `sections/Announcement.astro` | `8:2149` when placed at `y=0` (`8:2241`, etc.) | `sections/Announcement.astro` + hardcoded `28px surface strip` strip in pages | **Wire up existing component.** `Announcement.astro` is already backed by `siteSettings` (`showAnnouncement`, `announcementText`, `announcementCtaLabel`, `announcementDestination` + `*Es`), and `index.astro` even animates `[data-announcement]`, but zero pages render it today. Figma misuses `scrolling marquee` (`8:2149`) at `y=0` with static `#595959` centered text. Render `<Announcement />` above `<Nav />` in `BaseLayout` / page shell and remove the hardcoded sage strip. |
-| `Nav.astro` | `8:1819` (`navigation bar`) | `Nav.astro`, `Logo.astro` | **Refactor.** Move `Logo.astro` lockup left. Use `/resources`, `/membership-hub`, `/newsroom`, and `/get-involved#{membership,volunteer,donate}` for the nav items. The Get Involved children are same-page anchors, not separate routes. The separate global Donate button opens Fundraise Up with `siteSettings.donateCampaignId`. Preserve `/es/` and locale switching across article slugs, archive page numbers, and fragments. Widen both `Nav.route` and `Footer.route` from their restrictive unions to `string`; update the mobile drawer for dropdown groups. |
+| `Nav.astro` | `8:1819` (`navigation bar`) | `Nav.astro`, `Logo.astro` | **Refactor.** Move `Logo.astro` lockup left. Use `/resources`, `/membership-hub`, `/newsroom`, and `/get-involved#{membership,volunteer,donate}` for the nav items. Get Involved is a plain header link; its Membership and Volunteer anchors appear in the footer. The global Donate button links to `/donate`; only its entity cards open direct checkout. The final shared navigation is in [the full-site brief](./full-site.md). Preserve `/es/` and locale switching across article slugs, archive page numbers, and fragments. Widen both `Nav.route` and `Footer.route` from their restrictive unions to `string`; update the mobile drawer for dropdown groups. |
 | `Marquee.astro` *(new)* | `8:1829` (`currently watching marquee`), `8:2149` (`scrolling marquee` mid-page) | *None* | **Consolidate 2-into-1.** Build one infinite ticker component (`prefers-reduced-motion: reduce` disables scroll). Optional `label?: string` prop renders the pinned left badge (`"Currently watching →"` for `8:1829`, fed by `siteSettings.currentlyWatching[]` on `Home` and `News Story`); omitting `label` renders the repeating phrase band (`8:2149` on secondary pages). |
 | `sections/Footer.astro` | `8:2083` (`footer`) | `sections/Footer.astro` | **Refactor.** Expand to V2 3-column nav (*About Us*, *Get Involved*, *For Members*) + social icons + 4 utility page links (`Privacy`, `Terms`, `Donor Policy`, `Accessibility`) + preserved `/es/` switch & Studio `Edit` link + 501(c)(3)/(c)(4) disclosure rich text. Gate surface assignment (`strong` notched vs `inverse`) and copyright entity (`Rebuild` vs `Organizing Resilience`) on Nov 23 comps. |
 
@@ -157,15 +157,16 @@ Structural values such as slugs, references, and stream keys are not translated.
   and default signup copy live in `siteSettings`; only layout and the brand
   lockup live in code.
 - **Singleton documents:** `siteSettings`, `homePage`,
-  `resourcesPage`, `membershipHubPage`, `getInvolvedPage`, and `newsroomPage`
+  `resourcesPage`, `membershipHubPage`, `getInvolvedPage`, `newsroomPage`,
+  `rebuildUsPage`, and `donatePage`
   each use a fixed document ID matching its `_type`. Add Studio entries with
   `S.document().schemaType(type).documentId(type)` and query by `_id`, never an
   unordered `[0]`. Migrate `resourcesPage` to this convention and remove
   duplicate/stale page documents only after the §5.3 backup and verification.
 - **Collections:** `partner`, `newsArticle`, `resourceGuide`,
   `resourceVideo`, `sharePage`, and `utilityPage` use normal document lists.
-  `utilityPage.slug` is required, unique, and restricted to `privacy`, `terms`,
-  `donor-policy`, and `accessibility`.
+  `utilityPage.slug` is required and unique per parent. Root slugs are `privacy`,
+  `terms`, `donor-policy`, and `accessibility`; only `privacy` can have parent `rebuild-us`.
 - **Shared signup defaults:** `siteSettings` supplies editable default signup
   copy and uses the existing `getInvolvedFormSrc`. Page-level signup fields
   override those defaults. Utility pages use the defaults; News Stories inherit
@@ -184,18 +185,20 @@ Structural values such as slugs, references, and stream keys are not translated.
 | `sharePage` | **Unchanged** | Unlisted PDF share pages at `/share/[slug]` (ADR-0011; 7 live docs). Keep them out of the sitemap. |
 | `partner` | **New** | `name`, `logo`, `location`, `category`, `categoryEs`, `locationEs`, `url?`, `order`. Category starts as a required string and can gain a locked options list after final copy without changing stored values. Carousel logo accessibility is set by its visible name or meaningful alt; partner documents remain available. |
 | `newsArticle` | **New** | `title`, `slug`, `stream` (`latest` / `press`), `category`, `publishedAt`, `author?`, `heroImage` (`editorialImage`), `externalUrl`, `body` (`articleRichText`), `seo`, plus `titleEs`, `categoryEs`, `bodyEs`. Latest requires a unique slug other than `archive`, `body`, and `heroImage`; Press requires `externalUrl` and does not generate a story route. All cards require title, category, date, and hero image. |
-| `utilityPage` | **New** (replaces `privacyPage`) | `navigationLabel`, `title`, `slug`, `heroSubcopy`, `taglineMarquee`, `intro`, `sections[]` (`heading`, `body`, `headingEs`, `bodyEs`), `contactHeading`, `contactBody`, optional contact `linkCta`, `bottomImage`, `seo`, plus parallel `*Es` content fields. Footer labels use `navigationLabel`, avoiding shortened-label/full-title drift. Migrate live `privacyPage` per §7 #9 before retiring it. |
+| `utilityPage` | **New** (replaces `privacyPage`) | `navigationLabel`, `title`, `slug`, `parent`, `heroCta`, `heroSubcopy`, `taglineMarquee`, `intro`, `sections[]` (`heading`, `body`, `headingEs`, `bodyEs`), `contactHeading`, `contactBody`, optional contact `linkCta`, `bottomImage`, `seo`, plus parallel `*Es` content fields. Footer labels use `navigationLabel`, avoiding shortened-label/full-title drift. Migrate live `privacyPage` per §7 #9 before retiring it. |
 
 ### 5.2 Singletons
 
 | Schema Type | Status | Notes |
 | --- | --- | --- |
-| `siteSettings` | **Extend** | Keep existing announcement, ST embed URLs, Fundraise Up IDs, and social URLs. Add `donateCampaignId`, `currentlyWatching[]` (`text`, `textEs`, `url?`), `xUrl?`, `footerLegalDisclosure(+Es)`, `defaultSignupHeading(+Es)`, `defaultSignupSubcopy(+Es)`, and editable EN/ES UI strings for nav, footer, pagination, sharing, and donation controls. |
+| `siteSettings` | **Extend** | Keep existing announcement, ST embed URLs, Fundraise Up IDs, and social URLs. Add `donateCampaignId`, `rebuildUsCampaignId`, the Rebuild Us and Association nav/footer labels, `footerCopyright`, `currentlyWatching[]` (`text`, `textEs`, `url?`), `xUrl?`, `footerLegalDisclosure(+Es)`, `defaultSignupHeading(+Es)`, `defaultSignupSubcopy(+Es)`, and editable EN/ES UI strings for nav, footer, pagination, sharing, and donation controls. |
 | `homePage` | **New** (replaces `splashPage`) | `heroSlides[]`, `headlineStatement`, `headlineSupport`, `photoCardsSection` (three cards), `resourcesHeading`, `resourcesIntro`, `featuredGuides[]->`, `midImage`, `surfaceCardsSection` (three cards), signup overrides, `seo`, parallel `*Es` content. Preserve reusable splash copy and guide references at cutover. |
 | `resourcesPage` | **Extend** | Preserve all current populated fields, including `title`, `visible`, `heroHeadline`, `heroSubcopy`, `writtenGuidesHeading`, `writtenGuidesSubcopy`, `videoLibraryHeading`, `newsletterCopy`, `newsletterFinePrint`, and their `*Es` fields. Add `taglineMarquee(+Es)`, `bottomImage`, and `seo`; retire `visible` only in a separate cleanup after cutover. |
 | `membershipHubPage` | **New** | `heroHeadline`, `heroSubcopy`, `taglineMarquee`, `cardsHeading`, `hubCards[3]` (`icon`, `title`, `titleEs`, `url`), `bottomImage`, optional signup overrides, `seo`, plus parallel `*Es` content fields. All three cards are external links, never popups. |
-| `getInvolvedPage` | **New** | Top image, tagline, hero, three jump cards (`#membership`, `#volunteer`, `#donate`), Membership and Volunteer lockups with optional forms, Donate lockup with optional image and direct checkout CTA, signup overrides, `seo`, parallel `*Es` fields. |
+| `getInvolvedPage` | **New** | Top image, tagline, hero, three jump cards (`#membership`, `#volunteer`, `#donate`), Membership and Volunteer lockups with optional forms, Donate lockup with optional image and a link to `/donate`, signup overrides, `seo`, parallel `*Es` fields. |
 | `newsroomPage` | **New** | Hero, tagline, `latestHeading`, `pressHeading`, archive labels/headline/subcopy, bottom image, signup overrides inherited by Archive/Story, `seo`, `archiveSeo`, parallel `*Es` fields. |
+| `rebuildUsPage` | **New** | Hero slides, highlights and marquees, photo carousel, three image-text pillars, partner logo carousel, testimonials, support and policy lockups, signup overrides, and required SEO. |
+| `donatePage` | **New** | Hero and headlines, two entity cards, four ways-to-give lockups, closures, signup overrides, and required SEO. |
 | `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`, `splashPage` | **Retire after cutover** | Remove the five hidden stubs and `splashPage` only through the §5.3 sequence. Removing a schema does not delete its dataset documents; clean up seed definitions and old documents explicitly. |
 
 ### 5.3 Shared Field Shapes and Migration Gate
@@ -208,6 +211,9 @@ Structural values such as slugs, references, and stream keys are not translated.
 | `surfaceCard` | `title`, `titleEs`, `body`, `bodyEs`, `surface` (`white` / `yellow` / `sage` / `orange`), optional `linkCta`. |
 | `photoCard` | `title`, `titleEs`, `image` (`editorialImage`), `linkCta`. |
 | `lockup48` | `heading`, `headingEs`, `body`, `bodyEs`, `headingSize` (`h2` / `h3`), `bodyScale` (`lead` / `body`), optional `linkCta`. |
+| `imageText` | Editorial image and paired heading/body. |
+| `testimonial` | Paired quote and role, name, organization, and editorial image. |
+| `donateCard` | Paired title, note, and CTA label; entity `association` or `rebuild-us`. |
 | `formConfig` | `heading`, `headingEs`, `subcopy`, `subcopyEs`, `formSrc`, optional `fundraiseUpCampaignId`; `formSrc` must be an approved Solidarity Tech `/embed` URL. |
 | `seo` | Required `metaTitle` and `metaDescription`, optional `metaTitleEs`, `metaDescriptionEs`, and `socialImage`. Social image falls back to the page/story hero. |
 

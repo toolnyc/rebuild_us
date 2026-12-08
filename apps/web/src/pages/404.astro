@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/sections/Footer.astro';
 import Button from '../components/Button.astro';
-import { getSite } from '../lib/v2';
+import { getSite, localePath } from '../lib/v2';
+import { pages } from '../lib/site-map';
 const { settings, utility } = await getSite("en");
 
 // Vercel serves this single page for every unmatched path, including /es/*,
@@ -14,7 +15,7 @@ const { settings, utility } = await getSite("en");
 <BaseLayout title="Page not found — Rebuild" canonicalUrl={false}>
   <div class="flex min-h-screen flex-col">
   <div class="sticky top-0 z-50">
-    <Nav settings={settings} route="/" />
+    <Nav settings={settings} />
   </div>
   <main id="main" class="flex flex-1 flex-col justify-center">
   <Section block="not-found" pad="loose">
@@ -26,14 +27,14 @@ const { settings, utility } = await getSite("en");
       always head back to where you started.
     </p>
     <div class="mt-10 flex flex-wrap gap-4">
-      <Button href="/" variant="primary" size="lg">Back to home</Button>
-      <Button href="/resources" variant="outline" size="lg">Browse resources</Button>
+      <Button href={pages.home.path} variant="primary" size="lg">Back to home</Button>
+      <Button href={pages.resources.path} variant="outline" size="lg">Browse resources</Button>
     </div>
     <p class="ty-caption mt-10 text-fg-muted" lang="es">
-      ¿Buscas la versión en español? <a href="/es/" class="link-main">Ir al inicio</a>
+      ¿Buscas la versión en español? <a href={localePath(pages.home.path, "es")} class="link-main">Ir al inicio</a>
     </p>
   </Section>
   </main>
-  <Footer settings={settings} utility={utility} route="/" />
+  <Footer settings={settings} utility={utility} route={pages.home.path} />
   </div>
 </BaseLayout>

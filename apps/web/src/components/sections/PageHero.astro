@@ -13,7 +13,7 @@ const columns = hasAside ? spans.heroAside : spans.hero;
   <Grid class="items-end">
     <div class={columns[0]}>
       <h1 class="ty-h1">{title}</h1>
-      {subcopy && <p class="ty-lead mt-6">{subcopy}</p>}
+      {subcopy && <p class="ty-lead mt-6 whitespace-pre-line">{subcopy}</p>}
     </div>
     {hasAside && <div class={columns[1]}><slot name="aside" /></div>}
   </Grid>

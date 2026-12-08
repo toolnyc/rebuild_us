@@ -204,3 +204,72 @@ export const newsroomPage = defineType({
   ],
   preview: { prepare: () => ({ title: "Newsroom" }) },
 });
+
+export const rebuildUsPage = defineType({
+  name: "rebuildUsPage",
+  title: "Rebuild Us",
+  type: "document",
+  groups: contentGroups,
+  fields: [
+    defineField({ name: "heroSlides", title: "Hero slides", type: "array", of: [{ type: "heroSlide" }], validation: (r) => r.required().min(1) }),
+    ...textPair("taglineMarquee", "Tagline marquee"),
+    defineField({ name: "introHeadline", title: "Intro headline", type: "headlineSection" }),
+    defineField({ name: "photoCarousel", title: "Photo carousel", type: "array", of: [{ type: "editorialImage" }], validation: (r) => r.min(3) }),
+    ...textPair("pillarsMarquee", "Pillars marquee"),
+    defineField({ name: "pillars", title: "Pillars", type: "array", of: [{ type: "imageText" }], validation: (r) => r.length(3) }),
+    midImageField(),
+    defineField({ name: "partnersHeadline", title: "Partners headline", type: "headlineSection" }),
+    sectionObject("partnersCarousel", "Partners carousel", [
+      ...textPair("heading", "Heading"),
+      ...textPair("intro", "Intro", "text"),
+      refList("partners", "Partners", "partner"),
+    ]),
+    defineField({ name: "partnersLockup", title: "Partners lockup", type: "lockup48" }),
+    ...textPair("testimonialsMarquee", "Testimonials marquee"),
+    defineField({ name: "testimonials", title: "Testimonials", type: "array", of: [{ type: "testimonial" }] }),
+    defineField({ name: "supportLockup", title: "Support lockup", type: "lockup48" }),
+    ...textPair("policiesMarquee", "Policies marquee"),
+    defineField({ name: "policiesHeadline", title: "Policies headline", type: "headlineSection" }),
+    defineField({ name: "disclosuresLockup", title: "Disclosures lockup", type: "lockup48" }),
+    defineField({ name: "privacyLockup", title: "Privacy lockup", type: "lockup48" }),
+    bottomImageField(),
+    ...signupOverrides(),
+    seoField(),
+  ],
+  preview: { prepare: () => ({ title: "Rebuild Us" }) },
+});
+
+export const donatePage = defineType({
+  name: "donatePage",
+  title: "Donate",
+  type: "document",
+  groups: contentGroups,
+  fields: [
+    ...textPair("heroHeadline", "Hero headline", "string", true),
+    ...textPair("heroSubcopy", "Hero subcopy", "text", true),
+    ...textPair("taglineMarquee", "Tagline marquee"),
+    defineField({ name: "introHeadline", title: "Intro headline", type: "headlineSection" }),
+    sectionObject("donateCards", "Donate cards", [
+      ...textPair("heading", "Heading"),
+      ...textPair("intro", "Intro", "text"),
+      defineField({
+        name: "cards", title: "Cards", type: "array", of: [{ type: "donateCard" }],
+        validation: (r) => r.required().length(2).custom((cards) => {
+          if (!cards || cards.length !== 2) return true;
+          const entities = cards.map((card) => (card as { entity?: string }).entity);
+          return (entities.includes("association") && entities.includes("rebuild-us")) || "Add one card for each entity";
+        }),
+      }),
+    ]),
+    ...textPair("waysMarquee", "Ways to give marquee"),
+    defineField({ name: "waysToGive", title: "Ways to give", type: "array", of: [{ type: "lockup48" }], validation: (r) => r.length(4) }),
+    midImageField(),
+    defineField({ name: "closingHeadline", title: "Closing headline", type: "headlineSection" }),
+    defineField({ name: "disclosuresLockup", title: "Disclosures lockup", type: "lockup48" }),
+    defineField({ name: "contactLockup", title: "Contact lockup", type: "lockup48" }),
+    bottomImageField(),
+    ...signupOverrides(),
+    seoField(),
+  ],
+  preview: { prepare: () => ({ title: "Donate" }) },
+});

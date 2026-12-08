@@ -1,5 +1,7 @@
 ---
 import PageShell from "../layout/PageShell.astro";
+import Button from "../Button.astro";
+import { internalLink } from "../../lib/v2";
 import PageHero from "../sections/PageHero.astro";
 import Marquee from "../sections/Marquee.astro";
 import Lockup48 from "../sections/Lockup48.astro";
@@ -9,14 +11,18 @@ import { pageTitle, tagline, utilityContact, utilityFor, utilityProse, type Page
 
 const { site, route, locale } = Astro.props;
 const utility = utilityFor(site, route);
+const cta = utility?.heroCta;
+const hero = { title: pageTitle(site, route), subcopy: utility?.heroSubcopy };
 const { body, sections } = utilityProse(site, route);
 ---
 <PageShell {...Astro.props}>
-  <PageHero title={pageTitle(site, route)} subcopy={utility?.heroSubcopy} />
+  {cta ? <PageHero {...hero}>
+    <Button slot="aside" href={internalLink(cta.url, locale)}>{cta.label}</Button>
+  </PageHero> : <PageHero {...hero} />}
   <Marquee items={tagline(utility?.taglineMarquee)} />
   <ProseSection block="prose" body={body} locale={locale}>
     {sections?.map((section) => <Lockup48 {...section} compact locale={locale} />)}
   </ProseSection>
-  <Lockup48 {...utilityContact(site, route)} locale={locale} />
+  <Lockup48 {...utilityContact(site, route)} headingSize="h3" bodyScale="lead" locale={locale} />
   <FullBleedImage image={utility?.bottomImage} />
 </PageShell>
