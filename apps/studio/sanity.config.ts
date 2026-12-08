@@ -64,7 +64,6 @@ export default defineConfig({
                 S.list()
                   .title("Legacy (retiring after cutover)")
                   .items([
-                    S.documentTypeListItem("splashPage").title("Splash Page"),
                     S.documentTypeListItem("privacyPage").title("Privacy"),
                     S.documentTypeListItem("aboutPage").title("About"),
                     S.documentTypeListItem("newsPage").title("News"),

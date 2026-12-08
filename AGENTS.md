@@ -18,11 +18,11 @@ The wireframes are grayscale and define layout and draft copy only. Visual styli
 
 ## Stack
 
-- **Frontend:** Astro `output: 'static'` with the Vercel adapter, Tailwind CSS v4 with brand design tokens (`docs/design-system.md`)
+- **Frontend:** Astro `output: 'static'` with the Vercel adapter, Tailwind CSS v4 with brand design tokens (`docs/design-system.md`), GSAP for entrance motion, and Lenis for smooth scrolling
 - **CMS:** Sanity (Studio on Sanity hosting); document types in use — `siteSettings`, `homePage`, `resourcesPage`, `membershipHubPage`, `getInvolvedPage`, `newsroomPage`, `rebuildUsPage`, `donatePage`, `utilityPage`, `newsArticle`, `partner`, `resourceGuide`, `resourceVideo`, `sharePage` (unlisted PDF pages at `/share/<slug>`, ADR-0011). Five placeholder page singletons from the earlier IA also exist, hidden and unrendered: `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`. Spanish is editor-managed via parallel `*Es` fields (ADR-0008)
 - **Structure:** pnpm-workspace monorepo (`apps/web`, `apps/studio`)
 - **Hosting:** Vercel, rebuilt on publish via Sanity webhook → Vercel deploy hook; canonical origin is `https://www.rebuild.us` (ADR-0010). A push to `main` deploys to production
-- **Integrations:** Solidarity Tech (`act.rebuild.us`) — founding-member signup and get-involved form embeds, whose URLs are set in `siteSettings`, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
+- **Integrations:** Solidarity Tech (`act.rebuild.us`) — general signup and Get Involved form embeds, whose URLs are set in `siteSettings` or page form blocks, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
 - **Tooling:** TypeScript strict; Prettier is installed in `apps/web` but has no config file and is not enforced; there is no ESLint and no CI. Tests are `node --test` files run by `pnpm --filter web test`
 
 See `docs/adr/0001-stack.md` and the other ADRs in `docs/adr/` for the decisions behind this. There is no backend, auth, or database.

@@ -18,8 +18,8 @@ The canonical long name of the Association. The wordmark uses the short name “
 The 501(c)(4) social welfare organization, one of two legal entities on the site. It focuses on survivor membership, community, and advocacy. Its canonical name is **Rebuild: The National Disaster Survivors Association**.
 _Avoid_: charity, fund (when describing the org itself)
 
-**Founding member**:
-A disaster survivor who joins the association during its founding phase ("Become a Founding Member"). Gets early access to trainings, member calls, legislative updates, and resources. The Phase 1 splash page targets 500 founding members via a Solidarity Tech signup form.
+**Founding member** (splash-era term):
+A disaster survivor who signed up for early access to trainings, member calls, legislative updates, and resources during Phase 1. V2 retires that signup flow (ADR-0016).
 **Resource**:
 Content that helps people prepare for and respond to a disaster and navigate recovery. The umbrella term is realized as two Sanity document types (see ADR-0003):
 
@@ -48,11 +48,11 @@ The shared destination at `/donate` where donors choose an entity and learn abou
 The public Sanity dataset used by the V2 review build and the branch-specific Vercel Preview. It contains the seeded wireframe copy and a copy of existing content; it never publishes to production.
 
 **Solidarity Tech**:
-The CRM and form platform used by rebuild.us. The Solidarity Tech instance is hosted at `act.rebuild.us`. It provides iframe embeds for the founding-member signup and Get Involved forms. On submission it dispatches `st:embed:submitted` on the originating iframe. The event bubbles to the form wrapper, which handles any Fundraise Up handoff (see ADR-0005). UTM parameters on inbound links are persisted and forwarded into form submissions for campaign attribution (see ADR-0009).
+The CRM and form platform used by rebuild.us. The Solidarity Tech instance is hosted at `act.rebuild.us`. It provides iframe embeds for general signup and Get Involved forms. On submission it dispatches `st:embed:submitted` on the originating iframe. The event bubbles to the form wrapper, which handles any Fundraise Up handoff (see ADR-0005). UTM parameters on inbound links are persisted and forwarded into form submissions for campaign attribution (see ADR-0009).
 _Avoid_: "Action Network" as a synonym — these are two distinct platforms.
 
 **Fundraise Up**:
-The payment processing platform used for donations. Integrated via an org-specific async `<script>` in `<head>` (account `AEFYDEJU`). In Phase 1 the Checkout Modal is opened programmatically via `FundraiseUp.openCheckout(campaignId, options)` after the Solidarity Tech founding-member form submits, creating a capture-then-pay flow. Campaign ID `FUNKBGQPBRY` is the founding-member campaign; the `c4` code is its reporting label in event payloads only.
+The payment processing platform used for donations. Integrated via an org-specific async `<script>` in `<head>` (account `AEFYDEJU`). In Phase 1 the Checkout Modal is opened programmatically via `FundraiseUp.openCheckout(campaignId, options)` after the Solidarity Tech founding-member form submits, creating a capture-then-pay flow. V2 retires the dedicated flow but keeps the generic form-to-checkout hook for configured forms (ADR-0016).
 
 **Phase 1 / splash**:
 The static splash site live at `www.rebuild.us` since launch: a single long-scroll home page with the Solidarity Tech founding-member form embed, plus Resources, Privacy, and share pages. No user auth or backend. The **full site** replaces its home page.
@@ -91,7 +91,7 @@ helper in `apps/web/src/lib/i18n.ts`). There is no build-time translation pipeli
 
 ## Relationships
 
-- The **Association** has many **Founding members**.
+- The **Association** has many **Members**.
 - A **News article** belongs to one **stream** and carries one **category**.
 - **Rebuild Us** funds **Partners**, featured in its logo carousel.
 - The **Newsroom** groups **News articles** by **stream**; Latest items have a News Story page and appear in the News Archive, while Press items link to their outside source.

@@ -1,7 +1,9 @@
 # V2 content cutover
 
-The worktree does not deploy Studio or write to production. Keep the live legacy
-documents and the Studio legacy desk group until the cutover is verified.
+The worktree does not deploy Studio or write to production. Keep the live legacy documents and the remaining Studio legacy desk entries
+until the cutover is verified. V2 already removes the `splashPage` schema and
+desk entry. The stored document stays available to the dry run and is not
+deleted until separately approved.
 
 1. Export the entire selected Sanity dataset with assets to a timestamped file
    outside Git. Confirm the archive contains the expected documents and assets
@@ -19,8 +21,8 @@ documents and the Studio legacy desk group until the cutover is verified.
 4. Deploy Studio, verify the replacement documents, and run the web checks on a
    preview with representative content. Confirm the routes, SEO, and forms
    before publishing the approved cutover.
-5. After verification, retire the old desk and schema entries and seed
-   definitions. Delete legacy documents only after separate approval and
+5. After verification, retire any remaining legacy desk entries, schemas, and
+   seed definitions. Delete legacy documents only after separate approval and
    verification. Never run the seed script against production.
 
 ## Staging workflow
@@ -64,6 +66,10 @@ and editorial placeholders, including photos, press URLs, and Membership Hub URL
 9. Terms date 2026 and the copyright line “© Organizing Resilience, 2026.”
 10. Spanish translation of all new copy before launch.
 11. Exact names and roles of Organizing Resilience and Assets Under Movement: check payee, brokerage account holder, and copyright holder.
+12. Final Membership form embed. V2 staging uses the general signup form until the final URL is supplied.
+13. Launch announcement text in English and Spanish. Staging falls back to English until the Spanish fields are supplied.
+14. Create and verify `homePage` before V2 deploys. With no Home document, the Home template has only the fallback hero titled “Rebuild”; it never reads `splashPage`.
+15. Supply the nine partner logos, three Membership Hub icons, and the approved testimonial portrait.
 
 ## Rollback
 
@@ -79,14 +85,19 @@ publish-triggered deploys. Review this procedure before any production write.
 
 ## Orphaned siteSettings values
 
-These five legacy Spanish strings may still have values in production, although
-nothing reads them and they are no longer in the V2 schema:
+These legacy fields may still have values in production, although nothing reads
+them and they are no longer in the V2 schema:
 
 - `statsFoundingEs`
 - `statsNetworkEs`
 - `statsSurvivorsEs`
 - `statsNetworkValueEs`
 - `statsSurvivorsValueEs`
+- `joinDestination`
+- `resourcesDestination`
+- `foundingMemberFormSrc`
+- `fundraiseUpCampaignId`
+- `navJoinEs`
 
 At cutover, after the full backup and explicit production-write approval, unset
 these fields on the affected `siteSettings` documents (including drafts if

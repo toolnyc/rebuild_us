@@ -191,15 +191,16 @@ Structural values such as slugs, references, and stream keys are not translated.
 
 | Schema Type | Status | Notes |
 | --- | --- | --- |
-| `siteSettings` | **Extend** | Keep existing announcement, ST embed URLs, Fundraise Up IDs, and social URLs. Add `donateCampaignId`, `rebuildUsCampaignId`, the Rebuild Us and Association nav/footer labels, `footerCopyright`, `currentlyWatching[]` (`text`, `textEs`, `url?`), `xUrl?`, `footerLegalDisclosure(+Es)`, `defaultSignupHeading(+Es)`, `defaultSignupSubcopy(+Es)`, and editable EN/ES UI strings for nav, footer, pagination, sharing, and donation controls. |
-| `homePage` | **New** (replaces `splashPage`) | `heroSlides[]`, `headlineStatement`, `headlineSupport`, `photoCardsSection` (three cards), `resourcesHeading`, `resourcesIntro`, `featuredGuides[]->`, `midImage`, `surfaceCardsSection` (three cards), signup overrides, `seo`, parallel `*Es` content. Preserve reusable splash copy and guide references at cutover. |
+| `siteSettings` | **Extend** | Keep the generic announcement, general signup embed, and social URLs. Retire the founding-era settings (ADR-0016). Add `donateCampaignId`, `rebuildUsCampaignId`, the Rebuild Us and Association nav/footer labels, `footerCopyright`, `currentlyWatching[]` (`text`, `textEs`, `url?`), `xUrl?`, `footerLegalDisclosure(+Es)`, `defaultSignupHeading(+Es)`, `defaultSignupSubcopy(+Es)`, and editable EN/ES UI strings for nav, footer, pagination, sharing, and donation controls. |
+| `homePage` | **New** (replaces `splashPage`, whose schema is removed) | `heroSlides[]`, `headlineStatement`, `headlineSupport`, `photoCardsSection` (three cards), `resourcesHeading`, `resourcesIntro`, `featuredGuides[]->`, `midImage`, `surfaceCardsSection` (three cards), signup overrides, `seo`, parallel `*Es` content. Preserve reusable splash copy and guide references at cutover. |
 | `resourcesPage` | **Extend** | Preserve all current populated fields, including `title`, `visible`, `heroHeadline`, `heroSubcopy`, `writtenGuidesHeading`, `writtenGuidesSubcopy`, `videoLibraryHeading`, `newsletterCopy`, `newsletterFinePrint`, and their `*Es` fields. Add `taglineMarquee(+Es)`, `bottomImage`, and `seo`; retire `visible` only in a separate cleanup after cutover. |
 | `membershipHubPage` | **New** | `heroHeadline`, `heroSubcopy`, `taglineMarquee`, `cardsHeading`, `hubCards[3]` (`icon`, `title`, `titleEs`, `url`), `bottomImage`, optional signup overrides, `seo`, plus parallel `*Es` content fields. All three cards are external links, never popups. |
 | `getInvolvedPage` | **New** | Top image, tagline, hero, three jump cards (`#membership`, `#volunteer`, `#donate`), Membership and Volunteer lockups with optional forms, Donate lockup with optional image and a link to `/donate`, signup overrides, `seo`, parallel `*Es` fields. |
 | `newsroomPage` | **New** | Hero, tagline, `latestHeading`, `pressHeading`, archive labels/headline/subcopy, bottom image, signup overrides inherited by Archive/Story, `seo`, `archiveSeo`, parallel `*Es` fields. |
 | `rebuildUsPage` | **New** | Hero slides, highlights and marquees, photo carousel, three image-text pillars, partner logo carousel, testimonials, support and policy lockups, signup overrides, and required SEO. |
 | `donatePage` | **New** | Hero and headlines, two entity cards, four ways-to-give lockups, closures, signup overrides, and required SEO. |
-| `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`, `splashPage` | **Retire after cutover** | Remove the five hidden stubs and `splashPage` only through the §5.3 sequence. Removing a schema does not delete its dataset documents; clean up seed definitions and old documents explicitly. |
+| `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage` | **Retire after cutover** | Leave the five hidden stubs in place until the §5.3 sequence. |
+| `splashPage` | **Schema removed** | The web fallback, schema, desk entry, and seed definition are removed (ADR-0016). Keep the stored document for the cutover dry run until deletion is approved. |
 
 ### 5.3 Shared Field Shapes and Migration Gate
 
@@ -228,8 +229,8 @@ coding may proceed in parallel.
    languages, valid references/actions, and a reviewed rollback procedure.
 4. Create and verify replacement documents, then switch web queries and run the
    §6.4 checks.
-5. Remove retired desk/schema/seed entries, delete retired dataset documents only
-   after verification, and redeploy Studio.
+5. Remove remaining retired desk/schema/seed entries, delete retired dataset
+   documents only after verification and approval, and redeploy Studio.
 
 ---
 

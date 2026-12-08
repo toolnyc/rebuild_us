@@ -1,6 +1,5 @@
 import { siteSettings } from "./siteSettings";
 import {
-  splashPage,
   privacyPage,
   aboutPage,
   newsPage,
@@ -45,7 +44,6 @@ import {
 export const schemaTypes = [
   // Legacy: kept until the gated cutover (see docs/v2-standardization-diff.md §5.3)
   siteSettings,
-  splashPage,
   privacyPage,
   aboutPage,
   newsPage,

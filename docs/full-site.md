@@ -84,6 +84,13 @@ See [the cutover runbook](./v2-cutover.md) for staging, the content marker gate,
 and production sign-off. The [copy notes](./v2-copy-changes.md) record the
 departures from the wireframes. Production remains read-only during preview.
 
+## Resolved external questions
+
+1. Retire the founding flow and splash fallback from web and Studio. Keep the generic announcement bar and checkout hook.
+2. Use the general Solidarity Tech signup embed for Get Involved Membership until the final form URL is supplied.
+
+See [ADR-0016](./adr/0016-retire-founding-flow-and-splash-fallback.md).
+
 ## Client confirmations (Spec 3 §12)
 
 1. One Donor Policy & Disclosures page for both entities.

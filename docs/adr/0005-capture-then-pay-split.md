@@ -1,6 +1,6 @@
 # 0005 - Capture-then-pay split: Solidarity Tech → Fundraise Up
 
-- Status: Accepted
+- Status: Accepted for the generic hook; the founding-member flow was retired in V2 by [ADR-0016](./0016-retire-founding-flow-and-splash-fallback.md).
 - Date: 2026-07-15
 
 ## Context

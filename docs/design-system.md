@@ -174,7 +174,9 @@ utilities. Nested cards, image wells, video facades and nav dropdowns declare
 | `--color-line-strong` | `--surface-line-strong` |
 | `--color-action` / `--color-action-fg` | `--action-bg` / `--action-fg` |
 | `--color-action-alt` / `--color-action-alt-fg` | `--action-alt-bg` / `--action-alt-fg` |
-| `--color-highlight` / `--color-highlight-fg` | `--highlight-bg` / `--highlight-fg` |
+| `--color-action-invert` | `--action-invert-bg` |
+| `--color-highlight` / `--color-highlight-fg` | `--action-invert-bg` | paper |
+| `--highlight-bg` / `--highlight-fg` |
 | `--color-scrim` / `--color-veil` | `--scrim` / `--veil` |
 
 Root values are shared across all surfaces:
@@ -280,6 +282,7 @@ a color class.
   --color-action-fg: var(--action-fg);
   --color-action-alt: var(--action-alt-bg);
   --color-action-alt-fg: var(--action-alt-fg);
+  --color-action-invert: var(--action-invert-bg);
   --color-highlight: var(--highlight-bg);
   --color-highlight-fg: var(--highlight-fg);
   --color-scrim: var(--scrim);
@@ -312,7 +315,7 @@ Keep `rounded-[var(--radius)]`, `rounded-full` and `rounded-none` only.
 | `CompactCard.astro` | `base`; `border-line hover:border-line-strong`; `text-fg-muted` |
 | `RichTextImage.astro`, `GroupedCardGrid.astro`, `pages/404.astro` | `text-fg-muted` |
 | `DocumentIcon.astro` | `--doc-accent-<section>`, `--surface-bg`, `--doc-rule` |
-| `Button.astro` | `primary`: `bg-action text-action-fg`; `outline`: `border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg`; `secondary`: `bg-action-alt text-action-alt-fg` |
+| `Button.astro` | Primary and secondary reverse fill and text using `bg-action-invert`; outline fills with ink. All retain their border. |
 
 ---
 
@@ -325,11 +328,13 @@ Page blocks compose canonical primitives without ad hoc color choices.
 `rounded-[var(--radius)]`, Basis Grotesque Pro Bold. Sizes remain `sm`, `base`,
 and `lg`. Exactly one action: a link or a Fundraise Up checkout button.
 
-| Variant | Fill | Border | Text |
+| Variant | Rest fill / text | Hover and focus-visible fill / text | Border |
 | --- | --- | --- | --- |
-| `primary` | `--action-bg` | none | `--action-fg` |
-| `outline` | transparent; hover `--action-alt-bg` | `--surface-fg` | `--surface-fg`; hover `--action-alt-fg` |
-| `secondary` | `--action-alt-bg` | none | `--action-alt-fg` |
+| `primary` | orange / paper | paper / orange | orange |
+| `outline` | transparent / surface foreground | ink / paper | surface foreground |
+| `secondary` | ink / paper | paper / ink | ink |
+
+All variants have equal height at a given size. Only colors transition, over 200ms.
 
 ### Card
 
@@ -353,15 +358,18 @@ Headings stand bare, without numbered kickers.
 
 - **Logo** preserves the hardcoded `REBUILD★` association lockup.
 - **Nav** uses `base` and `border-line`. Its dropdown also declares a surface.
-  Language switch and Donate behavior remain unchanged.
-- **Footer** uses `strong`, `border-line`, and `shape-notch`. Link columns, legal
-  disclosure, locale switch and Studio Edit link retain their behavior.
+  Get Help opens on desktop hover or with the keyboard, and on tap in the
+  mobile menu. The chevron rotates 180° and the panel fades in over 200ms;
+  neither transitions with reduced motion. Without JavaScript, desktop uses
+  hover/focus and the mobile links remain visible.
+- **Footer** uses `strong`, `border-line`, and `shape-notch`. It overlaps the
+  preceding block by `--notch-h` (24px), so the cutout shows that block's surface.
 
 ### Guide section and card
 
 `GroupedCardGrid.astro` groups guides in order Disaster Tipsheets → FEMA &
 Government → For Survivors → Insurance. Each guide uses a `CompactCard` anchor
-to its PDF, a Document icon and bold body title. No separate Download link.
+to its PDF in a new tab, a Document icon and bold body title. No separate Download link.
 Missing files produce a dimmed, inert card.
 
 ### Document icon
@@ -376,6 +384,22 @@ its section accent, and simulated text lines use `--doc-rule`.
 | `fema-government` | `--doc-accent-fema-government` |
 | `insurance` | `--doc-accent-insurance` |
 
+### Motion
+
+- Fade-up starts at 20px down and zero opacity. It runs for 0.9s with
+  `power2.out` once the top reaches 95% of the viewport. Card groups stagger by
+  0.1s from the same trigger point.
+- Hero cascade runs on load: heading 1.1s after a 0.2s delay; copy delay 0.5s;
+  buttons delay 0.35s, duration 0.6s, stagger 0.08s, with inline styles cleared at
+  1.5s; image delay 0.35s. Only the first slide animates.
+- Lenis uses `lerp: 0.12`, driven by the GSAP ticker with `lagSmoothing(0)`.
+  Lenis updates ScrollTrigger when scrolling. Same-page anchor navigation
+  offsets the sticky header by 16px. Fine pointers with hover have no vertical
+  scroll bounce; touch keeps native overscroll.
+- Reduced motion and no JavaScript leave content visible and scrolling native.
+  Announcement, nav, marquees, carousel tracks, form iframes, and footer do not
+  animate.
+
 ### Decorative patterns
 
 Section bands are named surfaces. The existing footer polygon is stored as
@@ -387,7 +411,7 @@ textures, if used, remain assets applied through semantic fills.
 
 ## 7. Solidarity Tech form parity
 
-The two ST forms (`act.rebuild.us/founding-member/embed`, `/join-form/embed`) are
+The V2 Solidarity Tech forms (currently the general `act.rebuild.us/web/embed`) are
 cross-origin iframes styled from ST's **Website → Settings → Site-wide HTML Head
 Content**. See [`splash/solidarity-tech-form-styling.md`](./splash/solidarity-tech-form-styling.md)
 for the full selector inventory. The paste-ready block
@@ -402,9 +426,8 @@ the last committed version is in git history.
    from a **public, CORS-enabled URL** under a web-font license that permits it.
    Confirm licensing + CORS before shipping — this is the one gate on this change.
 2. **Single light theme.** White `#FFFFFC` surface, `#1C1B19` text, `#6B655C` hints,
-   black-bordered white inputs, orange `#FD683E` primary/focus. **Remove** the dark
-   `:has(.multipage)` founding-form treatment entirely (the new splash renders the
-   donation stepper on a light surface).
+   black-bordered white inputs, orange `#FD683E` primary/focus. Do not add a
+   separate dark form treatment.
 3. **Radius 5px** everywhere (buttons, inputs, cards, step badges), replacing the
    `border-radius: 0 !important` square rule.
 4. New hex values throughout (`--cream`/`--ink`/`--orange` vars in the block update to
@@ -470,7 +493,7 @@ body.embedded-iframe .StripeElement {
 ```
 
 The dark-theme block (everything scoped under `body.embedded-iframe:has(.multipage)`)
-is **deleted**; both forms share the single light treatment above. Re-run the
+is **deleted**; the forms share the single light treatment above. Re-run the
 verification checklist in the HTML file after applying.
 
 Whether the §7 rewrite has been applied on the Solidarity Tech side is not tracked
@@ -482,7 +505,7 @@ in this repo; check the live forms.
 
 The [approved wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094)
 set geometry and block order. Use their measurements, not their grayscale colors
-or placeholder font. See [the block map and page order](./full-site.md#layout-blocks).
+or placeholder font. See [the block map and page order](./full-site.md#block-order).
 
 ### Geometry
 
