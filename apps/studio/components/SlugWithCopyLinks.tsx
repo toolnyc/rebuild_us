@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 import { Button, Card, Flex, Stack, Text, useToast } from "@sanity/ui";
 import { CopyIcon } from "@sanity/icons";
-import { type SlugInputProps } from "sanity";
-
-const ORIGIN = "https://www.rebuild.us";
+import { type SlugInputProps, useDataset } from "sanity";
+import { getStudioTarget } from "../../../scripts/lib/environments.mjs";
 
 export function SlugWithCopyLinks(props: SlugInputProps) {
   const toast = useToast();
   const slug = props.value?.current;
+  const origin = getStudioTarget(useDataset()).shareOrigin;
 
   const copy = useCallback(
     async (url: string, label: string) => {
@@ -30,13 +30,13 @@ export function SlugWithCopyLinks(props: SlugInputProps) {
             icon={CopyIcon}
             mode="ghost"
             text="Copy English link"
-            onClick={() => copy(`${ORIGIN}/share/${slug}`, "English")}
+            onClick={() => copy(`${origin}/share/${slug}`, "English")}
           />
           <Button
             icon={CopyIcon}
             mode="ghost"
             text="Copy Español link"
-            onClick={() => copy(`${ORIGIN}/es/share/${slug}`, "Español")}
+            onClick={() => copy(`${origin}/es/share/${slug}`, "Español")}
           />
         </Flex>
       ) : (

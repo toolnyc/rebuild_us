@@ -1,5 +1,6 @@
 ---
 import { linkAttrs } from "../lib/links";
+import { isIndexable } from "../lib/environment";
 
 interface Props {
   title: string;
@@ -19,6 +20,7 @@ const downloadLabel = lang === "es" ? "Descargar PDF" : "Download PDF";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} — Rebuild</title>
+    {!isIndexable() && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     {
       alternateUrl && (

@@ -1,51 +1,104 @@
 # V2 content cutover
 
-The worktree does not deploy Studio or write to production. Keep the live legacy documents and the remaining Studio legacy desk entries
-until the cutover is verified. V2 already removes the `splashPage` schema and
-desk entry. The stored document stays available to the dry run and is not
-deleted until separately approved.
+This is a **separate production-write/release approval**, not an environment
+setup step. Production stays splash until this runbook is approved and executed.
+See [environments](environments.md) for the coordinated pipeline and rollback.
+Keep legacy documents and remaining legacy desk entries until verification.
+V2 removes the `splashPage` schema/desk entry but retains the stored source for
+the dry run. Deletion requires separate scoped approval.
 
-1. Export the entire selected Sanity dataset with assets to a timestamped file
-   outside Git. Confirm the archive contains the expected documents and assets
-   and verify it can be restored into a separate dataset.
-2. Run `node apps/studio/scripts/v2-migration-dry-run.mjs`. It only reads
-   published Sanity documents and writes a private temporary snapshot, proposed
-   Home and Privacy documents, and a report. It preserves original Privacy
-   indices and checks all non-whitespace source blocks in both languages. It is
-   not a dataset backup or a command to import the proposals.
-3. Review the report and snapshot. Resolve each omission, check for existing
-   targets and validate links, campaign IDs, references, images, and bilingual
-   content, including the approved Privacy Contact Us section. Fill all
-   remaining required fields and track unresolved content/design decisions in
-   Notion. Do not publish partial replacements.
-4. Deploy Studio, verify the replacement documents, and run the web checks on a
-   preview with representative content. Confirm the routes, SEO, and forms
-   before publishing the approved cutover.
-5. After verification, retire any remaining legacy desk entries, schemas, and
-   seed definitions. Delete legacy documents only after separate approval and
-   verification. Never run the seed script against production.
+## Approval and preparation
+
+1. Confirm the environment rollout passed: strict checks on main/staging,
+   staging alias/Studio, and the Actions-controlled splash production handover.
+   Record the current production deployment, Studio revision, affected document
+   IDs/revisions, and staging alias. Review schema/content compatibility with
+   the prior live web and an explicit restoration plan.
+2. Obtain approval for the exact content migration, backup/restore rehearsal,
+   editor pause, and production automation pause. Disable the production
+   Sanity webhook and set `PRODUCTION_DEPLOY_ENABLED=false`; inspect/wait for
+   all in-flight Actions runs and Vercel promotions. The variable alone cannot
+   stop an already admitted deployment. Keep the old production hook revoked
+   after handover.
+3. Export production with assets to a timestamped private archive outside Git.
+   Verify document IDs/counts/revisions, assets, archive integrity, and a restore
+   rehearsal in the approved existing staging destination, only after separately
+   backing up/preserving staging editor work and approving any overwrite.
+   Keep exactly the two persistent datasets. No create/import/restore operation
+   is authorized by the environment implementation or these example read commands.
+4. Run the explicit published-production dry run:
+
+   ```sh
+   SANITY_STUDIO_DATASET=production SANITY_API_TOKEN= \
+     node apps/studio/scripts/v2-migration-dry-run.mjs
+   ```
+
+   It reads published documents and writes a private temporary snapshot,
+   proposed Home/Privacy documents, and a report. It preserves original Privacy
+   indices and all non-whitespace blocks in both languages. It is not a full
+   dataset backup or an import command. Resolve omissions/existing targets and
+   validate links, campaigns, references, images, bilingual text, and the
+   approved Privacy Contact Us section. Track unresolved decisions in Notion.
+5. **Prepare the approved required production documents/content before the
+   release PR can pass.** V2 release checks build V2 against production and
+   run the full marker gate. Staging fixture success cannot replace this.
+   Production publish automation stays paused throughout preparation so it
+   cannot rebuild splash from incompatible intermediate content. Preserve
+   the prior splash's documents/settings and use compatible additive changes;
+   do not deploy V2 Studio early merely to expose fields. The approved migration
+   method, content/schema/web compatibility, and restoration are separate
+   decisions. Do not publish incomplete replacements.
+6. Run published production checks and
+   `node apps/studio/scripts/check-markers.mjs production --redact`.
+   Exit 0 is required, including retained legacy documents. Do not narrow
+   the scan to bypass markers. Approval covers resolving those documents
+   separately, not deleting them automatically.
+
+## First V2 release
+
+1. Create the approved `staging`→`main` release PR. Its fresh production checks
+   and marker gate must pass at the approved staging SHA; never import unreleased
+   staging into main via update-branch to satisfy strict checks.
+2. After approval, merge with a merge commit and matched head SHA:
+
+   ```sh
+   gh pr create --repo toolnyc/rebuild_us --base main --head staging
+   gh pr merge <release-pr-number> --repo toolnyc/rebuild_us --merge \
+     --match-head-commit <approved-staging-sha>
+   ```
+
+3. With separate Studio/web deployment approval, enable and manually run the
+   coordinated main pipeline while normal publish automation remains paused.
+   Prove fresh final production artifact checks, candidate READY, exact
+   matching Studio run/attempt build-info, source/content fences, promotion,
+   all production aliases, and unchanged staging alias.
+4. Open English/Spanish routes, normal/share/404 SEO, resource downloads,
+   campaigns and embedded forms without submitting a form or completing a
+   donation. Verify actual published production content and absence of fixtures/
+   staging values. Report partial Studio/web state on failure.
+5. Only after approval/verification resume editors and the new production
+   webhook. Confirm dispatch acceptance followed by successful Actions/domain
+   verification. Back-sync main into staging via a merge-commit sync PR.
+6. Retire legacy desk entries/schemas/seed definitions only through reviewed
+   follow-up. Delete legacy documents only after scoped approval, backup and
+   intervening-edit preservation. Never seed production.
 
 ## Staging workflow
 
-Use public `staging` for V2 previews; static builds read published content without
-a token. Create/import only with explicit approval. From `apps/studio`:
+Both public datasets already exist. The staging branch starts at verified
+cleanup SHA `efb84238f0c6100eb49003da075b72f98dcf8693`; its target URL is
+`https://rebuild-us-staging.vercel.app`. Shared local defaults and every Vercel
+Preview, including hotfixes, select staging. The staging Studio is
+`https://rebuild-us-staging.sanity.studio`, with one workspace and a persistent
+banner; production Studio remains separate. Use `pnpm --filter studio dev`
+locally. Preserve existing ignored overrides.
 
-```sh
-npx sanity dataset export production /tmp/rebuild-production.tar.gz
-npx sanity dataset create staging --visibility public
-npx sanity dataset import /tmp/rebuild-production.tar.gz staging
-SANITY_STUDIO_DATASET=staging pnpm --filter studio seed:v2
-```
-
-Keep the export outside Git. If creating a second dataset is not permitted, stop
-and report. Record production `count(*)` and newest `_updatedAt` before and after;
-never seed production. Put `SANITY_DATASET=staging` in the V2 worktree’s ignored
-`apps/web/.env.local`; do not change the shared `apps/web/.env` symlink. Set the
-same Vercel variable for the `v2-standardization` branch in **Preview only**.
-Run Studio locally with `pnpm --filter studio dev:staging`. The hosted Studio at
-`rebuild-us.sanity.studio` always shows production until cutover.
-Staging publishes do not trigger a deploy. Redeploy the Preview manually as
-needed. Do not submit live forms or complete donations in a preview.
+After the publish-trigger rollout is verified, the staging Sanity webhook
+rebuilds the stable alias through its staging Vercel hook. Until then, use an
+approved manual redeploy. Staging remains protected until real noindex/asset
+checks and public-exception approval. Feature Previews remain authenticated.
+No seed/import/refresh is automatic; ask before overwriting editor work.
+Do not submit live forms or complete donations.
 
 ## Marker gate and cutover inputs
 
@@ -75,15 +128,24 @@ and editorial placeholders, including photos, press URLs, and Membership Hub URL
 
 ## Rollback
 
-Before cutover, record the previous Vercel production deployment, Studio
-revision, and all affected Sanity document IDs and revisions. If verification
-fails after cutover, roll Vercel back to the previous deployment and pause
-publish-triggered production deploys before reversing CMS changes. Restore
-only affected documents from the reviewed snapshot, retaining intervening
-editor changes separately; recover missing assets from the complete export.
-Redeploy the previous Studio schema if needed. Verify the prior routes,
-resources, privacy copy, and founding-member handoff before re-enabling
-publish-triggered deploys. Review this procedure before any production write.
+Pause production webhook/workflow scheduling and the deployment-enabled variable
+first. Inspect in-flight promotion state; a timeout is not cancellation.
+With approval, emergency web rollback uses the recorded known-good deployment
+and verifies every production domain. It does not restore Studio or documents.
+Keep automation paused to prevent a publish immediately replacing the rollback.
+
+For lasting code/Studio rollback, use an approved main-based revert PR (correct
+mainline parent for a release merge), fresh production checks, compatibility
+review, a merge commit, and the coordinated pipeline. No arbitrary historical
+Studio-ref/tag deployment or rewritten history. Back-sync the revert.
+
+Content restoration requires separate approval and the rehearsed procedure:
+restore only affected documents/assets from the complete archive/proposals,
+retaining intervening editor work. Review content/schema/web compatibility
+before restoring any field. Verify old routes/resources/privacy/founding
+handoff without submitting live forms/donations. Resume only once code, Studio,
+content, aliases, marker gate and trigger configuration agree. Old production
+hooks stay revoked after handover.
 
 ## Orphaned siteSettings values
 

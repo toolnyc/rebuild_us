@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import utmPersistence from '../scripts/utm-persistence.js?raw';
 import stEmbedUtm from '../scripts/st-embed-utm.js?raw';
+import { isIndexable } from '../lib/environment';
 
 interface Props {
   title?: string;
@@ -33,7 +34,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
-    {canonicalUrl === false && <meta name="robots" content="noindex" />}
+    {(!isIndexable() || canonicalUrl === false) && <meta name="robots" content="noindex" />}
     {alternateUrl && <link rel="alternate" hreflang={locale === "en" ? "es" : "en"} href={alternateUrl} />}
     {canonicalUrl && alternateUrl && <link rel="alternate" hreflang={locale} href={canonicalUrl} />}
     {canonicalUrl && alternateUrl && <link rel="alternate" hreflang="x-default" href={locale === "en" ? canonicalUrl : alternateUrl} />}

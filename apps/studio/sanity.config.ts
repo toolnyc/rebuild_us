@@ -3,8 +3,10 @@ import { Card, Stack, Text } from "@sanity/ui";
 import { defineConfig, type NavbarProps } from "sanity";
 import { structureTool, type StructureBuilder } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
+import { assertDataset, assertProjectId } from "../../scripts/lib/environments.mjs";
 
-const dataset = process.env.SANITY_STUDIO_DATASET ?? "production";
+const dataset = assertDataset(process.env.SANITY_STUDIO_DATASET);
+const projectId = assertProjectId(process.env.SANITY_STUDIO_PROJECT_ID);
 const isProduction = dataset === "production";
 
 // Non-production datasets get a persistent strip above the default navbar.
@@ -35,7 +37,7 @@ const singleton = (S: StructureBuilder, type: string, title: string) =>
 export default defineConfig({
   name: "rebuild",
   title: isProduction ? "Rebuild" : `Rebuild (${dataset})`,
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
+  projectId,
   dataset,
   ...(isProduction ? {} : { studio: { components: { navbar: DatasetNavbar } } }),
   plugins: [

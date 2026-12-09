@@ -1,14 +1,19 @@
 {
   "name": "rebuild",
   "private": true,
+  "packageManager": "pnpm@10.15.1",
   "engines": {
-    "node": ">=18",
-    "pnpm": ">=9"
+    "node": ">=24 <25",
+    "pnpm": ">=10 <11"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
-    "studio": "pnpm --filter studio dev"
+    "studio": "pnpm --filter studio dev",
+    "test:infra": "node --test scripts/test/*.test.mjs"
+  },
+  "devDependencies": {
+    "vercel": "68.9.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "sharp"]

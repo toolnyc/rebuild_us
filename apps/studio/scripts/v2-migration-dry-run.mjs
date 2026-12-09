@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@sanity/client";
 import { config } from "dotenv";
+import { assertDataset, assertProjectId } from "../../../scripts/lib/environments.mjs";
 
 const starts = [13, 26, 37, 56, 65, 80, 92, 108, 134, 137];
 const text = (block) => (block?.children ?? []).map((span) => span.text ?? "").join("");
@@ -78,9 +79,8 @@ function splashReplacement(splash, guideIds) {
 
 async function main() {
   config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
-  const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
-  assert.ok(projectId, "Missing SANITY_STUDIO_PROJECT_ID");
-  const dataset = process.env.SANITY_STUDIO_DATASET ?? "production";
+  const projectId = assertProjectId(process.env.SANITY_STUDIO_PROJECT_ID);
+  const dataset = assertDataset(process.env.SANITY_STUDIO_DATASET);
   const client = createClient({ projectId, dataset, apiVersion: "2024-01-01", useCdn: false, perspective: "published" });
   const timestamp = new Date().toISOString().replaceAll(":", "-");
   const dir = await mkdtemp(join(tmpdir(), `rebuild-v2-${dataset}-${timestamp}-`));

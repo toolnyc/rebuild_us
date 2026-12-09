@@ -21,9 +21,9 @@ The wireframes are grayscale and define layout and draft copy only. Visual styli
 - **Frontend:** Astro `output: 'static'` with the Vercel adapter, Tailwind CSS v4 with brand design tokens (`docs/design-system.md`), GSAP for entrance motion, and Lenis for smooth scrolling
 - **CMS:** Sanity (Studio on Sanity hosting); document types in use — `siteSettings`, `homePage`, `resourcesPage`, `membershipHubPage`, `getInvolvedPage`, `newsroomPage`, `rebuildUsPage`, `donatePage`, `utilityPage`, `newsArticle`, `partner`, `resourceGuide`, `resourceVideo`, `sharePage` (unlisted PDF pages at `/share/<slug>`, ADR-0011). Five placeholder page singletons from the earlier IA also exist, hidden and unrendered: `aboutPage`, `newsPage`, `contactPage`, `caseStudiesPage`, `memberPortalPage`. Spanish is editor-managed via parallel `*Es` fields (ADR-0008)
 - **Structure:** pnpm-workspace monorepo (`apps/web`, `apps/studio`)
-- **Hosting:** Vercel, rebuilt on publish via Sanity webhook → Vercel deploy hook; canonical origin is `https://www.rebuild.us` (ADR-0010). A push to `main` deploys to production
+- **Hosting:** Vercel; canonical origin is `https://www.rebuild.us` (ADR-0010). The environment rollout moves production to serialized Actions checks → production candidate → matching Studio → web promotion. Staging and feature branches retain Vercel Git Preview deployments. See `docs/environments.md` for rollout status; do not enable production automation before its handover gates.
 - **Integrations:** Solidarity Tech (`act.rebuild.us`) — general signup and Get Involved form embeds, whose URLs are set in `siteSettings` or page form blocks, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
-- **Tooling:** TypeScript strict; Prettier is installed in `apps/web` but has no config file and is not enforced; there is no ESLint and no CI. Tests are `node --test` files run by `pnpm --filter web test`
+- **Tooling:** TypeScript strict, Node 24.22.2, pnpm 10.15.1, locked TypeScript 6.0.3 and Astro check 0.9.12. Prettier is installed but not enforced; there is no ESLint. `.github/workflows/ci.yml` defines the required `checks` status for main/staging. Bootstrap it on both branches before requiring the status.
 
 See `docs/adr/0001-stack.md` and the other ADRs in `docs/adr/` for the decisions behind this. There is no backend, auth, or database.
 
@@ -32,36 +32,62 @@ See `docs/adr/0001-stack.md` and the other ADRs in `docs/adr/` for the decisions
 ### Checks before committing
 
 ```
-pnpm --filter web test      # astro build, then node --test test/*.test.mjs
-pnpm --filter studio build  # only when apps/studio changed
+pnpm install --frozen-lockfile
+pnpm --filter web typecheck
+pnpm --filter studio typecheck
+pnpm --filter web test
+pnpm --filter web test:v2
+pnpm --filter studio test
+pnpm --filter studio build
+pnpm test:infra
+pnpm --filter web test:environments  # when environment/indexability changes
 ```
 
 The web build reads live Sanity content, so it needs `SANITY_PROJECT_ID` in `apps/web/.env`. `test/spanish-routes.test.mjs` asserts the built route pairs; extend it when adding routes.
 
-Type checks are not installed as dependencies; run them with `pnpm dlx`. Both pass clean and should stay that way:
+### Environments and branch workflow
 
-```
-cd apps/web && pnpm dlx --package=@astrojs/check --package=typescript@6 astro-check
-cd apps/studio && pnpm dlx --package=typescript@6 tsc --noEmit -p .
-```
+`main` is production; long-lived `staging` is the integration branch. Exactly
+two public Sanity datasets exist: production and staging. Every local worktree,
+Studio, hotfix, and Vercel Preview uses staging by default. Production reads
+are explicit: `SANITY_DATASET=production SANITY_API_TOKEN= pnpm --filter web build`.
+Invalid or missing datasets fail closed. Fixture builds are offline only.
 
-### V2 staging
+Develop in a short-lived worktree, never directly in main/staging checkouts:
+`scripts/worktree-new.sh feat/<slug>`; hotfixes require
+`scripts/worktree-new.sh hotfix/<slug> --hotfix`. Feature PRs into staging squash;
+release/hotfix PRs into main and back-sync PRs into staging use merge commits.
+Back-sync after every main change. See `docs/agents/workflow.md`.
 
-Set `SANITY_DATASET=staging` in the V2 worktree’s `apps/web/.env.local`; do not edit the shared `apps/web/.env`. Vercel uses this variable for `v2-standardization` in Preview only. Run Studio with `pnpm --filter studio dev:staging`. The hosted Studio at `rebuild-us.sanity.studio` always shows production until cutover. See [the cutover runbook](docs/v2-cutover.md) for approval, seed, and marker checks. Do not submit live forms or complete donations on a preview.
+Publishing pushes/PRs, merges, uploads, external settings, worktree retirement,
+and content writes need Pete's scoped approval. Never force checkout over user
+work. A helper does not authorize publishing or cleanup.
+
+Preview HTML is noindex. Only the approved stable staging host may become
+public, after real header/robots/asset validation and approval. Feature Previews
+remain authenticated. Noindex is not privacy: never store sensitive test data,
+submit live forms, or complete donations in staging.
 
 ### After any Sanity schema change
 
-Schema changes in `apps/studio/schemaTypes/` are not reflected in the live Studio until you redeploy:
+Test schemas in local staging Studio. Once rollout is verified, successful
+staging pushes deploy the staging Studio after Studio/toolchain/workflow changes;
+manual staging runs always deploy it. Production runs always deploy Studio from
+the checked SHA before web promotion, including content rebuilds.
 
-```
-cd apps/studio && npx sanity deploy
-```
-
-Studio is hosted at `https://rebuild-us.sanity.studio/`. The web app (`apps/web`) reads the schema at build time via the Sanity client, so no Studio redeploy is needed for web rebuilds — only for making new/changed fields visible to content editors.
+The shared target map selects one workspace and the exact host/application:
+`rebuild-us.sanity.studio` (production), `rebuild-us-staging.sanity.studio`
+(staging). Never run the old hardcoded production configuration with staging
+data. Hosted verification must match the unique Actions build-info, not just
+a zero CLI exit. Do not deploy production Studio during staging review.
 
 ### Do not run the seed script against production
 
-`pnpm --filter studio seed` (`apps/studio/scripts/seed.mjs`) calls `createOrReplace` on `siteSettings`, the page singletons, and the seeded guides and videos. Both `seed` and `seed:v2` reject an unset or production dataset. Do not deploy Studio while reviewing V2.
+`seed` and `seed:v2` call `createOrReplace`, overwrite editor work, and refuse
+production/unset datasets. Neither seed nor guarded orphan cleanup runs in CI.
+Ask before any staging reseed, removal, or overwrite. Production content
+preparation and the first staging→main V2 release require the separately
+approved `docs/v2-cutover.md`; environment work does not launch V2.
 
 ## Agent skills
 
