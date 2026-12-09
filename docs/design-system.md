@@ -306,7 +306,7 @@ Keep `rounded-[var(--radius)]`, `rounded-full` and `rounded-none` only.
 | `typography.css` links / mark | `--link`; `--highlight-bg`, `--highlight-fg` |
 | `Nav.astro` header / dropdown | Surface plus `border-line` |
 | `Announcement.astro` | `alert` |
-| `Hero.astro` | `brand`; caption `bg-veil`; dot `aria-current:bg-fg` |
+| `Hero.astro` | `brand`; caption `bg-veil`; segment tabs use `--surface-fg` / `--surface-line-strong`; joined outline/filled arrows |
 | `PageHero.astro` | `brand` |
 | `Marquee.astro` | `inverse`; opaque label `bg-surface text-marquee-label` |
 | `FormEmbed.astro` | `soft` |
@@ -362,9 +362,11 @@ Headings stand bare, without numbered kickers.
 
 - **Logo** preserves the hardcoded `REBUILD★` association lockup.
 - **Nav** uses `base` and `border-line`. Its dropdown also declares a surface.
-  Get Help opens on desktop hover or with the keyboard, and on tap in the
-  mobile menu. The chevron rotates 180° and the panel fades in over 200ms;
-  neither transitions with reduced motion. Without JavaScript, desktop uses
+  Get Help opens on desktop hover, click, or keyboard activation. Below
+  64rem, the menu takes over the viewport; Get Help is a label with both links
+  visible, not an accordion. Close and Escape release the scroll lock and
+  return focus to Menu. The chevron, desktop panel, and mobile overlay animate
+  over 200ms, except with reduced motion. Without JavaScript, desktop uses
   hover/focus and the mobile links remain visible.
 - **Footer** uses `strong`, `border-line`, and `shape-notch`. It overlaps the
   preceding block by `--notch-h` (24px), so the cutout shows that block's surface.
@@ -396,13 +398,20 @@ its section accent, and simulated text lines use `--doc-rule`.
 - Hero cascade runs on load: heading 1.1s after a 0.2s delay; copy delay 0.5s;
   buttons delay 0.35s, duration 0.6s, stagger 0.08s, with inline styles cleared at
   1.5s; image delay 0.35s. Only the first slide animates.
+- Hero slides cross-fade over 0.4s and autoplay every 6s. Hover, focus, hidden
+  documents, and offscreen heroes pause autoplay; manual navigation stops it.
+  Reduced motion swaps instantly and disables autoplay. Testimonials remain
+  manual and hide inactive slides without reserving their layout space.
 - Lenis uses `lerp: 0.12`, driven by the GSAP ticker with `lagSmoothing(0)`.
   Lenis updates ScrollTrigger when scrolling. Same-page anchor navigation
   offsets the sticky header by 16px. Fine pointers with hover have no vertical
   scroll bounce; touch keeps native overscroll.
-- Reduced motion and no JavaScript leave content visible and scrolling native.
-  Announcement, nav, marquees, carousel tracks, form iframes, and footer do not
-  animate.
+- Marquees scroll continuously and pause on hover/focus. Form iframes use
+  `scrolling="no"` and transition their height over 0.35s.
+- Reduced motion disables entrance motion, Lenis, hero cross-fades/autoplay,
+  nav transitions, marquee movement, and iframe height transitions. Without
+  JavaScript, content remains visible, scrolling is native, and slideshow
+  controls stay hidden. Announcement and footer do not animate.
 
 ### Decorative patterns
 

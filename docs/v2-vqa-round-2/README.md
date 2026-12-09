@@ -32,8 +32,8 @@ its own branch from `origin/v2-cleanup`; all four are integrated into
   controls now sit above the slide grid.
 - Updated the Home image-count gate from ten to fourteen for the four approved
   additional hero photos; the distinct-photo and alt-text checks remain.
-- Passed the real staging web suite (95 passed, 46 fixture-only skips), the
-  complete fixture suite (144 passed), and Studio tests (30 passed). Both
+- Passed the real staging web suite (96 passed, 46 fixture-only skips), the
+  complete fixture suite (145 passed), and Studio tests (30 passed). Both
   builds and type checks passed. Astro reports one hint for the deliberately
   specified deprecated `scrolling` attribute.
 - Chromium verified `/` and `/es/` at 390px, 768px, and 1440px, with normal and
@@ -43,6 +43,11 @@ its own branch from `origin/v2-cleanup`; all four are integrated into
 - Live Solidarity Tech forms loaded at 655px with `scrolling="no"` and the
   0.35s height transition. A wheel gesture inside an iframe scrolled the parent
   page. No forms were submitted or donations completed.
+- The standards review also restored the explicit hidden-slide display rule
+  and updated the design-system catalog. Its resize/Escape concern did not
+  reproduce with either keyboard or non-focusing activation; the existing
+  outside-click handler clears the dropdown when Menu opens. The scoped mobile
+  link typography remains unchanged.
 
 Remaining acceptance: authenticated Studio, Safari, Firefox, and physical
 iOS/Android checks. No CMS writes, seed runs, or Studio deployments were

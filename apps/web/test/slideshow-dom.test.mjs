@@ -64,3 +64,8 @@ test("testimonials remain manual, while hero slides schedule autoplay", () => {
   assert.equal(run("testimonials").timers, 0);
   assert.equal(run("hero").timers, 1);
 });
+
+test("hidden testimonial slides override their grid display, including without JavaScript", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-slide\]\[hidden\][^{]*\{\s*display: none;/);
+});
