@@ -23,7 +23,7 @@ The wireframes are grayscale and define layout and draft copy only. Visual styli
 - **Structure:** pnpm-workspace monorepo (`apps/web`, `apps/studio`)
 - **Hosting:** Vercel; canonical origin is `https://www.rebuild.us` (ADR-0010). The environment rollout moves production to serialized Actions checks → production candidate → matching Studio → web promotion. Staging and feature branches retain Vercel Git Preview deployments. See `docs/environments.md` for rollout status; do not enable production automation before its handover gates.
 - **Integrations:** Solidarity Tech (`act.rebuild.us`) — general signup and Get Involved form embeds, whose URLs are set in `siteSettings` or page form blocks, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
-- **Tooling:** TypeScript strict, Node 24.22.2, pnpm 10.15.1, locked TypeScript 6.0.3 and Astro check 0.9.12. Prettier is installed but not enforced; there is no ESLint. `.github/workflows/ci.yml` defines the required `checks` status for main/staging. Bootstrap it on both branches before requiring the status.
+- **Tooling:** TypeScript strict, Node 24.22.2, pnpm 10.15.1, locked TypeScript 6.0.3 and Astro check 0.9.12. Prettier is installed but not enforced; there is no ESLint. Active main/staging rulesets require a PR and up-to-date `checks` from GitHub Actions. Main still has only the workflow bootstrap; its minimal tooling/pipeline bootstrap remains gated.
 
 See `docs/adr/0001-stack.md` and the other ADRs in `docs/adr/` for the decisions behind this. There is no backend, auth, or database.
 
@@ -70,10 +70,11 @@ submit live forms, or complete donations in staging.
 
 ### After any Sanity schema change
 
-Test schemas in local staging Studio. Once rollout is verified, successful
-staging pushes deploy the staging Studio after Studio/toolchain/workflow changes;
-manual staging runs always deploy it. Production runs always deploy Studio from
-the checked SHA before web promotion, including content rebuilds.
+Test schemas in local staging Studio. Verified staging automation deploys Studio
+after successful Studio/toolchain/workflow-changing pushes; manual staging runs
+always deploy it. Production Actions remains disabled until its approved handover.
+After handover, production runs always deploy Studio from the checked SHA before
+web promotion, including content rebuilds.
 
 The shared target map selects one workspace and the exact host/application:
 `rebuild-us.sanity.studio` (production), `rebuild-us-staging.sanity.studio`
