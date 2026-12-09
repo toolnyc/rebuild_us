@@ -42,7 +42,8 @@ and report. Record production `count(*)` and newest `_updatedAt` before and afte
 never seed production. Put `SANITY_DATASET=staging` in the V2 worktree’s ignored
 `apps/web/.env.local`; do not change the shared `apps/web/.env` symlink. Set the
 same Vercel variable for the `v2-standardization` branch in **Preview only**.
-Run Studio locally with `SANITY_STUDIO_DATASET=staging pnpm --filter studio dev`.
+Run Studio locally with `pnpm --filter studio dev:staging`. The hosted Studio at
+`rebuild-us.sanity.studio` always shows production until cutover.
 Staging publishes do not trigger a deploy. Redeploy the Preview manually as
 needed. Do not submit live forms or complete donations in a preview.
 
@@ -85,6 +86,13 @@ publish-triggered deploys. Review this procedure before any production write.
 
 ## Orphaned siteSettings values
 
+Staging was cleaned on 2026-12-09 with
+`pnpm --filter studio unset:orphaned staging --write`, after reviewing the dry
+run. All 10 fields were removed from `siteSettings`; no draft existed. A second
+write run reported nothing to do. Every other field, including the Hurricane
+Isaias announcement, was unchanged. Production was not written; its Settings
+timestamp remained `2026-09-03T18:39:30Z`.
+
 These legacy fields may still have values in production, although nothing reads
 them and they are no longer in the V2 schema:
 
@@ -99,7 +107,17 @@ them and they are no longer in the V2 schema:
 - `fundraiseUpCampaignId`
 - `navJoinEs`
 
-At cutover, after the full backup and explicit production-write approval, unset
-these fields on the affected `siteSettings` documents (including drafts if
-present). Verify only those fields were removed. Removing their schema fields
-does not remove stored values. No production unset is part of this implementation.
+At cutover, after the full backup and explicit production-write approval, review
+the dry run, then unset these fields on the affected `siteSettings` documents
+(including drafts if present):
+
+```sh
+CONFIRM_PRODUCTION_WRITE=siteSettings pnpm --filter studio unset:orphaned production --allow-production
+CONFIRM_PRODUCTION_WRITE=siteSettings pnpm --filter studio unset:orphaned production --allow-production --write
+```
+
+The script saves the removed values outside Git before its single transaction
+and verifies that only those fields were removed. That small backup does not
+replace the full dataset export. Removing schema fields does not remove stored
+values. No production unset is part of this implementation. The production
+founding announcement stays unchanged until cutover input 13 is approved.

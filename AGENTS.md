@@ -47,7 +47,7 @@ cd apps/studio && pnpm dlx --package=typescript@6 tsc --noEmit -p .
 
 ### V2 staging
 
-Set `SANITY_DATASET=staging` in the V2 worktree’s `apps/web/.env.local`; do not edit the shared `apps/web/.env`. Vercel uses this variable for `v2-standardization` in Preview only. Run Studio with `SANITY_STUDIO_DATASET=staging pnpm --filter studio dev`. See [the cutover runbook](docs/v2-cutover.md) for approval, seed, and marker checks. Do not submit live forms or complete donations on a preview.
+Set `SANITY_DATASET=staging` in the V2 worktree’s `apps/web/.env.local`; do not edit the shared `apps/web/.env`. Vercel uses this variable for `v2-standardization` in Preview only. Run Studio with `pnpm --filter studio dev:staging`. The hosted Studio at `rebuild-us.sanity.studio` always shows production until cutover. See [the cutover runbook](docs/v2-cutover.md) for approval, seed, and marker checks. Do not submit live forms or complete donations on a preview.
 
 ### After any Sanity schema change
 

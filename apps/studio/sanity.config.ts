@@ -1,6 +1,29 @@
-import { defineConfig } from "sanity";
+import { createElement, type ReactNode } from "react";
+import { Card, Stack, Text } from "@sanity/ui";
+import { defineConfig, type NavbarProps } from "sanity";
 import { structureTool, type StructureBuilder } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
+
+const dataset = process.env.SANITY_STUDIO_DATASET ?? "production";
+const isProduction = dataset === "production";
+
+// Non-production datasets get a persistent strip above the default navbar.
+function DatasetNavbar(props: NavbarProps): ReactNode {
+  return createElement(
+    Stack,
+    { space: 0 },
+    props.renderDefault(props),
+    createElement(
+      Card,
+      { tone: "caution", padding: 2, borderBottom: true },
+      createElement(
+        Text,
+        { size: 1, weight: "bold", align: "center" },
+        `${dataset.toUpperCase()} dataset: changes here never reach www.rebuild.us`,
+      ),
+    ),
+  );
+}
 
 // Singletons open on their fixed document ID, never an unordered first match.
 const singleton = (S: StructureBuilder, type: string, title: string) =>
@@ -11,9 +34,10 @@ const singleton = (S: StructureBuilder, type: string, title: string) =>
 
 export default defineConfig({
   name: "rebuild",
-  title: "Rebuild",
+  title: isProduction ? "Rebuild" : `Rebuild (${dataset})`,
   projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
-  dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
+  dataset,
+  ...(isProduction ? {} : { studio: { components: { navbar: DatasetNavbar } } }),
   plugins: [
     structureTool({
       structure: (S) =>

@@ -1,74 +1,83 @@
-import { defineType, defineField } from 'sanity';
+import { defineType, defineField, type FieldDefinition } from 'sanity';
 import { contentGroups, headingPair, textPair } from './shared';
 
-const esString = (name: string, title: string) =>
-  defineField({ name, title, type: 'string', group: 'es' });
+// Tabs for Settings. "es" holds every *Es field; topical tabs also hold their own Spanish twins.
+const groups = [
+  { name: 'announcement', title: 'Announcement', default: true },
+  { name: 'watching', title: 'Currently watching' },
+  { name: 'navigation', title: 'Navigation' },
+  { name: 'footer', title: 'Footer' },
+  { name: 'forms', title: 'Forms & donations' },
+  { name: 'social', title: 'Social' },
+  { name: 'ui', title: 'UI labels' },
+  { name: 'es', title: 'Español' },
+];
+
+const collapsible = { collapsible: true, collapsed: false };
+const fieldsets = [
+  { name: 'language', title: 'Language switch', options: collapsible },
+  { name: 'pagination', title: 'Pagination', options: collapsible },
+  { name: 'share', title: 'Share', options: collapsible },
+  { name: 'carousel', title: 'Carousel', options: collapsible },
+  { name: 'guides', title: 'Guide sections', options: collapsible },
+];
+
+// Puts a shared textPair/headingPair in a topical tab. Its Spanish twin keeps "es" too.
+const placed = (group: string, fields: FieldDefinition[], fieldset?: string) =>
+  fields.map((field) => ({
+    ...field,
+    group: field.group === 'es' ? [group, 'es'] : group,
+    ...(fieldset ? { fieldset } : {}),
+  })) as FieldDefinition[];
+
+// Spanish-only or Spanish twin string placed in a topical tab and in "es".
+const spanishString = (group: string, name: string, title: string, fieldset?: string) =>
+  defineField({ name, title, type: 'string', group: [group, 'es'], ...(fieldset ? { fieldset } : {}) });
 
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site Settings',
   type: 'document',
-  groups: contentGroups,
+  groups,
+  fieldsets,
   fields: [
+    // Announcement
     defineField({
       name: 'showAnnouncement',
       title: 'Show announcement bar',
       type: 'boolean',
       initialValue: true,
+      group: 'announcement',
     }),
     defineField({
       name: 'announcementText',
       title: 'Announcement text',
       type: 'string',
+      group: 'announcement',
     }),
+    spanishString('announcement', 'announcementTextEs', 'Announcement text (Español)'),
     defineField({
       name: 'announcementCtaLabel',
       title: 'Announcement CTA label',
       type: 'string',
+      group: 'announcement',
     }),
+    spanishString('announcement', 'announcementCtaLabelEs', 'Announcement CTA label (Español)'),
     defineField({
       name: 'announcementDestination',
       title: 'Announcement destination (URL or hash)',
       type: 'string',
-    }),
-    defineField({
-      name: 'getInvolvedFormSrc',
-      title: 'Get Involved form embed URL',
-      type: 'string',
-      initialValue: 'https://act.rebuild.us/web/embed',
-    }),
-    defineField({
-      name: 'instagramUrl',
-      title: 'Instagram URL',
-      type: 'url',
-    }),
-    defineField({
-      name: 'facebookUrl',
-      title: 'Facebook URL',
-      type: 'url',
-    }),
-    defineField({
-      name: 'youtubeUrl',
-      title: 'YouTube URL',
-      type: 'url',
+      description: 'Accepts /path, #anchor, or https:// URL.',
+      group: 'announcement',
     }),
 
-    // V2 site-wide settings
-    defineField({
-      name: 'donateCampaignId',
-      title: 'Association Fundraise Up campaign ID',
-      type: 'string',
-    }),
-    defineField({ name: 'rebuildUsCampaignId', title: 'Rebuild Us Fundraise Up campaign ID', type: 'string' }),
-    defineField({
-      name: 'xUrl',
-      title: 'X URL',
-      type: 'url',
-    }),
+    // Currently watching
+    ...placed('watching', textPair('watchingLabel', 'Currently watching label')),
     defineField({
       name: 'currentlyWatching',
       title: 'Currently watching',
       type: 'array',
+      group: 'watching',
       of: [
         {
           type: 'object',
@@ -83,57 +92,100 @@ export const siteSettings = defineType({
         },
       ],
     }),
-    ...headingPair('footerLegalDisclosure', 'Footer legal disclosure'),
-    ...textPair('defaultSignupHeading', 'Default signup heading'),
-    ...textPair('defaultSignupSubcopy', 'Default signup subcopy', 'text'),
 
-    // V2 shared UI strings (nav, footer, pagination, sharing, and controls)
+    // Navigation
+    ...placed('navigation', textPair('navMenu', 'Mobile menu button label')),
+    ...placed('navigation', textPair('navLabel', 'Main navigation accessible label')),
+    ...placed('navigation', textPair('navGetHelp', 'Nav "Get Help" label')),
     // Nav "Resources" reuses the legacy navResourcesEs field below.
-    defineField({ name: 'navResources', title: 'Nav "Resources" label', type: 'string' }),
-    ...textPair('navMenu', 'Mobile menu button label'),
-    ...textPair('navLabel', 'Main navigation accessible label'),
-    ...textPair('navGetHelp', 'Nav "Get Help" label'),
-    ...textPair('navMembershipHub', 'Nav "Membership Hub" label'),
-    ...textPair('navGetInvolved', 'Nav "Get Involved" label'),
-    ...textPair('navMembership', 'Nav "Membership" label'),
-    ...textPair('navVolunteer', 'Nav "Volunteer" label'),
-    ...textPair('navDonate', 'Nav "Donate" label'),
-    ...textPair('navNewsroom', 'Nav "Newsroom" label'),
-    ...textPair('navRebuildUs', 'Nav "Rebuild Us" label'),
-    ...textPair('footerAssociation', 'Footer Association heading'),
-    ...textPair('footerRebuildUs', 'Footer Rebuild Us heading'),
-    ...textPair('footerRebuildUsHome', 'Footer "Rebuild Us Home" link label'),
-    defineField({ name: 'footerCopyright', title: 'Footer copyright line', type: 'string' }),
-    ...textPair('footerGetInvolved', 'Footer "Get Involved" heading'),
-    ...textPair('paginationPrevious', 'Pagination "Previous" label'),
-    ...textPair('paginationNext', 'Pagination "Next" label'),
-    ...textPair('paginationLabel', 'Pagination aria label'),
-    ...textPair('shareLabel', 'Share label'),
-    ...textPair('shareCopy', 'Share "Copy link" label'),
-    ...textPair('shareCopied', 'Share "Copied" label'),
-    ...textPair('shareFailed', 'Share "Could not copy" label'),
-    ...textPair('archiveLabel', 'News Archive fallback label'),
-    ...textPair('signupFormLabel', 'Signup iframe accessible label'),
-    ...textPair('watchingLabel', 'Currently watching label'),
-    ...textPair('carouselPrevious', 'Carousel "Previous" label'),
-    ...textPair('carouselNext', 'Carousel "Next" label'),
-    defineField({ name: 'englishLanguageLabel', title: 'Switch to English label', type: 'string', initialValue: 'English' }),
-    defineField({ name: 'spanishLanguageLabel', title: 'Switch to Spanish label', type: 'string', initialValue: 'Español' }),
+    defineField({ name: 'navResources', title: 'Nav "Resources" label', type: 'string', group: 'navigation' }),
+    spanishString('navigation', 'navResourcesEs', 'Nav "Resources" label (Español)'),
+    ...placed('navigation', textPair('navMembershipHub', 'Nav "Membership Hub" label')),
+    ...placed('navigation', textPair('navGetInvolved', 'Nav "Get Involved" label')),
+    ...placed('navigation', textPair('navMembership', 'Nav "Membership" label')),
+    ...placed('navigation', textPair('navVolunteer', 'Nav "Volunteer" label')),
+    ...placed('navigation', textPair('navNewsroom', 'Nav "Newsroom" label')),
+    ...placed('navigation', textPair('navRebuildUs', 'Nav "Rebuild Us" label')),
+    ...placed('navigation', textPair('navDonate', 'Nav "Donate" label')),
+    defineField({
+      name: 'englishLanguageLabel',
+      title: 'Switch to English label',
+      type: 'string',
+      initialValue: 'English',
+      group: 'navigation',
+      fieldset: 'language',
+    }),
+    defineField({
+      name: 'spanishLanguageLabel',
+      title: 'Switch to Spanish label',
+      type: 'string',
+      initialValue: 'Español',
+      group: 'navigation',
+      fieldset: 'language',
+    }),
 
-    // Español — shared UI labels and announcement copy for the /es/ pages
-    esString('announcementTextEs', 'Announcement text (Español)'),
-    esString('announcementCtaLabelEs', 'Announcement CTA label (Español)'),
-    esString('navResourcesEs', 'Nav "Resources" label (Español)'),
-    esString('footerPrivacyEs', 'Footer "Privacy Policy" label (Español)'),
-    esString('footerCopyrightEs', 'Footer copyright line (Español)'),
-    esString('backHomeEs', '"Back home" label (Español)'),
-    esString('videoPlayEs', '"Play video:" label (Español)'),
-    esString('downloadLabelEs', '"Download" label (Español)'),
-    esString('guidesEmptyEs', '"No guides yet." label (Español)'),
-    esString('guidesDisasterTipsheetsEs', 'Guide section "Disaster Tipsheets" (Español)'),
-    esString('guidesSurvivorsEs', 'Guide section "For Survivors & Our Communities" (Español)'),
-    esString('guidesFemaEs', 'Guide section "FEMA & Government Programs" (Español)'),
-    esString('guidesInsuranceEs', 'Guide section "Insurance" (Español)'),
-    esString('followAlongEs', '"Follow along" social heading (Español)'),
+    // Footer
+    ...placed('footer', textPair('footerAssociation', 'Footer Association heading')),
+    ...placed('footer', textPair('footerRebuildUs', 'Footer Rebuild Us heading')),
+    ...placed('footer', textPair('footerRebuildUsHome', 'Footer "Rebuild Us Home" link label')),
+    ...placed('footer', textPair('footerGetInvolved', 'Footer "Get Involved" heading')),
+    ...placed('footer', headingPair('footerLegalDisclosure', 'Footer legal disclosure')),
+    defineField({ name: 'footerCopyright', title: 'Footer copyright line', type: 'string', group: 'footer' }),
+    spanishString('footer', 'footerCopyrightEs', 'Footer copyright line (Español)'),
+    spanishString('footer', 'footerPrivacyEs', 'Footer "Privacy Policy" label (Español)'),
+
+    // Forms & donations
+    defineField({
+      name: 'getInvolvedFormSrc',
+      title: 'Get Involved form embed URL',
+      type: 'string',
+      description: 'Solidarity Tech embed URL for the Get Involved form (https://act.rebuild.us/.../embed).',
+      initialValue: 'https://act.rebuild.us/web/embed',
+      group: 'forms',
+    }),
+    ...placed('forms', textPair('defaultSignupHeading', 'Default signup heading')),
+    ...placed('forms', textPair('defaultSignupSubcopy', 'Default signup subcopy', 'text')),
+    ...placed('forms', textPair('signupFormLabel', 'Signup iframe accessible label')),
+    defineField({
+      name: 'donateCampaignId',
+      title: 'Association Fundraise Up campaign ID',
+      type: 'string',
+      description: 'Fundraise Up campaign for the Association Donate card.',
+      group: 'forms',
+    }),
+    defineField({
+      name: 'rebuildUsCampaignId',
+      title: 'Rebuild Us Fundraise Up campaign ID',
+      type: 'string',
+      description: 'Fundraise Up campaign for the Rebuild Us Donate card.',
+      group: 'forms',
+    }),
+
+    // Social
+    defineField({ name: 'instagramUrl', title: 'Instagram URL', type: 'url', group: 'social' }),
+    defineField({ name: 'facebookUrl', title: 'Facebook URL', type: 'url', group: 'social' }),
+    defineField({ name: 'youtubeUrl', title: 'YouTube URL', type: 'url', group: 'social' }),
+    defineField({ name: 'xUrl', title: 'X URL', type: 'url', group: 'social' }),
+    spanishString('social', 'followAlongEs', '"Follow along" social heading (Español)'),
+
+    // UI labels
+    ...placed('ui', textPair('paginationPrevious', 'Pagination "Previous" label'), 'pagination'),
+    ...placed('ui', textPair('paginationNext', 'Pagination "Next" label'), 'pagination'),
+    ...placed('ui', textPair('paginationLabel', 'Pagination aria label'), 'pagination'),
+    ...placed('ui', textPair('shareLabel', 'Share label'), 'share'),
+    ...placed('ui', textPair('shareCopy', 'Share "Copy link" label'), 'share'),
+    ...placed('ui', textPair('shareCopied', 'Share "Copied" label'), 'share'),
+    ...placed('ui', textPair('shareFailed', 'Share "Could not copy" label'), 'share'),
+    ...placed('ui', textPair('carouselPrevious', 'Carousel "Previous" label'), 'carousel'),
+    ...placed('ui', textPair('carouselNext', 'Carousel "Next" label'), 'carousel'),
+    ...placed('ui', textPair('archiveLabel', 'News Archive fallback label')),
+    spanishString('ui', 'backHomeEs', '"Back home" label (Español)'),
+    spanishString('ui', 'videoPlayEs', '"Play video:" label (Español)'),
+    spanishString('ui', 'downloadLabelEs', '"Download" label (Español)'),
+    spanishString('ui', 'guidesEmptyEs', '"No guides yet." label (Español)'),
+    spanishString('ui', 'guidesDisasterTipsheetsEs', 'Guide section "Disaster Tipsheets" (Español)', 'guides'),
+    spanishString('ui', 'guidesSurvivorsEs', 'Guide section "For Survivors & Our Communities" (Español)', 'guides'),
+    spanishString('ui', 'guidesFemaEs', 'Guide section "FEMA & Government Programs" (Español)', 'guides'),
+    spanishString('ui', 'guidesInsuranceEs', 'Guide section "Insurance" (Español)', 'guides'),
   ],
 });
