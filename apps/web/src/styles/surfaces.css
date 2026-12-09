@@ -54,6 +54,7 @@
   --highlight-bg: var(--palette-yellow);
   --highlight-fg: var(--palette-ink);
   --link: var(--palette-orange);
+  --marquee-label: var(--palette-orange);
   --scrim: color-mix(in oklab, var(--palette-shade) 85%, transparent);
   --veil: color-mix(in oklab, var(--palette-paper) 90%, transparent);
   --doc-rule: var(--palette-rule);

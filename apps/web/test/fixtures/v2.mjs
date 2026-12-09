@@ -1,6 +1,18 @@
 const image = { _type: "editorialImage", asset: { _type: "reference", _ref: "image-abcdef-1600x900-jpg" }, alt: "Fixture image", altEs: "Imagen de prueba" };
 const block = (text, style = "normal") => ({ _type: "block", _key: text, style, markDefs: [], children: [{ _type: "span", _key: "span", text, marks: [] }] });
 const richBlock = { _type: "block", _key: "rich", style: "normal", markDefs: [{ _key: "rich-link", _type: "link", href: "https://example.com/rich" }], children: [{ _type: "span", _key: "rich-span", text: "Rich link", marks: ["rich-link"] }] };
+const relativeBlock = {
+  _type: "block", _key: "relative", style: "normal",
+  markDefs: [
+    { _key: "resources", _type: "link", href: "/resources" },
+    { _key: "file", _type: "link", href: "/files/guide.pdf" },
+  ],
+  children: [
+    { _type: "span", _key: "resources", text: "resources", marks: ["resources"] },
+    { _type: "span", _key: "space", text: " and ", marks: [] },
+    { _type: "span", _key: "file", text: "PDF guide", marks: ["file"] },
+  ],
+};
 const link = (url, label = "Open link") => ({ url, label, labelEs: "  " });
 const lockup = (heading) => ({ heading, body: [block(`${heading} contents`)] });
 const secondary = (heroHeadline) => ({ heroHeadline, heroSubcopy: "Page introduction", bottomImage: image, taglineMarquee: "Mock tagline" });
@@ -12,6 +24,7 @@ const articles = Array.from({ length: 11 }, (_, i) => ({
   slug: `story-${i + 1}`, title: `Mock story ${i + 1}`, titleEs: i === 0 ? "Historia de prueba" : null,
   publishedAt: "2026-11-22T12:00:00Z", category: "Report", author: "Fixture author", heroImage: image,
   body: [
+    relativeBlock,
     block(`Story ${i + 1} body heading`, "h2"), block("Subheading", "h3"),
     { ...block("List item"), listItem: "bullet", level: 1 },
     { ...image, _type: "image", _key: "inline", caption: "English caption", captionEs: "Leyenda" },
@@ -59,7 +72,7 @@ export default {
     surfaceCardsSection: { heading: "More links", intro: "Explore the site",
       cards: ["sage", "white", "yellow"].map((surface) => ({ title: "Surface card", body: "Some details", surface })) },
     marqueeThree: "Before resources",
-    resourcesHeading: "Featured resources", resourcesIntro: [richBlock], featuredGuides: guides,
+    resourcesHeading: "Featured resources", resourcesIntro: [richBlock, relativeBlock], featuredGuides: guides,
     midImage: image,
   },
   resources: { ...secondary("Fixture resources"), writtenGuidesHeading: "Written guides", writtenGuidesSubcopy: "Guide introduction" },

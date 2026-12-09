@@ -22,7 +22,10 @@ const LINK_ANNOTATION = {
   name: "link",
   type: "object" as const,
   title: "Link",
-  fields: [{ name: "href", type: "url" as const, title: "URL" }],
+  fields: [defineField({
+    name: "href", type: "url", title: "URL",
+    validation: (r) => r.uri({ allowRelative: true, scheme: ["http", "https", "mailto", "tel"] }),
+  })],
 };
 
 const DECORATORS = [

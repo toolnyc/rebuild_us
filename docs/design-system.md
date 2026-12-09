@@ -178,6 +178,7 @@ utilities. Nested cards, image wells, video facades and nav dropdowns declare
 | `--color-highlight` / `--color-highlight-fg` | `--action-invert-bg` | paper |
 | `--highlight-bg` / `--highlight-fg` |
 | `--color-scrim` / `--color-veil` | `--scrim` / `--veil` |
+| `--color-marquee-label` | `--marquee-label` |
 
 Root values are shared across all surfaces:
 
@@ -187,6 +188,7 @@ Root values are shared across all surfaces:
 | `--action-alt-bg` / `--action-alt-fg` | ink / paper |
 | `--highlight-bg` / `--highlight-fg` | yellow / ink |
 | `--link` | orange |
+| `--marquee-label` | orange (5.922:1 on ink) |
 | `--scrim` | shade 85% mixed with transparent |
 | `--veil` | paper 90% mixed with transparent |
 | `--doc-rule` | rule |
@@ -230,6 +232,7 @@ so one token is responsive without `lg:` variants.
 | `ty-body` | Basis Grotesque Pro | `1.125rem` (18px) | 1.55 | Default body |
 | `ty-eyebrow` | Basis Grotesque Mono Pro Bold | `0.875rem` (14px) | 1.4 | UPPERCASE label, `letter-spacing: 0.04em` |
 | `ty-caption` | Basis Grotesque Pro | `0.9375rem` (15px) | 1.45 | Meta / caption (Pro, not mono — see font constraint) |
+| `ty-marquee` | Basis Grotesque Pro Medium (500) | `1rem` (16px) | 1.4 | Authored casing, no letter-spacing; items and pinned labels |
 
 ### Emphasis convention
 
@@ -287,6 +290,7 @@ a color class.
   --color-highlight-fg: var(--highlight-fg);
   --color-scrim: var(--scrim);
   --color-veil: var(--veil);
+  --color-marquee-label: var(--marquee-label);
 }
 ```
 
@@ -304,7 +308,7 @@ Keep `rounded-[var(--radius)]`, `rounded-full` and `rounded-none` only.
 | `Announcement.astro` | `alert` |
 | `Hero.astro` | `brand`; caption `bg-veil`; dot `aria-current:bg-fg` |
 | `PageHero.astro` | `brand` |
-| `Marquee.astro` | `inverse`; label `bg-highlight text-highlight-fg` |
+| `Marquee.astro` | `inverse`; opaque label `bg-surface text-marquee-label` |
 | `FormEmbed.astro` | `soft` |
 | `Footer.astro` | `strong`; `border-line`; `shape-notch` |
 | `CardGridSection.astro` | `cardSurface[card.surface]`; base cards `border border-line`; photo cards `inverse` and `from-scrim` |
@@ -569,5 +573,7 @@ full-bleed, with a 20px gap and 400px square photo cards or 267 × 200px logo ca
 | 16 | captions, dates, footer legal row | `ty-caption` (15) |
 | 14 | eyebrows, footer column headings | `ty-eyebrow` (14) |
 
-The marquee keeps `ty-eyebrow`; the timely line keeps `text-xs sm:text-sm`.
+The marquee uses `ty-marquee`, with 40px gaps including the loop seam and a
+constant 40px/s speed. Each sequence fills at least 2560px; reduced motion
+wraps the original items and hides all copies. The timely line keeps `text-xs sm:text-sm`.
 `ty-display` remains defined but has no caller.

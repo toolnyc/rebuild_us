@@ -49,6 +49,14 @@
   font-size: 0.9375rem;
   line-height: 1.45;
 }
+@utility ty-marquee {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+}
 
 .link-main {
   font-family: var(--font-body);

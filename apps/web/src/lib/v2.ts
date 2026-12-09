@@ -23,7 +23,7 @@ export type Highlight = { heading: string; body: string; image: Image; linkCta?:
 export type Partner = { name: string; logo: Image; photo?: Image; location: string; category: string; url?: string };
 export type Guide = { title: string; section: "disaster-tipsheets" | "survivors-communities" | "fema-government" | "insurance"; fileUrl?: string };
 export type Video = { title: string; youtubeUrl: string };
-export type Group = { heading?: string; intro?: string | Copy; cta?: Link; empty?: string } &
+export type Group = { heading?: string; intro?: string | Copy; cta?: Link; ctaPlacement?: "header" | "footer"; empty?: string } &
   ({ kind: "guides"; items: Guide[] } | { kind: "news" | "press"; items: Article[] } |
   { kind: "hub"; items: { title: string; url: string; icon?: Image }[] });
 export type Seo = { metaTitle?: string; metaDescription?: string; socialImage?: Image };

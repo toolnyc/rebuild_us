@@ -1,8 +1,11 @@
 ---
 import { linkAttrs } from "../lib/links";
+import { internalLink, type Locale } from "../lib/v2";
 
-interface Props { node: { markDef?: { href?: string } } }
-const href = Astro.props.node.markDef?.href;
+interface Props { node: { markDef?: { href?: string; locale?: Locale; linkStyle?: "main" } } }
+const mark = Astro.props.node.markDef;
+const attrs = linkAttrs(mark?.href);
+const href = mark?.href && !attrs.target ? internalLink(mark.href, mark.locale ?? "en") : mark?.href;
 ---
 
-<a href={href} {...linkAttrs(href)}><slot /></a>
+<a href={href} class={mark?.linkStyle === "main" ? "link-main" : undefined} {...attrs}><slot /></a>

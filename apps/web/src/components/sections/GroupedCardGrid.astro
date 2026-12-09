@@ -24,9 +24,11 @@ const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.pr
   <SectionHeader heading={heading} intro={intro} />
   <div class="space-y-12">
     {groups.map((group) => <div>
-      <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined}>
-        {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} />}
-        {group.cta && <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
+      <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined} alignEnd={Boolean(group.cta && group.ctaPlacement !== "footer")}>
+        {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} linkStyle="main" />}
+        {group.cta && group.ctaPlacement !== "footer" && <div class="flex md:justify-end">
+          <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>
+        </div>}
       </SectionHeader>
       {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
       {group.kind === "hub" ? <Grid data-animate-group>
@@ -39,6 +41,9 @@ const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.pr
         </CompactCard></div>)}
         {group.kind === "news" && group.items.map((article) => <div data-animate="fade" class="flex *:flex-1"><NewsArticleCard article={article} locale={locale} /></div>)}
         {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }) => <div data-animate="fade" class="flex *:flex-1"><PressCard title={title} outlet={outlet} url={externalUrl} /></div>)}
+      </div>}
+      {group.cta && group.ctaPlacement === "footer" && <div class="mt-8 flex justify-end">
+        <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>
       </div>}
     </div>)}
     <slot name="pagination" />

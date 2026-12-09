@@ -4,27 +4,64 @@ import type { SurfaceName } from "../../lib/surfaces";
 import { linkAttrs } from "../../lib/links";
 interface Props { items: { text: string; url?: string }[]; label?: string; surface?: SurfaceName }
 const { items, label, surface = "inverse" } = Astro.props;
-const repeats = label ? 1 : 4;
 ---
 {items.length > 0 && <Section as="div" block={label ? "watching-marquee" : "marquee"} pad={false} bleed surface={surface} class="ticker flex min-h-(--bar-h) overflow-hidden">
-  {label && <span class="ty-eyebrow z-10 flex shrink-0 items-center bg-highlight px-4 py-3 text-highlight-fg">{label}</span>}
+  {label && <span class="ty-marquee z-10 flex shrink-0 items-center bg-surface px-4 py-3 text-marquee-label">{label}</span>}
   <div class="viewport min-w-0 flex-1">
     <div class="track flex w-max">
-      {[false, true].map((duplicate) => <div class:list={["sequence flex min-h-(--bar-h) min-w-[100vw] items-center justify-around gap-8 px-4 py-3", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
-        {Array.from({ length: repeats }, (_, i) => items.map(({ text, url }) => url && !duplicate && i === 0
-          ? <a href={url} class="ty-eyebrow underline" {...linkAttrs(url)}>{text}</a>
-          : <span class:list={["ty-eyebrow", i > 0 && "repeat"]} aria-hidden={i > 0 ? "true" : undefined}>{text}</span>))}
+      {[false, true].map((duplicate) => <div class:list={["sequence flex min-h-(--bar-h) shrink-0 items-center gap-10 py-3 pe-10", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
+        {items.map(({ text, url }) => url && !duplicate
+          ? <a href={url} class="ty-marquee shrink-0 underline" {...linkAttrs(url)}>{text}</a>
+          : <span class:list={["ty-marquee shrink-0", url && "underline"]}>{text}</span>)}
       </div>)}
     </div>
   </div>
 </Section>}
+<script>
+  document.querySelectorAll<HTMLElement>(".ticker").forEach((ticker) => {
+    const viewport = ticker.querySelector<HTMLElement>(".viewport")!;
+    const track = ticker.querySelector<HTMLElement>(".track")!;
+    const sequence = ticker.querySelector<HTMLElement>(".sequence")!;
+    const duplicate = ticker.querySelector<HTMLElement>(".copy")!;
+    const originals = Array.from(sequence.children);
+    const repeatedItem = (item: Element) => {
+      const copy = document.createElement("span");
+      copy.className = `${item.className} repeat`;
+      copy.textContent = item.textContent;
+      copy.setAttribute("aria-hidden", "true");
+      return copy;
+    };
+    const resize = () => {
+      sequence.querySelectorAll(".repeat").forEach((item) => item.remove());
+      // Include the trailing 40px in each sequence so the loop seam has the same gap.
+      const width = sequence.getBoundingClientRect().width;
+      if (!width) return;
+      const repeats = Math.ceil(Math.max(2560, viewport.clientWidth) / width);
+      for (let i = 1; i < repeats; i++) {
+        sequence.append(...originals.map(repeatedItem));
+      }
+      duplicate.replaceChildren(...Array.from(sequence.children, repeatedItem));
+      track.style.setProperty("--ticker-duration", `${sequence.getBoundingClientRect().width / 40}s`);
+      ticker.classList.add("ready");
+    };
+    document.fonts.ready.then(() => {
+      resize();
+      new ResizeObserver(resize).observe(viewport);
+    });
+  });
+</script>
 <style>
-  .track { animation: ticker 35s linear infinite; }
+  .viewport { padding-inline-start: 16px; }
+  .sequence { white-space: nowrap; }
+  .track { animation: ticker var(--ticker-duration, 35s) linear infinite; }
+  .ticker:not(.ready) .track { animation: none; }
+  .ticker:not(.ready) .copy { display: none; }
   .ticker:hover .track, .ticker:focus-within .track { animation-play-state: paused; }
   @keyframes ticker { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) {
-    .track { animation: none; width: auto; }
-    .sequence { min-width: 0; flex-wrap: wrap; }
-    .copy, .repeat { display: none; }
+    .track { animation: none; display: block; width: auto; }
+    .sequence { min-width: 0; flex-wrap: wrap; white-space: normal; padding-inline-end: 0; }
+    .sequence > :global(*) { min-width: 0; flex-shrink: 1; }
+    .copy, .sequence :global(.repeat) { display: none; }
   }
 </style>
