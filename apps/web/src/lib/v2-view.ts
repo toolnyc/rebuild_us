@@ -85,12 +85,11 @@ export function homeHeadline(site: Site) {
 }
 
 export function homeGuideGroups(site: Site): Group[] {
-  const { home, settings } = site;
+  const { home } = site;
   if (!(home?.resourcesHeading || home?.featuredGuides?.length)) return [];
   return [{
     kind: "guides", heading: home?.resourcesHeading, intro: home?.resourcesIntro,
     items: (home?.featuredGuides ?? []).filter(Boolean),
-    cta: { label: ui(settings)("navResources", "Resources"), url: "/resources" },
   }];
 }
 
@@ -115,6 +114,7 @@ export function newsGroups(site: Site): { latest: Group[]; press: Group[] } {
   return {
     latest: [{
       kind: "news", heading: newsroom?.latestHeading, items: latestArticles(site.articles).slice(0, 6),
+      ctaPlacement: "footer",
       cta: { label: newsroom?.latestArchiveCtaLabel ?? ui(site.settings)("archiveLabel", "News Archive"), url: archivePath(1) },
     }],
     press: press.length || newsroom?.pressHeading ? [{ kind: "press", heading: newsroom?.pressHeading, items: press }] : [],
@@ -127,6 +127,7 @@ export function archivePage(site: Site, route: Route, locale: Locale) {
   const t = ui(site.settings);
   const groups: Group[] = [{
     kind: "news", heading: site.newsroom?.archiveHeading, items: latest.slice((page - 1) * archiveSize, page * archiveSize),
+    ctaPlacement: "header",
     cta: { label: site.newsroom?.backToNewsroomLabel ?? t("navNewsroom", "Newsroom"), url: "/newsroom" },
   }];
   return {

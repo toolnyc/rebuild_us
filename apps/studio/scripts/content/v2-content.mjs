@@ -72,7 +72,8 @@ export function v2Content(photoAssets, placeholderId, existing = {}) {
     marqueeTwo: "We’re Stronger Together",
     secondHeadline: headline("We come together to share wisdom, advocate for our interests, and build a national network with the strength in numbers to win a full recovery for every survivor.", "We know what it takes to get back on your feet, and we're here to help. Rebuild exists so that no survivor has to go through this alone."),
     surfaceCardsSection: {
-      heading: "They can’t outmaneuver all of us. When we come together, we’re unstoppable.",
+      heading: "Get Involved",
+      intro: "They can’t outmaneuver all of us. When we come together, we’re unstoppable.",
       cards: array([
         surfaceCard("Become a Member", "A national membership association built by and for survivors", "sage", "Join Rebuild", "/get-involved#membership"),
         surfaceCard("Become a Donor", "Give once or monthly to help fund our recovery efforts across the nation", "yellow", "Donate", "/donate"),
@@ -80,7 +81,16 @@ export function v2Content(photoAssets, placeholderId, existing = {}) {
       ]),
     },
     marqueeThree: "Resources for Before and After Disaster Strikes",
-    resourcesHeading: "Some want to profit off our worst day. We don’t let it stand", resourcesIntro: copy("We offer an extensive list of resources for survivors at every stage of recovery. Check out our resources page for more."),
+    resourcesHeading: "Some want to profit off our worst day. We don’t let it stand",
+    resourcesIntro: copy({
+      _type: "block", style: "normal",
+      markDefs: [{ _key: "resources-link", _type: "link", href: "/resources" }],
+      children: [
+        { _type: "span", _key: "before", text: "We offer an extensive list of resources for survivors at every stage of recovery. Check out our ", marks: [] },
+        { _type: "span", _key: "link", text: "resources", marks: ["resources-link"] },
+        { _type: "span", _key: "after", text: " page for more.", marks: [] },
+      ],
+    }),
     featuredGuides: array((existing.guideIds ?? []).map(ref)),
     midImage: image("production-training"),
     seo: seo(association, "A national membership organization built by and for disaster survivors."),

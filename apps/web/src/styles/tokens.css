@@ -21,4 +21,5 @@
   --color-highlight: var(--highlight-bg);  --color-highlight-fg: var(--highlight-fg);
   --color-scrim: var(--scrim);             --color-veil: var(--veil);
   --color-action-invert: var(--action-invert-bg);
+  --color-marquee-label: var(--marquee-label);
 }

@@ -8,10 +8,18 @@ import RichTextLink from "./RichTextLink.astro";
 import type { Locale } from "../lib/v2";
 import { localize } from "../lib/i18n";
 
-interface Props { value?: PortableTextProps["value"]; locale?: Locale }
-const { value, locale = "en" } = Astro.props;
+interface Props { value?: PortableTextProps["value"]; locale?: Locale; linkStyle?: "main" }
+const { value, locale = "en", linkStyle } = Astro.props;
+const localized = value && localize(value, locale);
+const withLocale = (node: Exclude<PortableTextProps["value"], unknown[]>) => ({
+  ...node,
+  ...(Array.isArray(node.markDefs) && {
+    markDefs: node.markDefs.map((mark: Record<string, unknown>) => ({ ...mark, locale, linkStyle })),
+  }),
+});
+const content = localized && (Array.isArray(localized) ? localized.map(withLocale) : withLocale(localized));
 ---
-{value && <PortableText value={localize(value, locale)} components={{
+{content && <PortableText value={content} components={{
   mark: { highlight: Highlight, link: RichTextLink },
   type: { image: RichTextImage, editorialImage: RichTextImage, imagePair: RichTextImagePair },
 }} />}
