@@ -70,6 +70,12 @@ export function setupSmoothScroll() {
   gsap.matchMedia().add(MOTION, () => {
     const lenis = new Lenis({ lerp: 0.12 });
     lenis.on("scroll", ScrollTrigger.update);
+    // Nav overlay open/close (Nav.astro). Not created under reduced motion, so the events are no-ops there.
+    const lock = () => lenis.stop();
+    const unlock = () => lenis.start();
+    if (document.documentElement.classList.contains("menu-open")) lock();
+    window.addEventListener("scroll:lock", lock);
+    window.addEventListener("scroll:unlock", unlock);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -98,6 +104,8 @@ export function setupSmoothScroll() {
 
     return () => {
       detach.forEach((off) => off());
+      window.removeEventListener("scroll:lock", lock);
+      window.removeEventListener("scroll:unlock", unlock);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

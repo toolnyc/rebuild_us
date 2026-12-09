@@ -91,6 +91,7 @@ export const siteSettings = defineType({
     // Nav "Resources" reuses the legacy navResourcesEs field below.
     defineField({ name: 'navResources', title: 'Nav "Resources" label', type: 'string' }),
     ...textPair('navMenu', 'Mobile menu button label'),
+    ...textPair('navClose', 'Mobile menu close button label'),
     ...textPair('navLabel', 'Main navigation accessible label'),
     ...textPair('navGetHelp', 'Nav "Get Help" label'),
     ...textPair('navMembershipHub', 'Nav "Membership Hub" label'),

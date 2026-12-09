@@ -53,7 +53,7 @@ export default {
     showAnnouncement: true, announcementText: "Fixture announcement", announcementTextEs: "",
     announcementDestination: "/get-involved#membership", announcementCtaLabel: "Join",
     donateCampaignId: "MOCK-DONATE", rebuildUsCampaignId: "MOCK-REBUILD-US",
-    navResourcesEs: "Recursos", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.", currentlyWatching: [{ text: "Weather watch", textEs: null }],
+    navResourcesEs: "Recursos", navCloseEs: "Cerrar", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.", currentlyWatching: [{ text: "Weather watch", textEs: null }],
     defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed", instagramUrl: "https://www.instagram.com/rebuildus",
   },
   home: {

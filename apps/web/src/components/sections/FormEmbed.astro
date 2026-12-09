@@ -18,6 +18,13 @@ const src = locale === "es" ? esForm(formSrc) : formSrc;
       {finePrint && <p class="ty-caption">{finePrint}</p>}
       {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline" href={social.url} {...linkAttrs(social.url)}>{social.label}</a></li>)}</ul>}
     </div>
-    <iframe data-st-embed src={src} class:list={["min-h-[480px] w-full", spans.signup[1]]} title={heading || frameTitle} allow="payment *"></iframe>
+    <iframe data-st-embed scrolling="no" src={src} class:list={["min-h-[480px] w-full", spans.signup[1]]} title={heading || frameTitle} allow="payment *"></iframe>
   </Grid>
 </Section>}
+
+<style>
+  iframe[data-st-embed] { transition: height 0.35s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    iframe[data-st-embed] { transition: none; }
+  }
+</style>
