@@ -8,7 +8,7 @@ const directory = mkdtempSync(join(tmpdir(), "rebuild-v2-test-"));
 try {
   const fixture = join(directory, "content.json");
   writeFileSync(fixture, JSON.stringify(content));
-  const env = { ...process.env, REBUILD_TEST_CONTENT: fixture, SANITY_PROJECT_ID: "test" };
+  const env = { ...process.env, REBUILD_TEST_CONTENT: fixture, SANITY_PROJECT_ID: "", SANITY_DATASET: "", SANITY_API_TOKEN: "" };
   const run = spawnSync("pnpm", ["test"], { env, stdio: "inherit" });
   process.exitCode = run.status ?? 1;
 } finally {

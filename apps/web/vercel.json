@@ -1,5 +1,15 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  },
   "headers": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "rebuild-us-staging.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
     {
       "source": "/fonts/(.*)",
       "headers": [

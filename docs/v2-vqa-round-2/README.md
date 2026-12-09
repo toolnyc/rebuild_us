@@ -1,5 +1,11 @@
 # V2 VQA fixes, round 2
 
+Ongoing integration work now targets `staging`, created at the verified
+`v2-cleanup` head. `v2-standardization` and cleanup worktrees have **not** been
+retired. Preserve their unique/untracked material until scoped cleanup approval.
+The environment/workflow instructions below supersede the historical shared-env
+defaults recorded in the findings.
+
 Specs for the visual QA notes received 2026-12-09 against the V2 preview
 (`v2-standardization`, Sanity `staging` dataset). Decisions below were settled
 in an interview with Pete on 2026-12-09; do not reopen them during
@@ -106,8 +112,8 @@ Queried read-only on 2026-12-09:
 
 - `git status` in the V2 worktree is clean before starting. Stop and ask if it
   is not.
-- `apps/web/.env.local` has `SANITY_DATASET=staging`. Never edit the shared
-  `apps/web/.env`.
+- Shared web/Studio `.env` defaults are staging. Preserve existing `.env.local`
+  overrides; new helpers do not create them. Production reads are explicit.
 - `seed:v2` uses `createOrReplace` on the page singletons, so a re-run
   overwrites manual edits made to those documents in staging Studio. Check with
   Pete before re-seeding if staging has been hand-edited since 2026-12-08.
@@ -117,8 +123,11 @@ Queried read-only on 2026-12-09:
 ```
 pnpm --filter web test
 pnpm --filter studio build        # when apps/studio changed
-cd apps/web && pnpm dlx --package=@astrojs/check --package=typescript@6 astro-check
-cd apps/studio && pnpm dlx --package=typescript@6 tsc --noEmit -p .
+pnpm --filter web typecheck
+pnpm --filter studio typecheck
+pnpm --filter web test:v2
+pnpm --filter studio test
+pnpm test:infra
 ```
 
 UI changes also need a browser pass at 390px, 768px, and 1440px on `/` and
