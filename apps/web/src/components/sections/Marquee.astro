@@ -10,8 +10,8 @@ const { items, label, surface = "inverse" } = Astro.props;
   <div class="viewport min-w-0 flex-1">
     <div class="track flex w-max">
       {[false, true].map((duplicate) => <div class:list={["sequence flex min-h-(--bar-h) shrink-0 items-center gap-10 py-3 pe-10", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
-        {items.map(({ text, url }) => url && !duplicate
-          ? <a href={url} class="ty-marquee shrink-0 underline" {...linkAttrs(url)}>{text}</a>
+        {items.map(({ text, url }) => url
+          ? <a href={url} tabindex={duplicate ? -1 : undefined} class="ty-marquee shrink-0 underline" {...linkAttrs(url)}>{text}</a>
           : <span class:list={["ty-marquee shrink-0", url && "underline"]}>{text}</span>)}
       </div>)}
     </div>
@@ -25,10 +25,11 @@ const { items, label, surface = "inverse" } = Astro.props;
     const duplicate = ticker.querySelector<HTMLElement>(".copy")!;
     const originals = Array.from(sequence.children);
     const repeatedItem = (item: Element) => {
-      const copy = document.createElement("span");
+      const copy = item.cloneNode(true) as HTMLElement;
       copy.className = `${item.className} repeat`;
       copy.textContent = item.textContent;
       copy.setAttribute("aria-hidden", "true");
+      if (copy.tagName === "A") copy.setAttribute("tabindex", "-1");
       return copy;
     };
     const resize = () => {

@@ -42,8 +42,9 @@ test("manifest identifies five existing photos and ten compact Unsplash files", 
 });
 
 test("each page uses the required number of distinct photos and honest alt text", () => {
+  assert.equal(byId("homePage").heroSlides.length, 5);
   for (const [id, count] of Object.entries({
-    homePage: 10,
+    homePage: 14, // Round 2 adds four distinct hero photos to the original ten.
     rebuildUsPage: 10,
     getInvolvedPage: 5,
     donatePage: 2,

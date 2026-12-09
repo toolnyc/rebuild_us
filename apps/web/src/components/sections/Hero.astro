@@ -22,6 +22,6 @@ const { slides, locale, previous, next, surface = "brand" } = Astro.props;
         {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
       </figure>
     </div>)}
-    <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="col-start-1 row-start-3 self-start px-(--page-margin) pb-8 md:row-start-2 md:pb-16" />
+    <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="relative z-10 col-start-1 row-start-3 self-start px-(--page-margin) pb-8 md:row-start-2 md:pb-16" />
   </div>
 </Section>}

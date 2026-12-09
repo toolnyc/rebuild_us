@@ -7,6 +7,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
   const controls = root.querySelector<HTMLElement>("[data-slideshow-controls]");
   const live = root.querySelector<HTMLElement>("[data-slideshow-live]");
   if (!controls || slides.length < 2) continue;
+  const hero = root.dataset.block === "hero";
 
   const dots = [...controls.querySelectorAll<HTMLButtonElement>("[data-slide-index]")];
   const state = createSlideshow(slides.length, reducedMotion.matches);
@@ -22,6 +23,8 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
     const focusLost = slides.some((slide, index) => index !== state.current && slide.contains(focused));
     slides.forEach((slide, index) => {
       const active = index === state.current;
+      // Non-hero slides keep their original display-based visibility.
+      if (!hero) slide.hidden = !active;
       slide.inert = !active;
       if (active) slide.removeAttribute("aria-hidden");
       else slide.setAttribute("aria-hidden", "true");
@@ -35,7 +38,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
 
   const schedule = () => {
     window.clearTimeout(timer);
-    if (!state.autoplay) return;
+    if (!hero || !state.autoplay) return;
     timer = window.setTimeout(() => {
       state.advance();
       render();

@@ -16,9 +16,37 @@ row below overrides one.
 | 3 | [Mobile menu and form iframes](./03-mobile-menu-and-form-iframes.md) | none |
 | 4 | [Studio and CMS](./04-studio-and-cms.md) | none |
 
-Specs 3 and 4 can run in parallel with anything. Each spec is its own commit or
-commits. Spec 1 is implemented on `v2-hero-mobile-order` from `origin/v2-cleanup`
-and is awaiting human VQA; its verification notes are in the spec.
+Specs 3 and 4 can run in parallel with anything. Each spec was implemented on
+its own branch from `origin/v2-cleanup`; all four are integrated into
+`v2-cleanup`. Verification notes and remaining human VQA are in each spec.
+
+### Integration verification (2026-12-09)
+
+- Preserved `navClose` / `navCloseEs` in the reorganized Navigation tab and
+  extended the exact Settings field-list test.
+- Fixed the shared slideshow regression that kept later testimonials hidden;
+  testimonials remain manual, while heroes autoplay.
+- Preserved destinations on repeated marquee links without adding duplicate
+  keyboard stops.
+- Browser QA exposed overlapping hero slides blocking control clicks. The
+  controls now sit above the slide grid.
+- Updated the Home image-count gate from ten to fourteen for the four approved
+  additional hero photos; the distinct-photo and alt-text checks remain.
+- Passed the real staging web suite (95 passed, 46 fixture-only skips), the
+  complete fixture suite (144 passed), and Studio tests (30 passed). Both
+  builds and type checks passed. Astro reports one hint for the deliberately
+  specified deprecated `scrolling` attribute.
+- Chromium verified `/` and `/es/` at 390px, 768px, and 1440px, with normal and
+  reduced motion: hero layout and clickable tabs, mobile menu Close/Escape,
+  focus and inert restoration. Autoplay advanced and stopped after arrow
+  interaction; reduced motion stayed on the first slide after 6.5 seconds.
+- Live Solidarity Tech forms loaded at 655px with `scrolling="no"` and the
+  0.35s height transition. A wheel gesture inside an iframe scrolled the parent
+  page. No forms were submitted or donations completed.
+
+Remaining acceptance: authenticated Studio, Safari, Firefox, and physical
+iOS/Android checks. No CMS writes, seed runs, or Studio deployments were
+performed during integration.
 
 ## Source notes and where they went
 

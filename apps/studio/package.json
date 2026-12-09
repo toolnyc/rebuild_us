@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "sanity dev",
+    "dev:staging": "SANITY_STUDIO_DATASET=staging sanity dev",
     "build": "sanity build",
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
     "seed": "node scripts/seed.mjs",
-    "seed:v2": "node scripts/seed-v2.mjs"
+    "seed:v2": "node scripts/seed-v2.mjs",
+    "unset:orphaned": "node scripts/unset-orphaned-settings.mjs",
+    "test": "node --test scripts/test/*.test.mjs"
   },
   "dependencies": {
     "@sanity/icons": "^3.8.0",

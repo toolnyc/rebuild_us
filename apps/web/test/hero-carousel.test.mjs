@@ -131,6 +131,10 @@ test("the controls are one row with a tab group and joined arrows", () => {
   assert.doesNotMatch(controls, /bg-veil|rounded-full/);
 });
 
+test("hero controls sit above the overlapping slide grid", () => {
+  assert.match(source("src/components/sections/Hero.astro"), /<SlideshowControls .*class="relative z-10 /);
+});
+
 test("the highlight block puts the image first below md, with desktop order unchanged", () => {
   const highlight = source("src/components/sections/HighlightBlock.astro");
   assert.match(highlight, /order-first md:order-none/);
