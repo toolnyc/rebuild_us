@@ -2,11 +2,18 @@
 interface Props { labels: string[]; previous: string; next: string; class?: string }
 const { labels, previous, next, class: className } = Astro.props;
 ---
-{labels.length > 1 && <div data-slideshow-controls hidden class:list={["flex flex-wrap items-center justify-center gap-3 p-3", className]}>
-  <button type="button" data-direction="-1" aria-label={previous} class="ty-body size-10 rounded-[var(--radius)] border">←</button>
-  {labels.map((label, index) => <button type="button" data-slide-index={index} aria-label={label} aria-current={index === 0 ? "true" : undefined} class="size-7 rounded-full border aria-current:bg-fg"></button>)}
-  <button type="button" data-direction="1" aria-label={next} class="ty-body size-10 rounded-[var(--radius)] border">→</button>
-</div>}
+{labels.length > 1 && <>
+  <div data-slideshow-controls hidden class:list={["flex items-center gap-4", className]}>
+    <div class="flex min-w-0 flex-1 gap-2">
+      {labels.map((label, index) => <button type="button" data-slide-index={index} aria-label={label} aria-current={index === 0 ? "true" : undefined} class="flex h-6 min-w-0 flex-1 items-center [&[aria-current=true]>span]:h-[3px] [&[aria-current=true]>span]:bg-fg"><span class="block h-px w-full bg-line-strong"></span></button>)}
+    </div>
+    <div class="flex shrink-0">
+      <button type="button" data-direction="-1" aria-label={previous} class="grid size-11 place-items-center border border-fg text-fg transition-colors hover:bg-fg hover:text-surface focus-visible:bg-fg focus-visible:text-surface">←</button>
+      <button type="button" data-direction="1" aria-label={next} class="-ms-px grid size-11 place-items-center border border-fg bg-fg text-surface transition-colors hover:bg-transparent hover:text-fg focus-visible:bg-transparent focus-visible:text-fg">→</button>
+    </div>
+  </div>
+  <p data-slideshow-live aria-live="off" class="sr-only"></p>
+</>}
 <script>
   import "../scripts/slideshow";
 </script>

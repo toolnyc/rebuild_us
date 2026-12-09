@@ -7,18 +7,21 @@ import EditorialImage from "../EditorialImage.astro";
 import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
 interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
 const { slides, locale, previous, next, surface = "brand" } = Astro.props;
+// All slides share one grid cell so they cross-fade; the tallest slide sets the hero height.
 ---
 {slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-slideshow data-animate="hero">
-  {slides.map((slide, index) => <div data-slide hidden={index > 0} class="grid md:grid-cols-2 xl:min-h-(--hero-h)">
-    <div class="flex flex-col items-start justify-center gap-6 px-(--page-margin) py-16">
-      {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}
-      {slide.subcopy && <p class="ty-lead">{slide.subcopy}</p>}
-      {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
-    </div>
-    <figure class="relative min-h-80">
-      <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="absolute inset-0 size-full object-cover" />
-      {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
-    </figure>
-  </div>)}
-  <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="absolute inset-x-0 bottom-0 mx-auto w-fit bg-veil" />
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:min-h-(--hero-h)">
+    {slides.map((slide, index) => <div data-slide inert={index > 0} aria-hidden={index > 0 ? "true" : undefined} class="col-span-full row-start-1 row-span-3 grid grid-rows-subgrid md:row-start-1 md:row-span-2 md:grid-cols-2">
+      <div class:list={["order-2 row-start-2 flex flex-col items-start justify-end gap-6 px-(--page-margin) pt-8 md:order-none md:col-start-1 md:row-start-1 md:pt-16", slides.length > 1 ? "pb-6" : "pb-8 md:pb-16"]}>
+        {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}
+        {slide.subcopy && <p class="ty-lead">{slide.subcopy}</p>}
+        {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
+      </div>
+      <figure class="relative order-1 row-start-1 mt-6 ms-(--page-margin) me-(--page-margin) aspect-[4/3] max-h-[45svh] overflow-hidden rounded-[var(--radius)] md:order-none md:col-start-2 md:row-start-1 md:row-span-2 md:mt-16 md:mb-16 md:ms-0 md:aspect-auto md:max-h-none md:min-h-80">
+        <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="absolute inset-0 size-full object-cover" />
+        {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
+      </figure>
+    </div>)}
+    <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="col-start-1 row-start-3 self-start px-(--page-margin) pb-8 md:row-start-2 md:pb-16" />
+  </div>
 </Section>}

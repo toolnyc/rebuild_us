@@ -48,7 +48,11 @@ export function v2Content(photoAssets, placeholderId, existing = {}) {
       _type: "heroSlide", headline: "When things fall apart, we come together.",
       subcopy: "Survivors demanding fully-funded recovery in Washington, D.C.", image: image("production-embrace"),
       linkCta: link("Watch the Film →", "/resources#videos"),
-    }]),
+    }, ...["portrait-volunteer", "neighbors-helping", "pantry", "rebuild-work"].map((photo, index) => ({
+      _type: "heroSlide", headline: `[PLACEHOLDER HEADLINE ${index + 2}]`,
+      subcopy: `[PLACEHOLDER SUBCOPY ${index + 2}]`, image: image(photo),
+      linkCta: link("Learn more →", "/get-involved"),
+    }))]),
     headlineStatement: copy("Rebuild: The National Disaster Survivors Association is a national membership organization built by and for people who have lived through hurricanes, floods, wildfires, and tornadoes."), headlineSupport: "We connect survivors to community, tools, training, and hope, and we organize so every survivor gets a real shot at getting back on their feet. We know what it takes, because we've been there, and no survivor should have to go through it alone. When things fall apart, we come together. Join us.",
     photoCarousel: photos("production-fiona", "production-volunteers", "cleanup", "community-advocacy"),
     photoCardsSection: {
