@@ -67,6 +67,9 @@ account/approval gates below pass. Local tests are not account readiness.
 | Minimal splash bootstrap | Frozen install, both installed typechecks, 35 published-production web tests and Studio build pass; no V2 pages or schemas added |
 | Shared infrastructure | 17 scripts and ci.yml byte-identical between the feature and minimal splash bootstrap |
 | Workflow syntax | actionlint 1.7.7 passes on the shared workflow |
+| Changed JavaScript syntax | 19 node --check invocations pass; POSIX helpers also pass sh -n |
+| Real splash artifact inspector | 11 routes and current published production hero validated on Astro output; not a Vercel CLI candidate or provider verification |
+| Splash local/Production/Preview | Unset build preserves nine HTML routes and byte-equivalent robots; browser Production and tokenless-staging Preview checks pass at 390/768/1440px |
 | Full published production marker scan --redact | exit 0; 0 matching strings |
 | Local browser Preview | 390px English/Spanish Home: one noindex, production canonical, no overflow; 768px Spanish PDF: noindex, production canonical, PDF object; 1440px 404: noindex/no canonical; robots Disallow:/ |
 
@@ -95,10 +98,30 @@ These local checks do not establish Ubuntu, fork-variable or provider behavior.
 The hosted staging Studio is still the registration build, not the final
 target-map/share-link build or a uniquely verified Actions build.
 
+Final shared checks passed against implementation source
+`c4dedc3c991ee6428ba958258278cdf11a17f6a3` (staging) and
+`9e48376b1091dcac6f5396d335e0f254bcf78bc0` (splash). Both frozen installs,
+installed typechecks, live web tests, Studio builds and infrastructure suites
+passed. Staging also ran the V2, three-environment and Studio test commands.
+Only the absent optional V2/environment/Studio scripts were skipped on splash.
+The actual checks entry points emitted those exact SHAs, with staging Studio
+deployment requested only for the staging manual-run simulation. No deployment
+runner or provider write was executed. The final production marker scan again
+returned zero matches.
+
+Splash browser QA used the real local build and language switcher. Production
+normal/share/404 routes retained their existing indexability and canonicals.
+Preview English/Spanish Home, Spanish PDF and 404 each emitted one noindex;
+PDF/image URLs used staging, production canonicals stayed unchanged, robots
+disallowed all paths, and tested layouts had no horizontal overflow. The
+standalone PDF's existing favicon.ico 404 and the deliberate missing-page 404
+were observed. Task-owned QA servers and Chrome tabs were closed; existing
+user servers were left alone.
+
 ## Remaining rollout and acceptance gates
 
-- Run the shared checks against the packaged commits and publish their
-  resulting Actions evidence after approval.
+- Publish the resulting Ubuntu/Actions evidence after approval; local macOS
+  checks do not establish account readiness.
 - Legacy workflow-only main bootstrap on Ubuntu/Actions, followed by minimal
   splash-only pinned-tooling/pipeline bootstrap. No V2 pages/schemas on main.
 - GitHub project variable, production=false gate, branch-restricted production/
