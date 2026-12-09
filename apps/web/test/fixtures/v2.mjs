@@ -44,7 +44,13 @@ export default {
     defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed", instagramUrl: "https://www.instagram.com/rebuildus",
   },
   home: {
-    heroSlides: ["First slide", "Second slide"].map((headline) => ({ headline, image, subcopy: "Mock home copy" })),
+    heroSlides: [
+      { headline: "First slide", image, subcopy: "Mock home copy", linkCta: link("/resources", "Explore resources") },
+      { headline: "Second slide", image, subcopy: "Second slide copy", linkCta: link("/membership-hub", "Join the hub") },
+      { headline: "Third slide", image, subcopy: "Third slide copy", linkCta: link("/donate", "Give today") },
+      { headline: "Fourth slide", image, subcopy: "Fourth slide copy", linkCta: link("/get-involved", "Get involved") },
+      { headline: "Fifth slide", image, subcopy: "Fifth slide copy", linkCta: link("/newsroom", "Read the news") },
+    ],
     headlineStatement: [block("Reusable headline")], headlineStatementEs: [], headlineSupport: "Statement support",
     photoCarousel: Array.from({ length: 4 }, () => ({ ...image })),
     photoCardsSection: {

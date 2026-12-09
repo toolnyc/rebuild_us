@@ -16,7 +16,7 @@ const { heading, body, image, linkCta, locale = "en", surface = "base" } = Astro
       <p class="ty-lead whitespace-pre-line">{body}</p>
       {linkCta && <Button href={internalLink(linkCta.url, locale)}>{linkCta.label}</Button>}
     </div>
-    <div class:list={[spans.halves[1], "md:ps-5"]} data-animate="fade">
+    <div class:list={[spans.halves[1], "order-first md:order-none md:ps-5"]} data-animate="fade">
       <EditorialImage image={image} ratio={3/4} sizes="(min-width: 768px) 50vw, 100vw" class="aspect-[3/4] w-full object-cover" />
     </div>
   </Grid>

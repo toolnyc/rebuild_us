@@ -13,8 +13,22 @@
   & ol { @apply list-decimal ps-6; }
 }
 
-[data-slide][hidden], [data-slideshow-controls][hidden], [data-carousel-controls][hidden] {
+[data-slideshow-controls][hidden], [data-carousel-controls][hidden] {
   display: none;
+}
+
+/* Hero slides cross-fade; inactive slides are inert. Reduced motion swaps instantly. */
+[data-slide] {
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+[data-slide][inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slide] {
+    transition: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

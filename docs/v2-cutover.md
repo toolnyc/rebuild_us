@@ -70,6 +70,7 @@ and editorial placeholders, including photos, press URLs, and Membership Hub URL
 13. Launch announcement text in English and Spanish. Staging falls back to English until the Spanish fields are supplied.
 14. Create and verify `homePage` before V2 deploys. With no Home document, the Home template has only the fallback hero titled “Rebuild”; it never reads `splashPage`.
 15. Supply the nine partner logos, three Membership Hub icons, and the approved testimonial portrait.
+16. Supply final copy, links, and photos for Home hero slides 2 to 5. Staging uses marked placeholder headlines and subcopy with distinct temporary photos.
 
 ## Rollback
 
