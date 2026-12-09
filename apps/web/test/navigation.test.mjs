@@ -33,6 +33,10 @@ for (const prefix of ["", "/es"]) {
       [`${prefix}/accessibility`, "Accessibility"], [prefix ? "/" : "/es/", prefix ? "English" : "Español"],
     ]);
     assert.doesNotMatch(nav + footer, /\/network|#chapters|sanity\.studio/);
+    const navElement = nav.match(/<nav\b[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const close = navElement.match(/<button [^>]*data-menu-close[^>]*>([^<]+)<\/button>/);
+    assert.equal(close?.[1], prefix ? "Cerrar" : "Close");
+    assert.match(nav, /<span class="nav-group-label[^"]*"[^>]*>Get Help<\/span>/);
     assert.doesNotMatch(nav, /data-language-switch/);
   });
 }

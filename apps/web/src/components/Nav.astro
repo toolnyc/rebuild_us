@@ -16,8 +16,12 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
   <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-2">
     <a href={localePath(pages.home.path, locale)}><Logo /></a>
     <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
-    <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav data-lenis-prevent>
-      <ul class="ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
+    <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav data-lenis-prevent data-surface="base">
+      <div class="nav-overlay-top">
+        <a href={localePath(pages.home.path, locale)}><Logo /></a>
+        <button type="button" data-menu-close class="ty-body rounded-[var(--radius)] border px-3 py-2">{t("navClose", "Close")}</button>
+      </div>
+      <ul class="nav-list ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
         {header.map((item, index) => typeof item === "string"
           ? <li><a class="hover:underline" href={localePath(pages[item].path, locale)}>{labelFor(pages[item].label)}</a></li>
           : <li class="relative" data-nav-group>
@@ -25,21 +29,23 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
               <span>{labelFor(item.label)}</span>
               <svg class="nav-chevron size-2.5 shrink-0" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
             </button>
+            <span class="nav-group-label ty-caption">{labelFor(item.label)}</span>
             <div data-nav-panel class="pt-2">
-              <ul id={"nav-group-" + index} data-surface="base" class="min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:shadow-sm">
+              <ul id={"nav-group-" + index} data-surface="base" class="nav-group-list min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:shadow-sm">
                 {item.items.map((key) => <li><a class="hover:underline" href={localePath(pages[key].path, locale)}>{labelFor(pages[key].label)}</a></li>)}
               </ul>
             </div>
           </li>)}
-        <li><Button href={localePath(pages.donate.path, locale)} size="sm">{labelFor(pages.donate.label)}</Button></li>
+        <li class="nav-donate"><Button href={localePath(pages.donate.path, locale)} size="sm">{labelFor(pages.donate.label)}</Button></li>
       </ul>
     </nav>
   </Container>
 </Section>
 <style>
-  [data-menu-toggle] { display: none; }
+  [data-menu-toggle], .nav-overlay-top, .nav-group-label { display: none; }
   .nav-chevron { transition: transform 0.2s ease; }
   [data-nav-group][data-open] .nav-chevron { transform: rotate(180deg); }
+  :global(html.menu-open) { overflow: hidden; }
   @media (width >= 64rem) {
     [data-nav-panel] {
       position: absolute; top: 100%; left: 0; z-index: 10;
@@ -57,17 +63,37 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
   @media (width < 64rem) {
     :global(.has-mobile-menu) [data-menu-toggle] { display: inline-flex; }
     :global(.has-mobile-menu) [data-site-nav]:not([data-open]) { display: none; }
+    :global(.has-mobile-menu) [data-nav-trigger] { display: none; }
+    :global(.has-mobile-menu) .nav-group-label { display: block; color: var(--surface-fg-muted); }
     [data-site-nav] { max-height: 65dvh; overflow-y: auto; }
-    :global(.has-nav-js) [data-nav-group]:not([data-open]) > [data-nav-panel] { display: none; }
+    [data-site-nav][data-open] {
+      position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; max-height: none;
+      display: flex; flex-direction: column; padding: var(--nav-header-offset, 0px) var(--nav-inset) 2rem;
+      overscroll-behavior: contain; animation: nav-fade 0.2s ease;
+    }
+    [data-site-nav][data-open] .nav-overlay-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      min-height: calc(var(--nav-h) - 1px);
+    }
+    [data-site-nav][data-open] .nav-list { flex: 1; min-height: 0; align-items: stretch; gap: 1.5rem; padding-block: 2rem; }
+    [data-site-nav][data-open] .nav-list li:not(.nav-donate) a {
+      font-family: var(--font-display); font-size: clamp(1.75rem, 3vw + 1rem, 3.4375rem); line-height: 1.1;
+    }
+    [data-site-nav][data-open] .nav-group-list { border: 0; padding: 0; min-width: 0; }
+    [data-site-nav][data-open] .nav-donate { margin-top: auto; }
+    [data-site-nav][data-open] .nav-donate > a { width: 100%; }
   }
+  @keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .nav-chevron, [data-nav-panel] { transition: none; }
+    [data-site-nav][data-open] { animation: none; }
   }
 </style>
 <script>
   const nav = document.querySelector<HTMLElement>("[data-site-nav]");
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  if (nav && toggle) {
+  const closeButton = document.querySelector<HTMLButtonElement>("[data-menu-close]");
+  if (nav && toggle && closeButton) {
     const root = document.documentElement;
     root.classList.add("has-mobile-menu", "has-nav-js");
     const desktop = matchMedia("(min-width: 64rem)");
@@ -81,12 +107,64 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
     const closeGroups = (except?: HTMLElement) => {
       for (const group of groups) if (group !== except) setGroup(group, false);
     };
-    const setMenu = (open: boolean) => {
+
+    // Siblings of the nav's ancestors go inert while the overlay is open, so the page behind it cannot take focus.
+    let inerted: Element[] = [];
+    const setPageInert = (on: boolean) => {
+      if (!on) {
+        for (const element of inerted) element.removeAttribute("inert");
+        inerted = [];
+        return;
+      }
+      let node: Element = nav;
+      while (node !== document.body && node.parentElement) {
+        for (const sibling of Array.from(node.parentElement.children)) {
+          if (sibling === node || sibling.hasAttribute("inert")) continue;
+          sibling.setAttribute("inert", "");
+          inerted.push(sibling);
+        }
+        node = node.parentElement;
+      }
+    };
+
+    // Opening moves focus to Close; closing releases inert and the scroll lock before focus returns to Menu.
+    const setMenu = (open: boolean, returnFocus = false) => {
+      if (nav.hasAttribute("data-open") === open) return;
+      if (open) {
+        const headerTop = nav.closest("header")?.getBoundingClientRect().top ?? 0;
+        nav.style.setProperty("--nav-header-offset", `${Math.max(0, headerTop)}px`);
+      } else nav.style.removeProperty("--nav-header-offset");
       nav.toggleAttribute("data-open", open);
       toggle.setAttribute("aria-expanded", String(open));
+      root.classList.toggle("menu-open", open);
+      setPageInert(open);
+      window.dispatchEvent(new Event(open ? "scroll:lock" : "scroll:unlock"));
+      if (open) closeButton.focus();
+      else if (returnFocus) toggle.focus();
+    };
+
+    const trapFocus = (event: KeyboardEvent) => {
+      const items = [...nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
+        .filter((element) => element.getClientRects().length > 0);
+      const first = items[0];
+      const last = items.at(-1);
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const outside = !(active instanceof Node) || !nav.contains(active);
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     toggle.addEventListener("click", () => setMenu(!nav.hasAttribute("data-open")));
+    closeButton.addEventListener("click", () => setMenu(false, true));
+    desktop.addEventListener("change", (event) => {
+      if (event.matches) setMenu(false);
+    });
 
     for (const group of groups) {
       let timer: number | undefined;
@@ -126,14 +204,17 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
       }
     });
     document.addEventListener("keydown", (event) => {
+      if (event.key === "Tab" && nav.hasAttribute("data-open")) {
+        trapFocus(event);
+        return;
+      }
       if (event.key !== "Escape") return;
       const openGroup = groups.find((group) => group.hasAttribute("data-open"));
       if (openGroup) {
         setGroup(openGroup, false);
         triggerOf(openGroup)?.focus();
       } else if (nav.hasAttribute("data-open")) {
-        setMenu(false);
-        toggle.focus();
+        setMenu(false, true);
       }
     });
   }

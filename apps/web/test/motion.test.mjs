@@ -37,6 +37,17 @@ test("stat count-up and mark sweep are not restored", () => {
   assert.doesNotMatch(motion, /data-animate="stat"|data-animate="sweep"|querySelectorAll\("mark"\)/);
 });
 
+test("scroll:lock and scroll:unlock stop and start Lenis, and exist only inside the reduced-motion-gated Lenis setup", () => {
+  assert.match(motion, /window\.addEventListener\("scroll:lock", lock\)/);
+  assert.match(motion, /window\.addEventListener\("scroll:unlock", unlock\)/);
+  assert.match(motion, /const lock = \(\) => lenis\.stop\(\);/);
+  assert.match(motion, /const unlock = \(\) => lenis\.start\(\);/);
+  assert.match(motion, /if \(document\.documentElement\.classList\.contains\("menu-open"\)\) lock\(\);/);
+  assert.ok(motion.indexOf('"scroll:lock"') > motion.indexOf("new Lenis("));
+  assert.match(motion, /window\.removeEventListener\("scroll:lock", lock\)/);
+  assert.match(motion, /window\.removeEventListener\("scroll:unlock", unlock\)/);
+});
+
 test("Motion.astro runs smooth scroll and entrance motion", () => {
   assert.match(shell, /setupSmoothScroll\(\)/);
   assert.match(shell, /setupMotion\(\)/);
