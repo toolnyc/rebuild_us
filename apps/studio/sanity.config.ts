@@ -1,12 +1,34 @@
-import { defineConfig } from "sanity";
+import { createElement, type ReactNode } from "react";
+import { Card, Stack, Text } from "@sanity/ui";
+import { defineConfig, type NavbarProps } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
+import { assertDataset, assertProjectId } from "../../scripts/lib/environments.mjs";
+
+const dataset = assertDataset(process.env.SANITY_STUDIO_DATASET);
+function DatasetNavbar(props: NavbarProps): ReactNode {
+  return createElement(
+    Stack,
+    { space: 0 },
+    props.renderDefault(props),
+    createElement(
+      Card,
+      { tone: "caution", padding: 2, borderBottom: true },
+      createElement(
+        Text,
+        { size: 1, weight: "bold", align: "center" },
+        `${dataset.toUpperCase()} dataset: changes here never reach www.rebuild.us`,
+      ),
+    ),
+  );
+}
 
 export default defineConfig({
   name: "rebuild",
-  title: "Rebuild",
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
-  dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
+  title: dataset === "production" ? "Rebuild" : `Rebuild (${dataset})`,
+  projectId: assertProjectId(process.env.SANITY_STUDIO_PROJECT_ID),
+  dataset,
+  ...(dataset === "production" ? {} : { studio: { components: { navbar: DatasetNavbar } } }),
   plugins: [
     structureTool({
       structure: (S) =>

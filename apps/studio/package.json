@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "sanity dev",
     "build": "sanity build",
+    "typecheck": "tsc --noEmit -p .",
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
     "seed": "node scripts/seed.mjs"
@@ -19,6 +20,7 @@
     "styled-components": "^6.4.3"
   },
   "devDependencies": {
+    "typescript": "6.0.3",
     "@sanity/client": "^6.29.1",
     "dotenv": "^17.4.2"
   }
