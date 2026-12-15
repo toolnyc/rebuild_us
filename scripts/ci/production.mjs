@@ -34,7 +34,7 @@ export async function stablePublishedManifest(client, attempts = 3) {
   throw new CiError("Published revisions were empty or did not stabilize while paging.");
 }
 
-export async function runProduction(io, { sha, report = console.log }) {
+export async function runProduction(io, { sha, candidateOnly = false, report = console.log }) {
   let phase = "preflight";
   let baseline, manifest, candidate, studioRevision;
   let studioAttempted = false;
@@ -67,6 +67,15 @@ export async function runProduction(io, { sha, report = console.log }) {
     report(`Candidate deployment: ${candidate.id}.`);
     await io.waitReady(candidate);
     await io.requireAliasesUnchanged(baseline);
+    if (candidateOnly) {
+      phase = "rehearsal verification";
+      await io.requireNoPendingPromotion();
+      await requireContent();
+      await requireHead();
+      await io.requireAliasesUnchanged(baseline);
+      report(`READY: ${candidate.id} unpromoted; aliases unchanged, no Studio deployment requested.`);
+      return;
+    }
 
     phase = "Studio preparation";
     await requireHead();

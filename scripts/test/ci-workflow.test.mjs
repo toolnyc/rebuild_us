@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { runChecks, stagingNeedsStudio } from "../ci/checks.mjs";
+import { runChecks, stagingInputsChanged, stagingNeedsStudio } from "../ci/checks.mjs";
 import { publicEnv, root } from "../ci/runtime.mjs";
 
 const workflow = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
@@ -57,6 +57,19 @@ test("main triggers resolve a moving branch, serialize together, and reject inva
   }
   assert.equal(resolve({ GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main",
     GITHUB_REF_TYPE: "branch", GITHUB_REF_NAME: "main", PRODUCTION_DEPLOY_ENABLED: "TRUE" }).outputs.production_enabled, "false");
+});
+
+test("candidate-only dispatch requires manual main and explicitly disabled production", () => {
+  const env = { GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF_TYPE: "branch", GITHUB_REF_NAME: "main",
+    GITHUB_REF: "refs/heads/main", CANDIDATE_ONLY: "true", PRODUCTION_DEPLOY_ENABLED: "false" };
+  const result = resolve(env);
+  assert.equal(result.status, 0);
+  assert.equal(result.outputs.production_enabled, "false");
+  for (const change of [{ GITHUB_EVENT_NAME: "push" }, { GITHUB_EVENT_NAME: "repository_dispatch" },
+    { GITHUB_REF: "refs/heads/staging" }, { PRODUCTION_DEPLOY_ENABLED: "true" }, { PRODUCTION_DEPLOY_ENABLED: "" }]) {
+    assert.equal(resolve({ ...env, ...change }).status, 1);
+  }
+  assert.match(workflow, /!inputs\.candidate_only && secrets\.SANITY_AUTH_TOKEN/);
 });
 
 function bootstrap({ env = {}, web = {}, studio = {}, marker } = {}) {
@@ -175,24 +188,37 @@ test("shared CI runs the environment matrix after live tests without configuring
   assert.equal(names.at(-1), "test:infra");
 });
 
-test("staging deploys for unknown diffs, manual events, and Studio/toolchain inputs only", () => {
+test("staging deploys for unknown diffs, manual events, and Studio/toolchain inputs only", async () => {
   const before = "b".repeat(40);
-  const push = { event: "push", before, sha };
   for (const value of [undefined, "", "0".repeat(40), "not-a-sha"]) {
-    assert.equal(stagingNeedsStudio({ ...push, before: value }, () => assert.fail("must not diff")), true);
+    assert.equal(stagingInputsChanged(value, sha, () => assert.fail("must not diff")), true);
   }
-  assert.equal(stagingNeedsStudio(push, () => ({ ok: false })), true);
-  assert.equal(stagingNeedsStudio({ event: "workflow_dispatch" }), true);
-  assert.equal(stagingNeedsStudio({ event: "pull_request" }), false);
+  assert.equal(stagingInputsChanged(before, sha, () => ({ ok: false })), true);
+  assert.equal(await stagingNeedsStudio({ event: "workflow_dispatch" }), true);
+  assert.equal(await stagingNeedsStudio({ event: "pull_request" }), false);
   const names = (...files) => (_label, _exe, args) => {
     assert.deepEqual(args, ["diff", "--no-renames", "--name-only", "-z", before, sha, "--"]);
     return { ok: true, output: files.map(f => `${f}\0`).join("") };
   };
   for (const file of ["apps/studio/package.json", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml",
     ".nvmrc", ".npmrc", ".github/workflows/ci.yml", "scripts/lib/environments.mjs", "scripts/ci/studio.mjs"]) {
-    assert.equal(stagingNeedsStudio(push, names(file)), true, file);
+    assert.equal(stagingInputsChanged(before, sha, names(file)), true, file);
   }
-  assert.equal(stagingNeedsStudio(push, names("apps/web/src/index.astro", "docs/environments.md")), false);
+  assert.equal(stagingInputsChanged(before, sha, names("apps/web/src/index.astro", "docs/environments.md")), false);
+});
+
+test("coalesced staging pushes include changes since hosted Studio, not just the last web push", async () => {
+  const hosted = "c".repeat(40);
+  const push = { event: "push", before: "b".repeat(40), sha };
+  const diff = (_label, _tool, args) => ({ ok: true, output: args.includes(hosted)
+    ? "apps/studio/sanity.config.ts\0apps/web/package.json\0" : "apps/web/package.json\0" });
+  const marker = { sha: hosted, runId: "34", runAttempt: "1", dataset: "staging",
+    host: "rebuild-us-staging", appId: "ck7gqk9vvug43du0fixso9t1" };
+  const check = (info) => stagingNeedsStudio(push, diff, async () => Response.json(info));
+  assert.equal(await check(marker), true);
+  assert.equal(await check({ ...marker, sha: push.before }), false);
+  assert.equal(await check({ ...marker, sha: push.before, dataset: "production" }), true);
+  assert.equal(await stagingNeedsStudio(push, diff, async () => { throw Error("offline"); }), true);
 });
 
 test("live build environment is explicit and removes all deployment credentials and fixture overrides", () => {

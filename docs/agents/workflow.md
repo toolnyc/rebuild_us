@@ -7,6 +7,10 @@ Pete's scoped approval. No standing agent bypass.
 
 ## Start and publish
 
+Run from a checkout with `pnpm install --frozen-lockfile` complete. The helper
+uses Studio's installed `dotenv` to check shared dataset settings and overrides
+before creating a branch. Missing dependencies stop creation.
+
 ```sh
 scripts/worktree-new.sh feat/<slug>
 # Work in the returned path; run AGENTS.md checks.

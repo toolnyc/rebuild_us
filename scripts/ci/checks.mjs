@@ -1,15 +1,23 @@
 import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { getStudioTarget } from "../lib/environments.mjs";
+import { hostedBuildInfo } from "./studio.mjs";
 import { command, ensure, publicEnv, readHead, requireSuccess, root, safeMessage, shaPattern, studio, web } from "./runtime.mjs";
 
 const loadPackage = (directory) => JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
 const hasScript = (directory, script) => Object.hasOwn(loadPackage(directory).scripts ?? {}, script);
 export const isV2 = () => hasScript(web, "test:v2");
 
-export function stagingNeedsStudio({ event, before, sha }, run = command) {
+export async function stagingNeedsStudio({ event, sha }, run = command, request) {
   if (event === "workflow_dispatch") return true;
   if (event !== "push") return false;
+  // Pending pushes can coalesce, so the last event's parent may never have deployed.
+  const marker = await hostedBuildInfo(getStudioTarget("staging"), crypto.randomUUID(), request).catch(() => null);
+  return stagingInputsChanged(marker?.sha, sha, run);
+}
+
+export function stagingInputsChanged(before, sha, run = command) {
   if (!shaPattern.test(before ?? "") || /^0+$/.test(before)) return true;
   const diff = run("Compare staging inputs", "git", ["diff", "--no-renames", "--name-only", "-z", before, sha, "--"]);
   if (!diff.ok) return true;
@@ -66,7 +74,7 @@ export function runChecks({ dataset, markerGate, env, log = console.log, cwd = r
   }
 }
 
-function main() {
+async function main() {
   const env = process.env;
   const dataset = env.CI_DATASET;
   ensure(dataset === "production" || dataset === "staging", "Missing or invalid CI dataset.");
@@ -78,14 +86,11 @@ function main() {
   }
   runChecks({ dataset, markerGate: env.GITHUB_EVENT_NAME === "pull_request" && dataset === "production",
     env: publicEnv(env, dataset) });
-  const before = env.GITHUB_EVENT_NAME === "push"
-    ? JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8")).before
-    : undefined;
-  const deploy = dataset === "staging" && stagingNeedsStudio({ event: env.GITHUB_EVENT_NAME, before, sha });
+  const deploy = dataset === "staging" && await stagingNeedsStudio({ event: env.GITHUB_EVENT_NAME, sha });
   appendFileSync(env.GITHUB_OUTPUT, `sha=${sha}\nstaging_studio=${deploy}\n`);
   console.log(`Checked source: ${sha}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { main(); } catch (error) { console.error(safeMessage(error)); process.exitCode = 1; }
+  try { await main(); } catch (error) { console.error(safeMessage(error)); process.exitCode = 1; }
 }

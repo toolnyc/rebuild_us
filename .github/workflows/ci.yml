@@ -7,6 +7,11 @@ on:
   repository_dispatch:
     types: [sanity-production-publish]
   workflow_dispatch:
+    inputs:
+      candidate_only:
+        description: "Handover only: upload an unpromoted main candidate, without deploying Studio"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,8 +32,12 @@ jobs:
         name: Resolve approved event and branch
         env:
           DISPATCH_ACTION: ${{ github.event.action }}
+          CANDIDATE_ONLY: ${{ inputs.candidate_only }}
           PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
         run: |
+          if [[ "$CANDIDATE_ONLY" == true ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$PRODUCTION_DEPLOY_ENABLED" == false ]] || exit 1
+          fi
           case "$GITHUB_EVENT_NAME" in
             pull_request)
               branch="$GITHUB_BASE_REF"
@@ -199,8 +208,10 @@ jobs:
       needs.checks.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') &&
-      needs.checks.outputs.production_enabled == 'true' &&
-      vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+      ((github.event_name == 'workflow_dispatch' && inputs.candidate_only == true &&
+        needs.checks.outputs.production_enabled == 'false' && vars.PRODUCTION_DEPLOY_ENABLED == 'false') ||
+       (inputs.candidate_only != true &&
+        needs.checks.outputs.production_enabled == 'true' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'))
     needs: checks
     environment: production
     runs-on: ubuntu-24.04
@@ -220,11 +231,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build, check, and coordinate production deployment
         env:
+          CANDIDATE_ONLY: ${{ inputs.candidate_only }}
           CHECKED_SHA: ${{ needs.checks.outputs.sha }}
           PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
           SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
           SANITY_STUDIO_DATASET: ${{ vars.SANITY_STUDIO_DATASET }}
-          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          SANITY_AUTH_TOKEN: ${{ !inputs.candidate_only && secrets.SANITY_AUTH_TOKEN || '' }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

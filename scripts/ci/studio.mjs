@@ -30,6 +30,18 @@ export function studioRevision(info) {
   return `${info.sha}/run-${info.runId}/attempt-${info.runAttempt}`;
 }
 
+export async function hostedBuildInfo(target, probe, request = fetchResponse) {
+  const url = `https://${target.host}.sanity.studio/static/build-info.json?ci=${probe}`;
+  const res = await request(url, { redirect: "manual" });
+  if (!res.ok) return null;
+  let info;
+  try { info = await res.json(); } catch { return null; }
+  if (!info || !shaPattern.test(info.sha) || !/^[1-9][0-9]*$/.test(info.runId) ||
+    !/^[1-9][0-9]*$/.test(info.runAttempt)) return null;
+  const expected = { ...target, sha: info.sha, runId: info.runId, runAttempt: info.runAttempt };
+  return matchesBuildInfo(info, expected) ? info : null;
+}
+
 export function assertWorkspace(manifest, target, projectId) {
   const workspaces = manifest?.workspaces;
   ensure(Array.isArray(workspaces) && workspaces.length === 1
@@ -58,19 +70,12 @@ export function createStudioOps({ target, projectId, client, env, token, sha, ru
     catch { throw new CiError("Could not validate the Sanity application with the Deploy Studio credential."); }
     assertStudioApp(app, target, projectId, scopedApplications);
   };
-  async function hostedInfo(probe) {
-    const res = await request(`${origin}/static/build-info.json?ci=${runId}-${runAttempt}-${probe}`, { redirect: "manual" });
-    if (!res.ok) return null;
-    try { return await res.json(); } catch { return null; } // Legacy Studio can return its HTML fallback.
-  }
+  const hostedInfo = () => hostedBuildInfo(target, `${runId}-${runAttempt}-${crypto.randomUUID()}`, request);
   return {
     validate,
     async observedRevision() {
-      const actual = await hostedInfo(crypto.randomUUID());
-      if (actual && matchesBuildInfo(actual, { ...expected, sha: actual.sha, runId: actual.runId, runAttempt: actual.runAttempt }) &&
-        shaPattern.test(actual.sha) && /^[1-9][0-9]*$/.test(actual.runId) && /^[1-9][0-9]*$/.test(actual.runAttempt)) {
-        return studioRevision(actual);
-      }
+      const actual = await hostedInfo();
+      if (actual) return studioRevision(actual);
       // Managed hosting may redirect the root to Sanity Dashboard even though
       // static files are public. Hash the deployed manifest when no CI marker exists.
       const probe = `${runId}-${runAttempt}-${crypto.randomUUID()}`;
@@ -106,7 +111,7 @@ export function createStudioOps({ target, projectId, client, env, token, sha, ru
       ensure(/\bDeployed 1\/1 schemas\b/.test(`${result.output}\n${result.stderr}`),
         "Sanity CLI did not confirm the required schema was stored.");
       await wait(async () => {
-        try { return matchesBuildInfo(await hostedInfo(crypto.randomUUID()), expected); }
+        try { return matchesBuildInfo(await hostedInfo(), expected); }
         catch { return false; }
       }, { tries: 18, interval: 4000, label: "Exact hosted Studio build-info" });
       return studioRevision(expected);

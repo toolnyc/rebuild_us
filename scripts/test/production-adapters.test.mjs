@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { digest, hashOutput, inspectStatic, pointTestsAtCandidate } from "../ci/artifact.mjs";
 import { assertStudioApp, assertWorkspace, buildInfo, createStudioOps } from "../ci/studio.mjs";
 import { assertCandidate, candidateFromOutput, createVercelOps, productionDomains, promotionStatus, stagingDomain,
-  validatePulledEnv, vercelProjectId } from "../ci/vercel.mjs";
+  prepareBuildEnv, validatePulledEnv, vercelProjectId } from "../ci/vercel.mjs";
 
 const sha = "a".repeat(40), projectId = "project1";
 const target = { dataset: "production", host: "demo-studio", appId: "fakeappid" };
@@ -126,6 +126,21 @@ test("Vercel JSON identity, Production-only candidate, and tokenless pulled envi
   for (const altered of [{ SANITY_DATASET: "staging" }, { SANITY_API_TOKEN: "secret" }, { REBUILD_TEST_CONTENT: "on" }]) {
     assert.throws(() => validatePulledEnv({ ...env, ...altered }, projectId), /do not match|forbidden/);
   }
+});
+
+test("only rehearsal removes the legacy token from the disposable file without changing other settings", async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), "candidate-env-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const path = join(temp, ".env.production.local");
+  const data = `SANITY_PROJECT_ID=${projectId}\nSANITY_DATASET=production\nSANITY_API_TOKEN="example"\nAXIOM_DATASET="unchanged"\n`;
+  await writeFile(path, data);
+  await assert.rejects(prepareBuildEnv(path, data, projectId, false), /forbidden/);
+  assert.equal(await readFile(path, "utf8"), data);
+  const scanned = await prepareBuildEnv(path, data, projectId, true);
+  assert.equal(scanned.SANITY_API_TOKEN, "example");
+  assert.equal(await readFile(path, "utf8"), data.replace('SANITY_API_TOKEN="example"', ""));
+  await assert.rejects(prepareBuildEnv(path, data + "REBUILD_TEST_CONTENT=1\n", projectId, true), /forbidden/);
+  await assert.rejects(prepareBuildEnv(path, data.replace("=production", "=staging"), projectId, true), /do not match/);
 });
 
 test("Vercel API observes pending promotion even if old, checks all aliases, and confirms served artifact bytes", async () => {

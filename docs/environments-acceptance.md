@@ -231,8 +231,10 @@ Only rollout documentation changed after this source check.
 - Observe fork PR public-variable behavior without a secret workaround.
 - Approved production publishing pause, settled promotions, recorded Studio
   revision, auto-assign false, old webhook disabled, main Git deployment disabled.
-- Tokenless unpromoted production splash candidate, removal of Production token
-  only after it passes, and explicitly approved production Studio/web manual run.
+- Approved [candidate-only rehearsal](environments.md#handover-rehearsal-before-enabling-production)
+  on merged main with production automation disabled. Require the unpromoted
+  READY identifier and unchanged alias evidence before Production token removal.
+  Then separately approve the full production Studio/web manual run.
 - Exact final artifact tested/uploaded/promoted, content/source fences,
   hosted unique run/attempt build-info, READY/domain verification, unchanged
   staging alias, identifiers/results only in diagnostics.

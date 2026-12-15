@@ -60,37 +60,20 @@ resolve_main_checkout() {
   [ "$MAIN_CHECKOUT" = "$expected" ] || die "scripts must belong to the shared main checkout $expected (found $MAIN_CHECKOUT)"
 }
 
-# Prints the value of the last KEY assignment in FILE; exits 1 when KEY is absent. Values are never echoed by callers.
-env_key_value() {
-  awk -v k="$2" -v q="'" '
-    {
-      line = $0
-      sub(/^[ \t]*export[ \t]+/, "", line)
-      if (index(line, k) != 1) next
-      rest = substr(line, length(k) + 1)
-      if (rest !~ /^[ \t]*=/) next
-      sub(/^[ \t]*=[ \t]*/, "", rest)
-      sub(/[ \t\r]+$/, "", rest)
-      gsub("^[\"" q "]|[\"" q "]$", "", rest)
-      found = rest
-      set = 1
-    }
-    END { if (set) { print found; exit 0 } exit 1 }
-  ' "$1"
-}
-
-require_env_value() {
-  if ! value=$(env_key_value "$1" "$2"); then
-    die "$2 is not set in $1"
-  fi
-  [ "$value" = staging ] || die "$2 in $1 must be staging"
+require_staging() {
+  node -e '
+    const [base, file, key, mode] = process.argv.slice(1);
+    const {parse} = require("node:module").createRequire(base)("dotenv");
+    const values = parse(require("node:fs").readFileSync(file));
+    if (mode === "override" && !Object.hasOwn(values, key)) process.exit(0);
+    if (values[key] !== "staging") process.exit(1);
+  ' "$SCRIPT_DIR/../apps/studio/package.json" "$1" "$2" "${3:-required}" ||
+    die "$2${3:+ override} in $1 must be staging (requires installed Studio dependencies)"
 }
 
 refuse_non_staging_override() {
   [ -f "$1" ] || return 0
-  if value=$(env_key_value "$1" "$2"); then
-    [ "$value" = staging ] || die "$2 override in $1 must be staging or removed"
-  fi
+  require_staging "$1" "$2" override
 }
 
 # Shared env sources in the main checkout must default to staging, including any .env.local override.
@@ -98,8 +81,8 @@ verify_shared_env() {
   for rel in $ENV_LINKS; do
     [ -f "$MAIN_CHECKOUT/$rel" ] || die "shared env source is missing: $MAIN_CHECKOUT/$rel"
   done
-  require_env_value "$MAIN_CHECKOUT/apps/web/.env" SANITY_DATASET
-  require_env_value "$MAIN_CHECKOUT/apps/studio/.env" SANITY_STUDIO_DATASET
+  require_staging "$MAIN_CHECKOUT/apps/web/.env" SANITY_DATASET
+  require_staging "$MAIN_CHECKOUT/apps/studio/.env" SANITY_STUDIO_DATASET
   refuse_non_staging_override "$MAIN_CHECKOUT/apps/web/.env.local" SANITY_DATASET
   refuse_non_staging_override "$MAIN_CHECKOUT/apps/studio/.env.local" SANITY_STUDIO_DATASET
 }

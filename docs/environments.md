@@ -149,6 +149,11 @@ push/manual/publish triggers in `production`. It never automatically cancels an
 in-flight production run. Pending events may coalesce; there is no guaranteed
 FIFO or one-deployment-per-publish promise.
 
+Staging pushes compare the checked tree with the SHA in hosted staging Studio's
+build-info, not the parent of the latest push. Missing, mismatched or unreadable
+build-info or an unavailable diff triggers a Studio deploy. A web-only change
+can skip Studio only if that comparison shows no outstanding Studio inputs.
+
 Production: record live web/Studio and a stable published ID/revision manifest;
 repeat fresh live checks; build and test the exact production prebuilt output;
 upload without domains and wait READY; verify source; build/deploy matching
@@ -161,6 +166,30 @@ output may enter the deliverable.
 Content-to-live delay includes the queue, checks, candidate build/upload, Studio
 deployment/verification, and promotion. No fixed latency is promised. A failed
 Actions run is a failed deployment even when the webhook returned 204.
+
+## Handover rehearsal (before enabling production)
+
+After the approved merge, with publishing paused, the old webhook disabled,
+automatic domain assignment off, no pending promotion and independent main
+Git deployments confirmed stopped, record web, Studio and staging baselines.
+Keep `PRODUCTION_DEPLOY_ENABLED=false`. Obtain explicit upload approval and
+configure the Production Environment Vercel credential and project variables.
+No Studio deployment credential is needed for this run.
+
+```sh
+gh workflow run ci.yml --repo toolnyc/rebuild_us --ref main -f candidate_only=true
+```
+
+This **uploads** a Production candidate with `--skip-domain`. It is not an
+offline check. Only a manual main run with the switch explicitly false can use
+this mode. It strips the legacy Sanity API token from the runner's temporary
+Vercel file, never the provider settings. Normal releases still reject that token.
+Require a successful run ending in `READY: ... unpromoted`, unchanged production
+and staging aliases, stable source/content and no pending promotion. Verify the
+recorded deployment ID and Studio baseline before requesting token removal.
+The rehearsal never deploys Studio or promotes. On failure inspect provider
+state and keep publishing paused. A subsequent approved full deployment
+builds a fresh checked candidate; it does not promote the rehearsal.
 
 ## Manual rebuild, pause, and recovery
 

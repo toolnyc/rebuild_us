@@ -76,6 +76,7 @@ exit 0
 
   const env = {
     HOME: home,
+    NODE_PATH: join(SCRIPTS_DIR, '../apps/studio/node_modules'),
     PATH: `${bin}:${GIT_BIN_DIR}:${dirname(process.execPath)}:/usr/bin:/bin`,
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
@@ -313,10 +314,15 @@ describe('worktree-new.sh', () => {
     assert.match(out(r), /shared env source is missing/);
 
     writeFileSync(studioEnv, 'SANITY_STUDIO_DATASET=staging\n');
-    writeFileSync(join(fx.main, 'apps/web/.env.local'), 'SANITY_DATASET=production\n');
+    writeFileSync(join(fx.main, 'apps/web/.env.local'), 'SANITY_DATASET=staging\n  SANITY_DATASET=production\n');
     r = fx.run('worktree-new.sh', ['feat/env']);
     assert.notEqual(r.status, 0);
     assert.match(out(r), /override in .* must be staging/);
+    unlinkSync(join(fx.main, 'apps/web/.env.local'));
+    writeFileSync(studioEnv, 'SANITY_STUDIO_DATASET=staging\n\tSANITY_STUDIO_DATASET: "production"\n');
+    r = fx.run('worktree-new.sh', ['feat/env']);
+    assert.notEqual(r.status, 0);
+    assert.match(out(r), /SANITY_STUDIO_DATASET in .*must be staging/);
     assert.equal(out(r).includes(SECRET), false);
     assert.equal(fx.branchExists('feat/env'), false);
     assert.equal(existsSync(fx.dest('feat/env')), false);

@@ -7,7 +7,7 @@ const sha = "a".repeat(40);
 const revision = `${sha}/run-2/attempt-1`;
 const first = { hash: "manifest-one", count: 10 };
 const moved = { hash: "manifest-two", count: 11 };
-function fixture({ fail, headAt, contentAt, current = sha, inspect = [] } = {}) {
+function fixture({ fail, headAt, contentAt, current = sha, inspect = [], candidateOnly = false } = {}) {
   const steps = [], notes = [];
   let heads = 0, manifests = 0;
   const call = (name, value) => async (...args) => {
@@ -30,8 +30,21 @@ function fixture({ fail, headAt, contentAt, current = sha, inspect = [] } = {}) 
     verifyPromotion: call("verifyPromotion", assertCandidate),
     inspect: call("inspect", inspect),
   };
-  return { steps, notes, run: (source = sha) => runProduction(io, { sha: source, report: line => notes.push(line) }) };
+  return { steps, notes, run: (source = sha) => runProduction(io, { sha: source, candidateOnly, report: line => notes.push(line) }) };
 }
+
+test("rehearsal stops at verified READY without Studio or promotion, including late drift", async () => {
+  for (const options of [{}, { contentAt: 3 }, { headAt: 2 }, { fail: "checkPromotion" }, { fail: "checkAliases" }]) {
+    const f = fixture({ candidateOnly: true, ...options });
+    if (Object.keys(options).length) await assert.rejects(f.run(), /did not complete/);
+    else {
+      await f.run();
+      assert.match(f.notes.at(-1), /READY.*unpromoted/);
+    }
+    assert.ok(f.steps.includes("waitReady"));
+    assert.ok(!f.steps.some(step => /studio|promote|verifyPromotion/i.test(step)));
+  }
+});
 
 function assertCandidate(candidate, artifact) {
   assert.equal(candidate.id, "dpl_candidate");

@@ -22,20 +22,27 @@ function deploymentContext(dataset, env) {
     ensure(JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8")).action === "sanity-production-publish",
       "Rejected unsupported production dispatch.");
   }
-  ensure(!production || env.PRODUCTION_DEPLOY_ENABLED === "true", "Production deployment is not enabled.");
+  const candidateOnly = env.CANDIDATE_ONLY === "true";
+  if (candidateOnly) {
+    ensure(production && env.GITHUB_EVENT_NAME === "workflow_dispatch" &&
+      env.PRODUCTION_DEPLOY_ENABLED === "false" && !env.SANITY_AUTH_TOKEN,
+    "Rehearsal requires manual main dispatch with production disabled and no Studio credential.");
+  } else {
+    ensure(!production || env.PRODUCTION_DEPLOY_ENABLED === "true", "Production deployment is not enabled.");
+    ensure(env.SANITY_AUTH_TOKEN, "Missing GitHub Environment Deploy Studio credential.");
+  }
   ensure(env.SANITY_STUDIO_DATASET === dataset, "GitHub Environment Studio dataset does not match the hardcoded deployment target.");
   const projectId = assertProjectId(env.SANITY_PROJECT_ID);
   ensure(projectId === verifiedProjectId, "Unexpected Sanity project for Rebuild.");
-  ensure(env.SANITY_AUTH_TOKEN, "Missing GitHub Environment Deploy Studio credential.");
   ensure(shaPattern.test(env.CHECKED_SHA ?? "") && readHead() === env.CHECKED_SHA, "Deployment checkout is not the checked source.");
   const target = getStudioTarget(dataset);
   ensure(target.dataset === dataset, "Studio target map dataset does not match the selected deployment.");
-  return { projectId, target, sha: env.CHECKED_SHA, buildEnv: publicEnv(env, dataset) };
+  return { projectId, target, sha: env.CHECKED_SHA, candidateOnly, buildEnv: publicEnv(env, dataset) };
 }
 
 async function main(dataset, env) {
   assertDataset(dataset);
-  const { projectId, target, sha, buildEnv } = deploymentContext(dataset, env);
+  const { projectId, target, sha, candidateOnly, buildEnv } = deploymentContext(dataset, env);
   const studio = createStudioOps({
     target, projectId, env: buildEnv, token: env.SANITY_AUTH_TOKEN, sha,
     runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT,
@@ -72,8 +79,8 @@ async function main(dataset, env) {
       // If pull succeeds but validation/checks fail, the runner's downloaded
       // env is still removed by the top-level finally block.
       await vercel.link();
-      await studio.validate();
-      const pulled = await vercel.pulledEnv();
+      if (!candidateOnly) await studio.validate();
+      const pulled = await vercel.pulledEnv({ candidateOnly });
       secrets = [env.SANITY_AUTH_TOKEN, env.VERCEL_TOKEN, env.GH_TOKEN,
         ...Object.entries(pulled).filter(([key]) => /(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)/i.test(key)).map(([, value]) => value)]
         .filter(Boolean).map((secret) => Buffer.from(secret));
@@ -148,7 +155,7 @@ async function main(dataset, env) {
       else lines.push("Current Studio revision is unknown.");
       return lines;
     },
-  }, { sha }).finally(() => vercel.removePulledEnv());
+  }, { sha, candidateOnly }).finally(() => vercel.removePulledEnv());
 }
 
 try {

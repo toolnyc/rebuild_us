@@ -1,4 +1,5 @@
-import { readFile, rm } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { command, ensure, fetchJson, fetchResponse, poll, requireSuccess, requireStudio, root, web } from "./runtime.mjs";
 import { digest } from "./artifact.mjs";
@@ -48,6 +49,23 @@ export function validatePulledEnv(pulled, projectId) {
     ensure(!pulled[key], "Vercel Production contains a forbidden CI, fixture, or Sanity override.");
   }
   ensure(!pulled.VERCEL_ENV || pulled.VERCEL_ENV === "production", "Downloaded VERCEL_ENV is not production.");
+}
+
+export async function prepareBuildEnv(path, data, projectId, candidateOnly) {
+  const { parse } = requireStudio("dotenv");
+  const pulled = parse(data);
+  if (candidateOnly && Object.hasOwn(pulled, "SANITY_API_TOKEN")) {
+    // Only change the disposable runner copy. Preserve every other Vercel setting verbatim.
+    const clean = data.replace(/^[ \t]*(?:export[ \t]+)?SANITY_API_TOKEN[ \t]*=.*$/gm, "");
+    const { SANITY_API_TOKEN, ...expected } = pulled;
+    ensure(isDeepStrictEqual(parse(clean), expected), "Could not isolate the legacy Sanity token.");
+    await writeFile(path, clean, { mode: 0o600 });
+    validatePulledEnv(parse(await readFile(path, "utf8")), projectId);
+  } else {
+    validatePulledEnv(pulled, projectId);
+  }
+  // Include the original value in the artifact exclusion scan, never in the build environment.
+  return pulled;
 }
 
 export function createVercelOps({ orgId, projectId, token, sha, env, requestJson = fetchJson, request = fetchResponse, run = command }) {
@@ -109,15 +127,14 @@ export function createVercelOps({ orgId, projectId, token, sha, env, requestJson
       ensure(link.orgId === orgId && link.projectId === projectId && link.settings?.rootDirectory === "apps/web",
         "Vercel pulled settings did not match the approved linked project and app root.");
     },
-    async pulledEnv() {
+    async pulledEnv({ candidateOnly = false } = {}) {
       const found = [];
       for (const path of envFiles) {
         const data = await readFile(path, "utf8").catch((error) => error.code === "ENOENT" ? null : Promise.reject(error));
-        if (data !== null) found.push(requireStudio("dotenv").parse(data));
+        if (data !== null) found.push({ path, data });
       }
       ensure(found.length === 1, "Expected one downloaded Vercel Production environment file.");
-      validatePulledEnv(found[0], env.SANITY_PROJECT_ID);
-      return found[0];
+      return prepareBuildEnv(found[0].path, found[0].data, env.SANITY_PROJECT_ID, candidateOnly);
     },
     async removePulledEnv() {
       for (const path of envFiles) await rm(path, { force: true });
