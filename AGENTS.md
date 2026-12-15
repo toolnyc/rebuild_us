@@ -27,7 +27,7 @@ The wireframes are grayscale and define layout and draft copy only. Visual styli
 - **Structure:** pnpm-workspace monorepo (`apps/web`, `apps/studio`)
 - **Hosting:** Vercel; canonical origin is `https://www.rebuild.us` (ADR-0010). The environment rollout replaces independent production promotion with Actions checks → production candidate → matching Studio → web promotion. Staging/features retain Git Preview deployment. See `docs/environments.md` for rollout/approval status; production automation stays disabled until handover is verified.
 - **Integrations:** Solidarity Tech (`act.rebuild.us`) — founding-member signup and get-involved form embeds, whose URLs are set in `siteSettings`, with UTM pass-through (ADR-0009); Fundraise Up — checkout modal opened after the signup form submits (capture-then-pay, ADR-0005)
-- **Tooling:** TypeScript strict; Node 24.22.2, pnpm 10.15.1, locked TypeScript 6.0.3/Astro check 0.9.12. Prettier is not enforced; no ESLint. The shared CI workflow defines the required `checks` status for main/staging; bootstrap both before activating strict rulesets.
+- **Tooling:** TypeScript strict; Node 24.22.2, pnpm 10.15.1, locked TypeScript 6.0.3/Astro check 0.9.12. Prettier is not enforced; no ESLint. Active main/staging rulesets require a PR and up-to-date `checks` from GitHub Actions. Published main still has only the workflow bootstrap; this minimal tooling/pipeline branch remains unmerged and approval-gated.
 
 See `docs/adr/0001-stack.md` and the other ADRs in `docs/adr/` for the decisions behind this. There is no backend, auth, or database.
 
@@ -67,10 +67,11 @@ need Pete's scoped approval. Never submit live forms/donations in staging.
 Production Studio is `https://rebuild-us.sanity.studio/`; staging Studio is
 `https://rebuild-us-staging.sanity.studio/`. The validated dataset selects one
 workspace and the exact host/app. Test schema changes locally against staging.
-After rollout, staging pushes deploy Studio on Studio/toolchain/workflow changes;
-manual staging runs always deploy. Every production run deploys Studio at the
-checked SHA before promotion, including content rebuilds. Verify the unique
-hosted build-info, not CLI exit alone. No production upload during staging review.
+Verified staging automation deploys Studio on Studio/toolchain/workflow-changing
+pushes; manual staging runs always deploy. Production Actions remains disabled
+until its approved handover. After handover, every production run deploys Studio
+at the checked SHA before promotion, including content rebuilds. Verify the
+unique hosted build-info, not CLI exit alone. No production upload during staging review.
 
 ### Do not run the seed script against production
 

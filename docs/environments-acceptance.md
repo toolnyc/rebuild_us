@@ -1,6 +1,6 @@
 # Environment rollout evidence
 
-Date: 2026-12-09. Implementation is **not complete** until the remaining
+Preflight date: 2026-12-09. Implementation is **not complete** until the remaining
 account/approval gates below pass. Local tests are not account readiness.
 
 ## Verified preflight and approved bootstrap
@@ -80,8 +80,8 @@ V2 production documents already exist.
 
 Pinned dependency install reports TypeScript-5 peer ranges in existing Sanity/
 Astro transitive dependencies. No major workaround/upgrade was applied; both
-TypeScript-6 checks and both builds passed locally. Ubuntu verification remains
-required. The pre-existing localhost:3333 Studio process was not stopped or
+TypeScript-6 checks and both builds passed locally. Ubuntu PR/branch checks
+subsequently passed as recorded below. The pre-existing localhost:3333 Studio process was not stopped or
 changed; it may retain its previously loaded production environment.
 
 The main bootstrap initially failed because esbuild 0.27.0 resolved a missing
@@ -94,9 +94,9 @@ or upgraded; existing peer variants were re-resolved for the requested tooling.
 The separate workflow-only commits are
 `d1ca8f699adcf747e37ec89ae1afd01db9d548f4` on the cleanup-based feature and
 `33a9a6e12eb7a2a0c25198cd1b0694bb40744ffa` on the main-based checks branch.
-These local checks do not establish Ubuntu, fork-variable or provider behavior.
-The hosted staging Studio is still the registration build, not the final
-target-map/share-link build or a uniquely verified Actions build.
+Those local checks alone do not establish fork-variable or production-provider
+behavior. Hosted staging was subsequently replaced by the final target-map/
+share-link build and uniquely verified against Actions, as recorded below.
 
 Final shared checks passed against implementation source
 `c4dedc3c991ee6428ba958258278cdf11a17f6a3` (staging) and
@@ -118,25 +118,117 @@ standalone PDF's existing favicon.ico 404 and the deliberate missing-page 404
 were observed. Task-owned QA servers and Chrome tabs were closed; existing
 user servers were left alone.
 
+## Verified staged account rollout
+
+### Refreshed minimal splash bootstrap checks
+
+After merging current main locally, the actual `scripts/ci/checks.mjs` entry
+point passed against source `470e9d54c3341cfd3aeff24dccf0606fb0b31376`
+with tokenless published production data and local PR-style inputs. This was
+not a hosted GitHub test-merge run or a provider candidate/upload.
+Frozen install, installed web/Studio typechecks, production web tests, Studio
+build and offline infrastructure tests all passed. Optional absent legacy
+fixture/environment/Studio test commands were no-ops, not additional coverage.
+Node 24.22.2 and pnpm 10.15.1 were verified; no dependency update was applied.
+
+All 13 infrastructure JavaScript files passed `node --check`; all three POSIX
+helpers passed `sh -n`. Fresh actionlint could not run because its temporary
+1.7.7 binary is gone and no actionlint/Go executable is installed. The unchanged
+workflow and shared runtime/helper files remain byte-identical to published
+staging, whose real Ubuntu checks passed. The original untracked spec and this
+branch's spec copy have identical Git blob hashes. `git diff --check` passed.
+Only rollout documentation changed after this source check.
+
+### Account evidence
+
+- Repository variables and exact branch-only Environments are configured;
+  production Actions stays disabled. Existing Environment `Production` matches
+  workflow `production`; staging permits staging only. No tag policies or
+  production secrets were added.
+- Pete's independent staging Deploy Studio (Token only) credential is verified,
+  explicitly non-expiring, next rotation 2027-03-09. It successfully deployed
+  schemas/Studio; no dataset/host scope is claimed.
+- Real Ubuntu PR checks passed for [main](https://github.com/toolnyc/rebuild_us/actions/runs/48320521428)
+  and [staging](https://github.com/toolnyc/rebuild_us/actions/runs/48320522672).
+  Deployment jobs skipped. Pinned v4 Actions emitted Node 20 warnings and passed
+  under forced Node 24; pins were retained.
+- [PR #11](https://github.com/toolnyc/rebuild_us/pull/11) squash-merged staging
+  implementation; [PR #10](https://github.com/toolnyc/rebuild_us/pull/10) merged
+  workflow-only main; [PR #12](https://github.com/toolnyc/rebuild_us/pull/12)
+  back-synced main with a merge commit. Each had exact-head conversational
+  approval. Main is an ancestor of current staging.
+- [Main push CI](https://github.com/toolnyc/rebuild_us/actions/runs/48350360500)
+  passed; deployments skipped. The legacy Git integration produced READY
+  production `dpl_HwGzP6EC9HorMRLPC7mzGBEeW7yL` at main
+  `b5ffac07b1cf8536eb55daf5425033c390e43477`. Anonymous browser checks retained
+  the splash, production assets/form/canonical, indexability and no overflow.
+- [Staging back-sync CI](https://github.com/toolnyc/rebuild_us/actions/runs/48356221174)
+  passed checks and unattended Studio deployment; production skipped.
+  Public build-info HTTP 200 exactly matched staging SHA
+  `6ab22e418bc3cd626f5087e6ab93b30438543f8f`, dataset staging,
+  host rebuild-us-staging, app ck7gqk9vvug43du0fixso9t1, run 48356221174,
+  attempt 1. Hosted banner and real bilingual copy buttons were verified.
+- Active rulesets 29120831 main / 29120832 staging require PRs, strict fresh
+  `checks` from GitHub Actions app 15368, zero approvals, no bypasses,
+  non-fast-forward or deletion. Main merge only; staging merge/squash.
+  Rebase off; auto-delete enabled only after both deletion protections passed
+  API inspection. No destructive protection probe was attempted.
+- Stable staging hostname was approved, assigned to Preview staging and
+  verified before its separately approved public exception. A discovered
+  pre-existing automatic staging-alias exception was separately approved for
+  removal. Only the stable hostname remains excepted; anonymous generated
+  feature and automatic staging branch URLs still redirect to Vercel login.
+- Anonymous stable-host normal/Spanish/PDF/404 GET/HEAD pass expected 200/404,
+  exact noindex/nofollow header, one noindex meta, production canonicals where
+  applicable and disallow robots. Images/stylesheets/fonts pass 200; font
+  CORS/cache headers retained; PDF embedding passes 200. Responsive 390/768/1440
+  checks passed. Existing standalone PDF favicon.ico 404 remains.
+- Staging hook and Sanity webhook are enabled with the exact filter in
+  environments.md, empty projection and drafts/versions excluded. Owner Pete,
+  no automatic expiry, joint rotation 2027-03-09 explicitly approved.
+  Both included Sanity webhook slots are used; no plan upgrade was performed.
+- Initial hook verification had two operational failures: a timed-out clipboard
+  action appears to have resumed and produced two staging builds, not one;
+  then a provider identifier was printed before it was recognized as the hook
+  capability. After disclosure and scoped approval, that URL was revoked,
+  the hook replaced, and Sanity's target updated/verified. No capability is
+  repeated here. A clean replacement verification produced exactly one READY
+  build, `dpl_tLZ3r4Ym2shcmqxzYGic551GqekP`, and moved the stable alias.
+- Separate content-write approval covered only a unique temporary staging share
+  document, existing staging PDF selection, publish/update/unpublish and test
+  draft cleanup. Every published event produced a READY alias change:
+
+  | Event | Deployment | Observed bilingual routes |
+  | --- | --- | --- |
+  | Create/publish | `dpl_Gq7SvNEepYLukKceCVi338qyTKaU` | 200, exact original test titles |
+  | Update/republish | `dpl_36uRDTWb5c8DSUgxSKKEmg8SxyPg` | 200, exact updated test titles |
+  | Delete/unpublish | `dpl_AsVVCMWLtQYz4r4rv9MY6p8aWd9M` | both 404; original Home/share still 200 |
+
+  All use the unchanged current staging SHA. Draft-only cleanup listed only
+  the test draft; authenticated Studio returned to the original seven share
+  documents with no test entry. No assets or existing documents were modified.
+  Latest observed deployment sequence contains only those three content builds
+  and their prior baseline, not a feature rebuild.
+- Local screenshots remain untracked in the original checkout by Pete's choice,
+  not committed/attached. Preserved VQA/spec/overrides and other user work were
+  not retired or moved. No forms/donations or production document writes occurred.
+- Both exact hosted Studio origins and localhost:3333 show credentialed CORS
+  Allowed, with no change required. Existing Dashboard Content Agent warning
+  remains; no upgrade/setup change was attempted.
+- This unpublished minimal splash branch now includes current main ancestry
+  via a normal merge. Relative to main, the only new page endpoint is
+  environment-aware robots.txt; no V2 page or schema was added.
+  Refreshed local validation is recorded above.
+
 ## Remaining rollout and acceptance gates
 
-- Publish the resulting Ubuntu/Actions evidence after approval; local macOS
-  checks do not establish account readiness.
-- Legacy workflow-only main bootstrap on Ubuntu/Actions, followed by minimal
-  splash-only pinned-tooling/pipeline bootstrap. No V2 pages/schemas on main.
-- GitHub project variable, production=false gate, branch-restricted production/
-  staging Environments, two independently rotated Deploy Studio credentials,
-  and production Vercel credential. Record owners/expiry/rotation without values.
+- Publish/review this minimal splash-only pinned-tooling/pipeline bootstrap,
+  then merge only after the separate production pause/settings approval.
+  No V2 pages/schemas on main.
+- Independent production Deploy Studio and Vercel credentials; record owners/
+  expiry/rotation without values.
   Pete must create/authorize the repository-restricted dispatch token.
-- Initial staging feature push/PR, checks and approved bootstrap merge; matching
-  hosted Actions build-info and new bilingual staging share-link copy behavior.
-- Activate strict Actions checks rulesets only after checks ran successfully;
-  merge-method/deletion/force restrictions and auto-delete sequencing; fork PR
-  public-variable behavior. Inspect APIs/mocks instead of destructive probes.
-- Stable staging alias assignment, noindex header/HTML/robots/assets on real
-  deployment; only then public-exception approval. Feature Preview auth retained.
-- Staging hook/webhook with reviewed published-event filter and separately
-  approved staging publish/update/unpublish smoke tests, with READY alias movement.
+- Observe fork PR public-variable behavior without a secret workaround.
 - Approved production publishing pause, settled promotions, recorded Studio
   revision, auto-assign false, old webhook disabled, main Git deployment disabled.
 - Tokenless unpromoted production splash candidate, removal of Production token
@@ -156,4 +248,5 @@ user servers were left alone.
   separate V2 content migration/release/cutover is not part of this implementation.
 
 No real forms or donations were submitted. Production Studio was not uploaded,
-production automation was not enabled, and no production document was mutated.
+production Actions was not enabled, and no production document was mutated.
+The approved workflow-only main merge triggered an existing production Git build.

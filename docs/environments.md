@@ -4,27 +4,51 @@ Design: [ADR-0017](adr/0017-environments-and-branch-flow.md).
 Rollout contract: [environment spec](environments-spec.md).
 Agent commands: [workflow](agents/workflow.md).
 
-## Rollout status, 2026-12-09
+## Rollout status
 
-- Staging was published at approved cleanup SHA
-  `efb84238f0c6100eb49003da075b72f98dcf8693`.
+- Staging was initially published at approved cleanup SHA
+  `efb84238f0c6100eb49003da075b72f98dcf8693`. The implementation landed through
+  [PR #11](https://github.com/toolnyc/rebuild_us/pull/11); current staging is
+  `6ab22e418bc3cd626f5087e6ab93b30438543f8f`, including the approved
+  [main back-sync](https://github.com/toolnyc/rebuild_us/pull/12).
 - All Vercel Preview branches now use staging without a Sanity API token.
   The retired branch-specific dataset override was removed. Production values,
   domain protection, root directory, Node major, and Axiom configuration were retained.
 - Shared main-checkout web/Studio `.env` dataset keys now select staging.
   Credentials, symlinks, and existing `.env.local` overrides were preserved.
-- Staging Studio registered as `ck7gqk9vvug43du0fixso9t1`. Production application
-  remains `o63zudaedp7xa2joo1srkzya`. Hosted staging resolves through Sanity
-  Dashboard and its title identifies the staging dataset.
-- CI, guarded deployment scripts, locked tooling, noindex, and helpers are
-  implemented locally in `chore/environments`, with a separate workflow-only
-  `chore/environments-main-checks` and minimal splash-only
-  `chore/environments-main-bootstrap`. Local checks pass, but these branches
-  are not yet published or merged into main/staging.
-- Stable staging alias/public exception, hosted build-info verification,
-  deployment credentials, Environments/rulesets, publish hooks, main bootstrap,
-  and production handover remain gated. No production Studio/content change,
-  V2 cutover, branch retirement, or worktree cleanup has been performed.
+- Hosted staging Studio `ck7gqk9vvug43du0fixso9t1` runs the final target-map build;
+  [Actions verification](https://github.com/toolnyc/rebuild_us/actions/runs/48356221174)
+  matched its exact SHA/dataset/host/app/run/attempt. Its staging banner and
+  actual bilingual copied share links were verified. Production application
+  remains `o63zudaedp7xa2joo1srkzya`, without a production upload.
+- [Stable staging](https://rebuild-us-staging.vercel.app) is bound to Preview
+  branch staging and is the only public protection exception. Anonymous normal/
+  Spanish/PDF/404 GET/HEAD, exact noindex/nofollow headers, robots, images and
+  font CORS/cache headers passed. Generated feature URLs and the automatic
+  staging branch alias still require Vercel login. Noindex is not privacy.
+- Staging Vercel/Sanity hooks are enabled and proven through actual temporary
+  published create/update/unpublish events. Each produced a READY deployment
+  and moved the stable alias; bilingual test routes appeared, changed titles,
+  then became 404. Only the approved new test document was written; its draft
+  was deleted and the original seven share documents/asset retained.
+  Final staging web: `dpl_AsVVCMWLtQYz4r4rv9MY6p8aWd9M`.
+- Workflow-only [main PR #10](https://github.com/toolnyc/rebuild_us/pull/10)
+  merged as `b5ffac07b1cf8536eb55daf5425033c390e43477`;
+  [main push checks](https://github.com/toolnyc/rebuild_us/actions/runs/48350360500)
+  passed with both deployment jobs skipped. Its existing Git integration made
+  READY production `dpl_HwGzP6EC9HorMRLPC7mzGBEeW7yL`; the splash remains
+  indexable, with production assets/canonicals and the existing form.
+- Repository variables and exact branch-restricted Environments are configured.
+  `PRODUCTION_DEPLOY_ENABLED=false`. Both active branch rulesets require PRs,
+  fresh GitHub Actions `checks`, zero approvals and no bypass, force push or
+  deletion. Main allows merge only; staging merge/squash. Rebase is disabled;
+  auto-delete was enabled only after both deletion protections were verified.
+- This minimal splash-only bootstrap remains local and unmerged, with current
+  main ancestry. Its only added page endpoint is environment-aware robots.txt;
+  there are no V2 application pages or schema changes. Production credentials,
+  publishing pause, auto-assign false, old webhook pause and handover remain
+  gated. No production Studio/content change, V2 cutover, branch retirement or
+  worktree cleanup has been performed. Fork-PR behavior is still unproven.
 - All five untracked VQA documents in `rebuild-v2` differ from the cleanup
   versions and remain untouched, as does the original untracked spec.
   [Security PR #9](https://github.com/toolnyc/rebuild_us/pull/9) remains open.
@@ -39,7 +63,7 @@ Acceptance evidence belongs in `docs/environments-acceptance.md`.
 | Branch | main | staging | short-lived type/slug; hotfix from main |
 | Web | Actions-controlled Production | Vercel Git Preview | Vercel Git Preview |
 | URL | https://www.rebuild.us | https://rebuild-us-staging.vercel.app | actual returned Vercel Preview URL |
-| Access | public, indexable | public only after noindex approval | Vercel Authentication, noindex |
+| Access | public, indexable | public, noindex; approved exact-host exception | Vercel Authentication, noindex |
 | Dataset | production | staging | staging, including hotfixes |
 | Studio | https://rebuild-us.sanity.studio | https://rebuild-us-staging.sanity.studio | local staging Studio |
 | Publish trigger | Sanity → repository dispatch → Actions | Sanity → staging Vercel hook | none |
@@ -63,25 +87,28 @@ Sanity-hosted PDFs are public. Noindex headers/metadata/robots are not privacy.
 PR checks have public project variables and read-only repository permissions,
 never deployment secrets. A missing fork variable fails clearly rather than
 using `pull_request_target` or a secret-based workaround.
+Workflow Environment `production` resolves to the existing display name
+`Production`; use that canonical case for case-sensitive child API/CLI paths.
 
 ## Named hook/token inventory
 
 Never record secret values, hook URLs, downloaded environment files, or CMS
 values in Git, issues, logs, screenshots, or artifacts.
 
-| Name | Owner / rotation | State at preflight |
+| Name | Owner / rotation | Current rollout state |
 | --- | --- | --- |
 | Vercel `sanity-publish` (main) | Pete; retire after handover proof | existing, active production path |
-| Vercel `sanity-publish-staging` | Pete; rotate hook and webhook together | pending |
-| Sanity staging publish webhook | Pete; exact filter reviewed below | pending |
+| Vercel `sanity-publish-staging` | Pete; no automatic expiry; rotate jointly 2027-03-09 | enabled, verified, replacement URL after incident described in acceptance evidence |
+| Sanity `Rebuild staging on publish` | Pete; replace target with the Vercel hook on 2027-03-09 | enabled, staging only, content-event smoke passed |
 | Sanity `Actions rebuild on publish (production)` | Pete; repository dispatch credential | pending |
 | Deploy Studio production credential | Pete; independent production rotation | pending; no dataset/host scope claimed |
-| Deploy Studio staging credential | Pete; independent staging rotation | pending; no dataset/host scope claimed |
+| Sanity `rebuild-staging-studio-ci` | Pete; explicitly non-expiring; rotate 2027-03-09 | Deploy Studio (Token only), verified staging Environment secret and real deploy; no dataset/host scope claimed |
 | Production Vercel credential | Pete; replace production Environment secret | pending |
 | GitHub production dispatch credential | Pete creates/authorizes; repository-restricted fine-grained Contents: write | pending; expiry must be recorded by date before enabling |
 
-Existing Sanity token inventory contains Viewer and Editor credentials, not
-the required Deploy Studio pair. Do not reuse a content-write credential in CI.
+Preflight Viewer/Editor credentials were not reused. The independent staging
+Deploy Studio token is proven; the production credential remains pending.
+Do not reuse a content-write credential in CI.
 The GitHub dispatch credential is not dispatch-only. Never extract the personal
 GitHub CLI credential for a webhook. Before enabling a token, record its owner,
 expiry (or explicit non-expiring policy), and next rotation date without its value.
@@ -94,6 +121,20 @@ Review relevant published document types and additions/deletions/unpublishes
 before configuring replacements; do not copy a production-only filter to staging.
 Production payload is exactly `{ "event_type": "sanity-production-publish" }`,
 without document content or `client_payload`. HTTP 204 means accepted, not deployed.
+
+Current staging webhook is POST, dataset staging, API v2025-02-19, enabled
+create/update/delete, drafts/versions disabled, projection `{}`. Its exact filter:
+
+```groq
+coalesce(after()._type, before()._type) in ["siteSettings", "homePage", "resourcesPage", "membershipHubPage", "getInvolvedPage", "newsroomPage", "rebuildUsPage", "donatePage", "privacyPage", "utilityPage", "newsArticle", "partner", "resourceGuide", "resourceVideo", "sharePage"] && !(coalesce(after()._id, before()._id) in path("drafts.**")) && !(coalesce(after()._id, before()._id) in path("versions.**"))
+```
+
+Audit this list when adding a web-read document type. `before()` covers
+unpublishes/deletes; an empty payload avoids sending content to Vercel.
+Both included Sanity webhook slots are used. Production handover must reuse
+the existing production webhook slot or obtain separate plan-change approval.
+Read-only CORS audit shows localhost:3333 and both exact hosted Studio origins
+with credentials Allowed; no CORS change was needed.
 
 ## Checks and production deployment
 
