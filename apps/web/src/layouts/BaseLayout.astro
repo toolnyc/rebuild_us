@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import utmPersistence from '../scripts/utm-persistence.js?raw';
 import stEmbedUtm from '../scripts/st-embed-utm.js?raw';
-import { isIndexable } from '../lib/environment';
+import { isIndexable, isPreview } from '../lib/environment';
 
 interface Props {
   title?: string;
@@ -69,6 +69,7 @@ t.parentNode.insertBefore(j,t);o.s=Date.now();o.v=5;o.h=w.location.href;o.l=[];
 for(i=0;i<8;i++)o[l[i]]=o(l[i]);w[n]=o}
 })(window,document,'script','FundraiseUp','AEFYDEJU');</script>
     <!-- End Fundraise Up -->
+    {isPreview() && <script is:inline src="https://www.simplecommenter.com/js/comments.min.js?id=sc_88678e1e7239434b" defer></script>}
   </head>
   <body>
     <slot />
