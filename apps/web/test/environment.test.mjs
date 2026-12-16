@@ -1,11 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { isIndexable } from "../src/lib/environment.ts";
+import { isIndexable, isPreview } from "../src/lib/environment.ts";
+
+const SIMPLE_COMMENTER_SCRIPT =
+  '<script src="https://www.simplecommenter.com/js/comments.min.js?id=sc_88678e1e7239434b" defer></script>';
 
 test("only Vercel Preview is non-indexable", () => {
+  assert.equal(isPreview("preview"), true);
   assert.equal(isIndexable("preview"), false);
-  for (const env of ["production", "development", ""]) assert.equal(isIndexable(env), true);
+  for (const env of ["production", "development", ""]) {
+    assert.equal(isPreview(env), false);
+    assert.equal(isIndexable(env), true);
+  }
 });
 
 test("built robots response preserves production bytes or denies every Preview crawler", () => {
@@ -29,6 +36,20 @@ test("normal, translated, PDF, and 404 output has exactly the required robots me
     const expected=!isIndexable()||file==="404.html";
     assert.equal(robots.length,expected?1:0,file);
     if(expected)assert.match(robots[0][0],/content="noindex"/,file);
+  }
+});
+
+test("Simple Commenter widget loads only in Preview builds", () => {
+  const directory=new URL("../dist/",import.meta.url);
+  const files=readdirSync(directory,{recursive:true}).filter(file=>file.endsWith(".html"));
+  for(const file of files){
+    const html=readFileSync(new URL(file,directory),"utf8");
+    const isSharePage=file.startsWith("share/")||file.startsWith("es/share/");
+    if(isPreview()&&!isSharePage){
+      assert.ok(html.includes(SIMPLE_COMMENTER_SCRIPT),file);
+    }else{
+      assert.equal(html.includes("simplecommenter.com"),false,file);
+    }
   }
 });
 
