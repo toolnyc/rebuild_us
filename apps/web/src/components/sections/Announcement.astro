@@ -13,10 +13,10 @@ const { text, ctaLabel, destination, surface = "alert" } = Astro.props;
 ---
 
 <Section as="div" block="timely-line" pad={false} surface={surface} data-announcement>
-  <div class="flex min-h-(--bar-h) flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 text-center font-body text-xs sm:text-sm">
+  <div class="ty-meta flex min-h-(--bar-h) flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2.5 text-center font-bold leading-snug">
     <span>{text}</span>
     {ctaLabel && destination && (
-      <a href={destination} {...linkAttrs(destination)} class="font-semibold underline underline-offset-2">
+      <a href={destination} {...linkAttrs(destination)} class="underline underline-offset-2">
         {ctaLabel}
       </a>
     )}

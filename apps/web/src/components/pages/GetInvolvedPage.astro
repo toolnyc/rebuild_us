@@ -5,26 +5,34 @@ import Marquee from "../sections/Marquee.astro";
 import CardGridSection from "../sections/CardGridSection.astro";
 import Lockup48 from "../sections/Lockup48.astro";
 import FormEmbed from "../sections/FormEmbed.astro";
+import DonateCards from "../sections/DonateCards.astro";
 import FullBleedImage from "../sections/FullBleedImage.astro";
 import { pages } from "../../lib/site-map";
-import { pageTitle, tagline, type PageProps as Props } from "../../lib/v2-view";
+import { normalizedDonateCards, pageTitle, tagline, usableExistingMembersLockup, type PageProps as Props } from "../../lib/v2-view";
 
 const { site, route, locale } = Astro.props;
 const { involved } = site;
 const donate = involved?.donateLockup;
+const existingMembers = usableExistingMembersLockup(involved?.existingMembersLockup);
+const entityCards = normalizedDonateCards(site);
+const fallbackDonateCta = entityCards.length === 0
+  ? { label: donate?.linkCta?.label ?? "Donate →", url: pages.donate.path }
+  : undefined;
 ---
 <PageShell {...Astro.props}>
   <FullBleedImage image={involved?.topImage} eager />
   <Marquee items={tagline(involved?.taglineMarquee)} />
   <PageHero title={pageTitle(site, route)} subcopy={involved?.heroSubcopy} />
-  <CardGridSection variant="photo" section={involved?.jumpCards} locale={locale} />
+  <CardGridSection variant="photo" section={involved?.jumpCards} surface="soft" locale={locale} />
   <Marquee items={tagline(involved?.membershipMarquee)} />
-  <Lockup48 {...involved?.membershipLockup} id="membership" locale={locale} />
+  <Lockup48 {...involved?.membershipLockup} treatment="feature" id="membership" locale={locale} />
+  {existingMembers && <Lockup48 {...existingMembers} treatment="ruled" inlineLink locale={locale} />}
   <FormEmbed {...involved?.membershipForm} locale={locale} />
   <Marquee items={tagline(involved?.volunteerMarquee)} />
-  <Lockup48 {...involved?.volunteerLockup} id="volunteer" locale={locale} />
+  <Lockup48 {...involved?.volunteerLockup} treatment="feature" id="volunteer" locale={locale} />
   <FormEmbed {...involved?.volunteerForm} locale={locale} />
   <Marquee items={tagline(involved?.donateMarquee)} />
-  <Lockup48 {...donate} linkCta={{ label: donate?.linkCta?.label ?? "Donate →", url: pages.donate.path }} id="donate" locale={locale} />
+  <Lockup48 {...donate} linkCta={fallbackDonateCta} treatment="feature" id="donate" locale={locale} />
+  {entityCards.length > 0 && <DonateCards mode="link" surface="brand" cards={entityCards} locale={locale} />}
   <FullBleedImage image={involved?.donateImage} />
 </PageShell>

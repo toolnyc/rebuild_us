@@ -2,16 +2,35 @@
 import EditorialImage from "./EditorialImage.astro";
 import { articlePath, formatDate, localePath, type Article, type Locale } from "../lib/v2";
 import { linkAttrs } from "../lib/links";
-interface Props { article: Article; locale: Locale }
-const { article, locale } = Astro.props;
+interface Props {
+  article: Article;
+  locale: Locale;
+  listingContext?: "newsroom" | "archive";
+}
+const { article, locale, listingContext = "newsroom" } = Astro.props;
 const external = article.stream !== "latest";
 const href = external ? article.externalUrl : article.slug && localePath(articlePath(article.slug), locale);
+
+const tagClass = listingContext === "archive"
+  ? "tag-gold"
+  : article.categoryKey === "article"
+    ? "tag-green"
+    : article.categoryKey === "press-release"
+      ? "tag-lavender"
+      : "tag-gold";
 ---
-{href && <a href={href} {...linkAttrs(href)} class="group block min-h-[520px] overflow-hidden rounded-[var(--radius)] border border-line hover:border-line-strong">
-  <EditorialImage image={article.heroImage} width={800} ratio={20/13} sizes="(min-width: 1024px) 400px, 100vw" class="aspect-[20/13] w-full object-cover" />
-  <div class="space-y-3 p-5">
-    <span class="ty-eyebrow inline-block rounded-[var(--radius)] bg-highlight text-highlight-fg px-2 py-1">{article.category}</span>
-    <h3 class="ty-h3 group-hover:underline">{article.title}</h3>
-    <time class="ty-caption block uppercase" datetime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
-  </div>
-</a>}
+{href && (
+  <a
+    href={href}
+    {...linkAttrs(href)}
+    data-surface="card"
+    class="group flex min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-line transition-colors hover:border-line-strong"
+  >
+    <EditorialImage image={article.heroImage} width={800} ratio={20 / 13} sizes="(min-width: 1024px) 400px, 100vw" class="aspect-[20/13] w-full object-cover" />
+    <div class="flex flex-1 flex-col items-start gap-10 p-5">
+      <span class:list={["ty-meta inline-block rounded-none p-2.5 font-medium uppercase", tagClass]}>{article.category}</span>
+      <h3 class="ty-news-title group-hover:underline">{article.title}</h3>
+      <time class="ty-meta mt-auto block" datetime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
+    </div>
+  </a>
+)}

@@ -10,6 +10,10 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
   const hero = root.dataset.block === "hero";
 
   const dots = [...controls.querySelectorAll<HTMLButtonElement>("[data-slide-index]")];
+  const parsedLabels = (() => {
+    try { return JSON.parse(controls.dataset.slideLabels ?? "[]") as string[]; } catch { return []; }
+  })();
+  const labelOf = (index: number) => dots[index]?.getAttribute("aria-label") ?? parsedLabels[index] ?? "";
   const state = createSlideshow(slides.length, reducedMotion.matches);
   state.hold("pointer", root.matches(":hover"));
   state.hold("focus", root.contains(document.activeElement));
@@ -33,7 +37,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
       if (index === state.current) dot.setAttribute("aria-current", "true");
       else dot.removeAttribute("aria-current");
     });
-    if (focusLost) dots[state.current].focus({ preventScroll: true });
+    if (focusLost) (dots[state.current] ?? controls.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true });
   };
 
   const schedule = () => {
@@ -57,7 +61,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
     render();
     if (live) {
       live.setAttribute("aria-live", "polite");
-      live.textContent = dots[state.current].getAttribute("aria-label") ?? "";
+      live.textContent = labelOf(state.current);
     }
     schedule();
   };

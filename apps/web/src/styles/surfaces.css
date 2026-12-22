@@ -1,69 +1,175 @@
 :root,
 [data-surface="base"] {
+  --surface-bg: var(--palette-cream);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: color-mix(in oklab, var(--palette-ink) 72%, transparent);
+  --surface-line: var(--palette-lavender);
+  --surface-line-strong: var(--palette-cobalt);
+  --link: var(--palette-cobalt);
+  --focus-ring: var(--palette-cobalt);
+}
+[data-surface="card"] {
   --surface-bg: var(--palette-paper);
   --surface-fg: var(--palette-ink);
-  --surface-fg-muted: var(--palette-stone);
-  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+  --surface-fg-muted: color-mix(in oklab, var(--palette-ink) 72%, transparent);
+  --surface-line: var(--palette-lavender);
+  --surface-line-strong: var(--palette-cobalt);
+  --link: var(--palette-cobalt);
+  --focus-ring: var(--palette-cobalt);
 }
 [data-surface="brand"] {
-  --surface-bg: var(--palette-yellow);
+  --surface-bg: var(--palette-gold);
   --surface-fg: var(--palette-ink);
   --surface-fg-muted: var(--palette-ink);
-  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 25%, transparent);
+  --surface-line-strong: var(--palette-ink);
+  --link: var(--palette-ink);
+  --focus-ring: var(--palette-ink);
 }
 [data-surface="soft"] {
-  --surface-bg: var(--palette-sage);
+  --surface-bg: var(--palette-lavender);
   --surface-fg: var(--palette-ink);
   --surface-fg-muted: var(--palette-ink);
-  --surface-line: color-mix(in oklab, var(--palette-ink) 20%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 25%, transparent);
+  --surface-line-strong: var(--palette-cobalt);
+  --link: var(--palette-ink);
+  --focus-ring: var(--palette-ink);
 }
 [data-surface="strong"] {
-  --surface-bg: var(--palette-orange);
-  --surface-fg: var(--palette-ink);
-  --surface-fg-muted: var(--palette-ink);
-  --surface-line: color-mix(in oklab, var(--palette-ink) 30%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-ink) 50%, transparent);
+  --surface-bg: var(--palette-cobalt);
+  --surface-fg: var(--palette-cream);
+  --surface-fg-muted: color-mix(in oklab, var(--palette-cream) 82%, transparent);
+  --surface-line: var(--palette-cream);
+  --surface-line-strong: var(--palette-cream);
+  --link: var(--palette-cream);
+  --focus-ring: var(--palette-gold);
 }
 [data-surface="alert"] {
-  --surface-bg: var(--palette-orange);
-  --surface-fg: var(--palette-paper);
-  --surface-fg-muted: var(--palette-paper);
-  --surface-line: color-mix(in oklab, var(--palette-paper) 30%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-paper) 50%, transparent);
+  --surface-bg: var(--palette-gold);
+  --surface-fg: var(--palette-ink);
+  --surface-fg-muted: var(--palette-ink);
+  --surface-line: color-mix(in oklab, var(--palette-ink) 25%, transparent);
+  --surface-line-strong: var(--palette-ink);
+  --link: var(--palette-ink);
+  --focus-ring: var(--palette-ink);
 }
 [data-surface="inverse"] {
   --surface-bg: var(--palette-ink);
-  --surface-fg: var(--palette-paper);
-  --surface-fg-muted: var(--palette-paper);
-  --surface-line: color-mix(in oklab, var(--palette-paper) 20%, transparent);
-  --surface-line-strong: color-mix(in oklab, var(--palette-paper) 50%, transparent);
+  --surface-fg: var(--palette-cream);
+  --surface-fg-muted: color-mix(in oklab, var(--palette-cream) 82%, transparent);
+  --surface-line: color-mix(in oklab, var(--palette-cream) 25%, transparent);
+  --surface-line-strong: var(--palette-cream);
+  --link: var(--palette-cream);
+  --focus-ring: var(--palette-gold);
 }
 [data-surface] {
   background-color: var(--surface-bg);
   color: var(--surface-fg);
 }
 :root {
-  --action-bg: var(--palette-orange);
+  --action-bg: var(--palette-cobalt);
   --action-invert-bg: var(--palette-paper);
-  --action-fg: var(--palette-paper);
+  --action-fg: var(--palette-cream);
   --action-alt-bg: var(--palette-ink);
-  --action-alt-fg: var(--palette-paper);
-  --highlight-bg: var(--palette-yellow);
+  --action-alt-fg: var(--palette-cream);
+  --highlight-bg: var(--palette-gold);
   --highlight-fg: var(--palette-ink);
-  --link: var(--palette-orange);
-  --marquee-label: var(--palette-orange);
+  --quote-highlight-bg: var(--palette-green);
+  --quote-highlight-fg: var(--palette-ink);
+  --rule-accent: var(--palette-cobalt);
+  --watching-label: var(--palette-gold);
+  --rail-bg: var(--palette-gold);
+  --footer-notch-bg: var(--palette-gold);
+  --entity-association: var(--palette-forest);
+  --entity-rebuild-us: var(--palette-green);
+  --tag-gold-bg: var(--palette-gold);
+  --tag-gold-fg: var(--palette-ink);
+  --tag-green-bg: var(--palette-green);
+  --tag-green-fg: var(--palette-ink);
+  --tag-lavender-bg: var(--palette-lavender);
+  --tag-lavender-fg: var(--palette-ink);
+  --tag-forest-bg: var(--palette-forest);
+  --tag-forest-fg: var(--palette-cream);
   --scrim: color-mix(in oklab, var(--palette-shade) 85%, transparent);
-  --veil: color-mix(in oklab, var(--palette-paper) 90%, transparent);
-  --doc-rule: var(--palette-rule);
-  --doc-accent-disaster-tipsheets: var(--palette-orange);
-  --doc-accent-survivors-communities: var(--palette-yellow);
-  --doc-accent-fema-government: var(--palette-sage);
-  --doc-accent-insurance: var(--palette-sky);
+  --veil: color-mix(in oklab, var(--palette-cream) 92%, transparent);
+  --doc-sheet: var(--palette-cream);
+  --doc-rule: var(--palette-lavender);
+  --doc-accent-featured: var(--palette-cobalt);
+  --doc-accent-disaster-tipsheets: var(--palette-cobalt);
+  --doc-accent-fema-government: var(--palette-ink);
+  --doc-accent-survivors-communities: var(--palette-gold);
+  --doc-accent-insurance: var(--palette-forest);
 }
-.shape-notch {
-  clip-path: var(--shape-notch);
-  margin-top: calc(-1 * var(--notch-h));
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.shape-hero-mask {
+  border-radius: var(--radius);
+  clip-path: var(--shape-hero-mask);
+}
+
+.footer-notch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 31%;
+  width: 7rem;
+  height: 3.5rem;
+  transform: translateX(-50%);
+  background-color: var(--footer-notch-bg);
+  clip-path: var(--shape-footer-notch);
+  pointer-events: none;
+}
+
+.railed-band {
+  position: relative;
+}
+.railed-band::before,
+.railed-band::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  background-color: var(--rail-bg);
+  pointer-events: none;
+  z-index: 1;
+}
+.railed-band::before { left: 0; }
+.railed-band::after { right: 0; }
+
+.card-guide {
+  border-radius: var(--radius-guide);
+}
+
+.donate-edge-association {
+  border-top: 5px solid var(--entity-association);
+}
+.donate-edge-rebuild-us {
+  border-top: 5px solid var(--entity-rebuild-us);
+}
+
+.tag-gold {
+  background-color: var(--tag-gold-bg);
+  color: var(--tag-gold-fg);
+}
+.tag-green {
+  background-color: var(--tag-green-bg);
+  color: var(--tag-green-fg);
+}
+.tag-lavender {
+  background-color: var(--tag-lavender-bg);
+  color: var(--tag-lavender-fg);
+}
+.tag-forest {
+  background-color: var(--tag-forest-bg);
+  color: var(--tag-forest-fg);
+}
+
+.quote-first-line::first-line {
+  background-color: var(--quote-highlight-bg);
+  color: var(--quote-highlight-fg);
 }

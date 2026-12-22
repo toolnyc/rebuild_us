@@ -4,6 +4,7 @@ import type { SanityImageSource } from "@sanity/image-url";
 import type RichText from "../components/RichText.astro";
 import { localize } from "./i18n";
 import { sanityClient, urlFor } from "./sanity";
+import { deriveCategoryKey } from "./v2-helpers";
 import { SITE_ORIGIN } from "./sharePages";
 import { archivePath, articlePath, buildRoutes, type Route } from "./v2-routes";
 import type { Settings } from "./v2-ui";
@@ -12,26 +13,67 @@ export type Locale = "en" | "es";
 export type Copy = ComponentProps<typeof RichText>["value"];
 export type Image = { asset?: { _ref?: string }; alt?: string; caption?: string } & Record<string, unknown>;
 export type Link = { label: string; url: string };
-export type Lockup = { heading: string; body: Copy; headingSize?: "h2" | "h3"; bodyScale?: "lead" | "body"; linkCta?: Link };
+export type Lockup = { heading: string; body: Copy; headingSize?: "h2" | "h3"; linkCta?: Link };
 export type Embed = { heading?: string; subcopy?: string; formSrc?: string; fundraiseUpCampaignId?: string; finePrint?: string };
 export type Photo = { title: string; image: Image; linkCta: Link };
-export type Surface = { title: string; body: string; surface: "white" | "yellow" | "sage" | "orange"; linkCta?: Link };
+export type Surface = { title: string; body: string; surface: "white" | "yellow" | "sage" | "orange"; linkCta?: Link; emphasis?: string };
 export type CardSection<T> = { heading: string; intro: string; cards: T[] };
-export type HeroSlide = { headline: string; subcopy?: string; image?: Image; linkCta?: Link; accent?: string };
+export type HeroSlide = { headline: string; subcopy?: string; image?: Image; linkCta?: Link; accent?: string; emphasis?: string };
 export type Headline = { heading?: Copy; support?: string };
 export type Highlight = { heading: string; body: string; image: Image; linkCta?: Link };
 export type Partner = { name: string; logo: Image; photo?: Image; location: string; category: string; url?: string };
 export type Guide = { title: string; section: "disaster-tipsheets" | "survivors-communities" | "fema-government" | "insurance"; fileUrl?: string };
 export type Video = { title: string; youtubeUrl: string };
-export type Group = { heading?: string; intro?: string | Copy; cta?: Link; ctaPlacement?: "header" | "footer"; empty?: string } &
-  ({ kind: "guides"; items: Guide[] } | { kind: "news" | "press"; items: Article[] } |
-  { kind: "hub"; items: { title: string; url: string; icon?: Image }[] });
+export type DonateEntity = "association" | "rebuild-us";
+export type DonateCard = { title: string; note: string; ctaLabel: string; entity: DonateEntity };
+export type CategoryKey = "report" | "article" | "press-release" | "other";
+export type Group = {
+  heading?: string;
+  intro?: string | Copy;
+  cta?: Link;
+  empty?: string;
+  headerLayout?: "intro" | "balanced" | "action";
+  featured?: boolean;
+  listingContext?: "newsroom" | "archive";
+} & (
+  | { kind: "guides"; items: Guide[] }
+  | { kind: "news" | "press"; items: Article[] }
+  | { kind: "hub"; items: { title: string; url: string; icon?: Image }[] }
+);
 export type Seo = { metaTitle?: string; metaDescription?: string; socialImage?: Image };
 export type Stream = "latest" | "press";
-export type Article = { _id: string; title: string; slug?: string; stream: Stream; category: string; publishedAt: string; author?: string; storyHeadline?: string; storySubcopy?: string; outlet?: string; heroImage?: Image; externalUrl?: string; body?: Copy; seo?: Seo };
+export type Article = {
+  _id: string;
+  title: string;
+  slug?: string;
+  stream: Stream;
+  category: string;
+  categoryKey?: CategoryKey;
+  publishedAt: string;
+  author?: string;
+  storyHeadline?: string;
+  storySubcopy?: string;
+  outlet?: string;
+  heroImage?: Image;
+  externalUrl?: string;
+  body?: Copy;
+  seo?: Seo;
+};
 type SharedPage = { seo?: Seo; signupHeading?: string; signupSubcopy?: string };
 type Secondary = SharedPage & { heroHeadline?: string; heroSubcopy?: string; taglineMarquee?: string; bottomImage?: Image };
-export type Utility = Secondary & { path: string; heroCta?: Link; navigationLabel: string; title: string; slug: string; intro?: Copy; sections?: Lockup[]; contactHeading?: string; contactBody?: Copy; contactCta?: Link; legacyBody?: Copy };
+export type Utility = Secondary & {
+  path: string;
+  heroCta?: Link;
+  navigationLabel: string;
+  title: string;
+  slug: string;
+  intro?: Copy;
+  sections?: Lockup[];
+  contactHeading?: string;
+  contactBody?: Copy;
+  contactCta?: Link;
+  legacyBody?: Copy;
+};
 export type Site = {
   settings?: Settings;
   home?: SharedPage & {
@@ -42,7 +84,11 @@ export type Site = {
   };
   resources?: Secondary & { title?: string; writtenGuidesHeading?: string; writtenGuidesSubcopy?: string; videoLibraryHeading?: string; newsletterCopy?: string; newsletterFinePrint?: string };
   membership?: Secondary & { cardsHeading?: string; hubCards?: { icon?: Image; title: string; url: string }[] };
-  involved?: Secondary & { topImage?: Image; jumpCards?: CardSection<Photo>; membershipMarquee?: string; volunteerMarquee?: string; donateMarquee?: string; membershipLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup; membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image };
+  involved?: Secondary & {
+    topImage?: Image; jumpCards?: CardSection<Photo>; membershipMarquee?: string; volunteerMarquee?: string; donateMarquee?: string;
+    membershipLockup?: Lockup; existingMembersLockup?: Lockup; volunteerLockup?: Lockup; donateLockup?: Lockup;
+    membershipForm?: Embed; volunteerForm?: Embed; donateImage?: Image;
+  };
   newsroom?: Secondary & { latestHeading?: string; pressHeading?: string; latestArchiveCtaLabel?: string; archiveHeroHeadline?: string; archiveHeroSubcopy?: string; archiveHeading?: string; backToNewsroomLabel?: string; archiveSeo?: Seo };
   rebuildUs?: SharedPage & {
     heroSlides?: HeroSlide[]; taglineMarquee?: string; introHeadline?: Headline;
@@ -55,13 +101,14 @@ export type Site = {
   };
   donate?: Secondary & {
     introHeadline?: Headline;
-    donateCards?: CardSection<{ title: string; note: string; ctaLabel: string; entity: "association" | "rebuild-us" }>;
+    donateCards?: CardSection<DonateCard>;
     waysMarquee?: string; waysToGive?: Lockup[]; midImage?: Image; closingHeadline?: Headline;
     disclosuresLockup?: Lockup; contactLockup?: Lockup;
   };
   legacyPrivacy?: { title: string; body: Copy };
   utility: Utility[]; articles: Article[]; partners: Partner[]; guides: Guide[]; videos: Video[];
 };
+
 
 const guideFields = `..., "fileUrl": file.asset->url, "fileUrlEs": fileEs.asset->url`;
 const query = `{
@@ -90,9 +137,11 @@ function load(): Promise<Site> {
     : sanityClient.fetch<Site>(query, {}, { perspective: "published" });
   return loading ??= read().then((data) => ({
     ...data,
-    articles: data.articles.sort((a, b) =>
-      (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0) ||
-      (a._id < b._id ? -1 : a._id > b._id ? 1 : 0)),
+    articles: data.articles
+      .map((article) => ({ ...article, categoryKey: deriveCategoryKey(article.category) }))
+      .sort((a, b) =>
+        (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0) ||
+        (a._id < b._id ? -1 : a._id > b._id ? 1 : 0)),
   }));
 }
 

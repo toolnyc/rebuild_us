@@ -1,14 +1,26 @@
 ---
 interface Props {
-  invert?: boolean;
+  size?: "header" | "footer";
   class?: string;
 }
 
-const { invert = false, class: className = '' } = Astro.props;
+const { size = "header", class: className = "" } = Astro.props;
+const sizeClass = size === "footer" ? "w-[220px] sm:w-[345px] h-auto" : "w-[150px] sm:w-[200px] h-auto";
 ---
-
-<img
-  src={invert ? '/images/logo-lockup-white.png' : '/images/logo-lockup-black.png'}
-  alt="Rebuild — The National Disaster Survivors Association"
-  class:list={['h-10 w-auto sm:h-14', className]}
-/>
+<svg
+  viewBox="0 0 200.5 26"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  class:list={["block shrink-0", sizeClass, className]}
+>
+  <path d="M9.0924 0.0873426H0V24.8884H9.0924V0.0873426Z" fill="currentColor" />
+  <path d="M26.7418 15.57C30.9494 14.789 33.3791 12.3218 33.3791 8.11264C33.3791 3.14025 30.1682 0.0873426 24.9207 0.0873426H10.4896V6.40869H20.5153C21.7682 6.40869 22.628 7.1922 22.628 8.42706C22.628 9.66192 21.7682 10.4429 20.5153 10.4429H10.4896V17.4692H15.0903L20.9465 24.8884H35.2965L26.7418 15.57Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" />
+  <path d="M34.7675 0.0873426H62.59V6.46955H45.4374V9.17H61.2001V15.3164H45.4374V17.9585H62.59V24.8884H34.7675V0.0873426Z" fill="currentColor" />
+  <path d="M63.9855 0.0873426H88.3232C93.1218 0.0873426 95.6859 2.49366 95.6859 5.98017C95.6859 8.99505 93.2385 11.2442 89.7131 11.7538C94.4914 12.1443 96.9388 14.4746 96.9388 17.743C96.9388 21.9522 92.924 24.8884 88.0696 24.8884H63.9855V0.0873426ZM74.7163 5.91931V9.38553H83.4866C84.7395 9.38553 85.4446 8.70091 85.4446 7.66383C85.4446 6.62676 84.7015 5.91931 83.4866 5.91931H74.7163ZM74.7163 14.7687V18.3313H83.7022C85.054 18.3313 85.7794 17.6264 85.7794 16.5487C85.7794 15.4711 84.9957 14.7687 83.7022 14.7687H74.7163Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" />
+  <path d="M97.0792 0.0629408H108.396V13.7858C108.396 16.4685 109.786 17.6806 112.723 17.6806C115.66 17.6806 117.108 16.4863 117.108 13.7858V0.0426557H128.328V14.7063C128.328 22.3208 122.551 26 112.723 26C102.895 26 97.0792 22.3208 97.0792 14.7063V0.0629408Z" fill="currentColor" />
+  <path d="M129.718 0.0426557H140.997V24.8843H129.718V0.0426557Z" fill="currentColor" />
+  <path d="M142.377 0.0426557H153.869V16.9376H165.147V24.9046H142.377V0.0426557Z" fill="currentColor" />
+  <path d="M175.156 0H166.533V24.9H175.156V0Z" fill="currentColor" />
+  <path d="M187.93 0H176.535V7.90866H184.836C187.557 7.90866 189.262 9.74954 189.262 12.3131C189.262 14.8766 187.578 16.7175 184.836 16.7175H176.535V24.9H187.93C195.509 24.9 200.5 19.849 200.5 12.3334C200.5 4.81772 195.605 0 187.93 0Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" />
+</svg>

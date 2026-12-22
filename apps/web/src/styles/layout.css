@@ -6,11 +6,13 @@
   --section-pad: 3rem;
   --section-pad-loose: 4rem;
   --section-pad-tight: 1.5rem;
-  --bar-h: 3.375rem;
-  --nav-h: 5rem;
+  --bar-h: 2.75rem;
+  --watching-h: 3.25rem;
+  --nav-h: 4.375rem;
   --nav-inset: 1.5rem;
   --hero-h: 39.1875rem;
   --bleed-h: 22.5rem;
+  --rail-w: 0.5rem;
 
   @media (width >= 40rem) {
     --bleed-h: 30rem;
@@ -18,6 +20,7 @@
   @media (width >= 48rem) {
     --page-margin: 2.5rem;
     --nav-inset: 2.5rem;
+    --rail-w: 1rem;
   }
   @media (width >= 64rem) {
     --section-pad: 5rem;
@@ -27,5 +30,6 @@
   }
   @media (width >= 80rem) {
     --page-margin: 5rem;
+    --rail-w: 1.5rem;
   }
 }

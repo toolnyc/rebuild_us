@@ -3,16 +3,19 @@ import Section from "../layout/Section.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import { linkAttrs } from "../../lib/links";
 interface Props { items: { text: string; url?: string }[]; label?: string; surface?: SurfaceName }
-const { items, label, surface = "inverse" } = Astro.props;
+const { items, label, surface = "strong" } = Astro.props;
+const watching = Boolean(label);
+const itemClass = watching ? "ty-cta" : "ty-meta font-bold";
+const heightClass = watching ? "min-h-(--watching-h)" : "min-h-(--bar-h)";
 ---
-{items.length > 0 && <Section as="div" block={label ? "watching-marquee" : "marquee"} pad={false} bleed surface={surface} class="ticker flex min-h-(--bar-h) overflow-hidden">
-  {label && <span class="ty-marquee z-10 flex shrink-0 items-center bg-surface px-4 py-3 text-marquee-label">{label}</span>}
-  <div class="viewport min-w-0 flex-1">
+{items.length > 0 && <Section as="div" block={watching ? "watching-marquee" : "marquee"} pad={false} bleed surface={surface} class:list={["ticker flex flex-wrap sm:flex-nowrap overflow-hidden", heightClass]}>
+  {label && <span class="ty-cta z-10 flex shrink-0 items-center bg-surface ps-(--nav-inset) pe-6 py-3 text-watching-label lg:min-w-[256px]">{label}</span>}
+  <div class="viewport min-w-0 flex-1 overflow-hidden">
     <div class="track flex w-max">
-      {[false, true].map((duplicate) => <div class:list={["sequence flex min-h-(--bar-h) shrink-0 items-center gap-10 py-3 pe-10", duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
+      {[false, true].map((duplicate) => <div class:list={["sequence flex shrink-0 items-center gap-10 py-3 pe-10", heightClass, duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
         {items.map(({ text, url }) => url
-          ? <a href={url} tabindex={duplicate ? -1 : undefined} class="ty-marquee shrink-0 underline" {...linkAttrs(url)}>{text}</a>
-          : <span class:list={["ty-marquee shrink-0", url && "underline"]}>{text}</span>)}
+          ? <a href={url} tabindex={duplicate ? -1 : undefined} class:list={[itemClass, "shrink-0 underline underline-offset-2"]} {...linkAttrs(url)}>{text}</a>
+          : <span class:list={[itemClass, "shrink-0"]}>{text}</span>)}
       </div>)}
     </div>
   </div>

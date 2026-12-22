@@ -1,27 +1,63 @@
 ---
 import Section from "../layout/Section.astro";
+import Container from "../layout/Container.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import Button from "../Button.astro";
+import EmphasizedText from "../EmphasizedText.astro";
 import SlideshowControls from "../SlideshowControls.astro";
 import EditorialImage from "../EditorialImage.astro";
 import { internalLink, type HeroSlide, type Locale } from "../../lib/v2";
 interface Props { slides: HeroSlide[]; locale: Locale; previous: string; next: string; surface?: SurfaceName }
-const { slides, locale, previous, next, surface = "brand" } = Astro.props;
+const { slides, locale, previous, next, surface = "base" } = Astro.props;
 // All slides share one grid cell so they cross-fade; the tallest slide sets the hero height.
 ---
 {slides.length > 0 && <Section block="hero" pad={false} bleed surface={surface} class="relative" data-slideshow data-animate="hero">
-  <div class="grid grid-cols-1 md:grid-cols-2 xl:min-h-(--hero-h)">
-    {slides.map((slide, index) => <div data-slide inert={index > 0} aria-hidden={index > 0 ? "true" : undefined} class="col-span-full row-start-1 row-span-3 grid grid-rows-subgrid md:row-start-1 md:row-span-2 md:grid-cols-2">
-      <div class:list={["order-2 row-start-2 flex flex-col items-start justify-end gap-6 px-(--page-margin) pt-8 md:order-none md:col-start-1 md:row-start-1 md:pt-16", slides.length > 1 ? "pb-6" : "pb-8 md:pb-16"]}>
-        {index === 0 ? <h1 class="ty-h1">{slide.headline} {slide.accent && <em>{slide.accent}</em>}</h1> : <h2 class="ty-h1">{slide.headline}</h2>}
-        {slide.subcopy && <p class="ty-lead">{slide.subcopy}</p>}
-        {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
+  <Container class="py-12 lg:py-[60px] xl:min-h-(--hero-h) flex flex-col justify-center">
+    <div class="grid grid-cols-1 gap-x-(--grid-gutter) gap-y-8 md:grid-cols-2">
+      {slides.map((slide, index) => {
+        const hasImage = Boolean(slide.image?.asset?._ref);
+        return (
+          <div
+            data-slide
+            inert={index > 0}
+            aria-hidden={index > 0 ? "true" : undefined}
+            class:list={[
+              "col-span-full row-start-1 grid items-center gap-x-(--grid-gutter) gap-y-8",
+              hasImage && "md:grid-cols-2",
+            ]}
+          >
+            <div class="flex max-w-[522px] flex-col items-start justify-center gap-8 lg:gap-10">
+              {index === 0
+                ? <h1 class="ty-hero"><EmphasizedText text={slide.headline} emphasis={slide.emphasis} accent={slide.accent} /></h1>
+                : <h2 class="ty-hero"><EmphasizedText text={slide.headline} emphasis={slide.emphasis} accent={slide.accent} /></h2>}
+              {slide.subcopy && <p class="ty-hero-support">{slide.subcopy}</p>}
+              {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
+            </div>
+            {hasImage && (
+              <figure class="order-first w-full md:order-none">
+                <div class="shape-hero-mask relative aspect-[630/507] max-h-[45svh] w-full overflow-hidden rounded-[var(--radius)] md:max-h-none">
+                  <EditorialImage
+                    image={slide.image}
+                    width={1260}
+                    ratio={630 / 507}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    eager={index === 0}
+                    class="size-full object-cover"
+                  />
+                </div>
+                {slide.image?.caption && <figcaption class="ty-caption mt-2 text-fg-muted">{slide.image.caption}</figcaption>}
+              </figure>
+            )}
+          </div>
+        );
+      })}
+    </div>
+    {slides.length > 1 && (
+      <div class="relative z-10 mt-8 md:w-1/2 md:pe-(--grid-gutter)">
+        <div class="max-w-[522px]">
+          <SlideshowControls variant="hero" labels={slides.map(({ headline }) => headline)} previous={previous} next={next} />
+        </div>
       </div>
-      <figure class="relative order-1 row-start-1 mt-6 ms-(--page-margin) me-(--page-margin) aspect-[4/3] max-h-[45svh] overflow-hidden rounded-[var(--radius)] md:order-none md:col-start-2 md:row-start-1 md:row-span-2 md:mt-16 md:mb-16 md:ms-0 md:aspect-auto md:max-h-none md:min-h-80">
-        <EditorialImage image={slide.image} width={1600} ratio={1.15} sizes="(min-width: 768px) 50vw, 100vw" eager={index === 0} class="absolute inset-0 size-full object-cover" />
-        {slide.image?.caption && <figcaption class="ty-caption absolute inset-x-0 bottom-0 bg-veil px-3 py-2">{slide.image.caption}</figcaption>}
-      </figure>
-    </div>)}
-    <SlideshowControls labels={slides.map(({ headline }) => headline)} previous={previous} next={next} class="relative z-10 col-start-1 row-start-3 self-start px-(--page-margin) pb-8 md:row-start-2 md:pb-16" />
-  </div>
+    )}
+  </Container>
 </Section>}

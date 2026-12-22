@@ -23,6 +23,6 @@ const { body, sections } = utilityProse(site, route);
   <ProseSection block="prose" body={body} locale={locale}>
     {sections?.map((section) => <Lockup48 {...section} compact locale={locale} />)}
   </ProseSection>
-  <Lockup48 {...utilityContact(site, route)} headingSize="h3" bodyScale="lead" locale={locale} />
+  <Lockup48 {...utilityContact(site, route)} treatment="ruled" locale={locale} />
   <FullBleedImage image={utility?.bottomImage} />
 </PageShell>

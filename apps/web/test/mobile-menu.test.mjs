@@ -25,14 +25,8 @@ test("the overlay top row retains the header position below the announcement bar
   assert.match(nav, /nav\.style\.removeProperty\("--nav-header-offset"\)/);
 });
 
-test("on mobile with JS, Get Help is a label and its trigger is hidden and unfocusable", () => {
-  assert.match(nav, /:global\(\.has-mobile-menu\) \[data-nav-trigger\] \{ display: none; \}/);
-  assert.match(nav, /:global\(\.has-mobile-menu\) \.nav-group-label \{ display: block;/);
-  assert.match(nav, /<span class="nav-group-label ty-caption">\{labelFor\(item\.label\)\}<\/span>/);
-});
-
-test("mobile panel is no longer collapsed by the accordion rule", () => {
-  assert.doesNotMatch(nav, /has-nav-js\) \[data-nav-group\]:not\(\[data-open\]\) > \[data-nav-panel\] \{ display: none; \}/);
+test("navigation renders flat top-level links with no dropdown accordion", () => {
+  assert.doesNotMatch(nav, /data-nav-group|data-nav-trigger|data-nav-panel|nav-group-label/);
 });
 
 test("open state locks page scroll through the html root and the scroll:lock events", () => {
@@ -44,7 +38,7 @@ test("open state locks page scroll through the html root and the scroll:lock eve
 test("opening moves focus to Close and closing returns it to Menu on Escape or Close", () => {
   assert.match(nav, /if \(open\) closeButton\.focus\(\);\s*else if \(returnFocus\) toggle\.focus\(\);/);
   assert.match(nav, /closeButton\.addEventListener\("click", \(\) => setMenu\(false, true\)\)/);
-  assert.match(nav, /else if \(nav\.hasAttribute\("data-open"\)\) \{\s*setMenu\(false, true\);/);
+  assert.match(nav, /if \(event\.key === "Escape" && nav\.hasAttribute\("data-open"\)\) \{\s*setMenu\(false, true\);/);
 });
 
 test("Tab is trapped inside the overlay", () => {
@@ -60,10 +54,13 @@ test("page siblings of the nav's ancestors are inert while open and restored on 
 });
 
 test("following a link closes the overlay, and crossing 64rem closes it and releases the lock", () => {
-  assert.match(nav, /event\.target\.closest\("a"\)\) \{\s*closeGroups\(\);\s*setMenu\(false\);/);
+  assert.match(nav, /event\.target\.closest\("a"\)\) setMenu\(false\);/);
   assert.match(nav, /desktop\.addEventListener\("change", \(event\) => \{\s*if \(event\.matches\) setMenu\(false\);/);
 });
 
-test("nav keeps data-lenis-prevent so the overlay scrolls natively", () => {
+test("nav keeps data-lenis-prevent, overscroll containment, and an idempotent setMenu guard", () => {
   assert.match(nav, /data-site-nav data-lenis-prevent data-surface="base"/);
+  assert.match(nav, /overscroll-behavior: contain;/);
+  assert.match(nav, /if \(nav\.hasAttribute\("data-open"\) === open\) return;/);
+  assert.match(nav, /element\.getClientRects\(\)\.length > 0/);
 });

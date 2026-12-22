@@ -5,18 +5,18 @@ import type { SurfaceName } from "../../lib/surfaces";
 import { formatDate, type Image, type Locale } from "../../lib/v2";
 interface Props { title: string; subcopy?: string; category: string; publishedAt: string; author?: string; image?: Image; locale?: Locale; surface?: SurfaceName }
 const { title, subcopy, category, publishedAt, author, image, locale = "en", surface = "base" } = Astro.props;
-const hasImage = !!image?.asset?._ref;
+const hasImage = Boolean(image?.asset?._ref);
 ---
 <Section as="header" block="article-hero" pad={false} bleed surface={surface} data-animate="hero">
-  <div class:list={["grid xl:min-h-[491px]", hasImage && "md:grid-cols-[818fr_622fr]"]}>
+  <div class:list={["grid xl:min-h-[472px]", hasImage && "md:grid-cols-[818fr_622fr]"]}>
     <div class="flex flex-col justify-end gap-6 px-(--page-margin) pt-(--section-pad-loose) pb-(--section-pad)">
-      <h1 class="ty-h2">{title}</h1>
-      {subcopy && <p class="ty-lead">{subcopy}</p>}
-      {author && <p class="ty-lead">{author}</p>}
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <time class="ty-caption" datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>
-        <span class="ty-eyebrow rounded-[var(--radius)] bg-highlight px-2 py-1 text-highlight-fg">{category}</span>
+      <div>
+        <span class="tag-forest ty-eyebrow inline-block rounded-none px-2.5 py-1.5">{category}</span>
       </div>
+      <h1 class="ty-h1">{title}</h1>
+      {subcopy && <p class="ty-lead">{subcopy}</p>}
+      {author && <p class="ty-lead font-medium">{author}</p>}
+      <time class="ty-lead block" datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>
     </div>
     {hasImage && <figure class="relative min-h-80">
       <EditorialImage image={image} sizes="(min-width: 768px) 43vw, 100vw" eager class="absolute inset-0 size-full object-cover" />

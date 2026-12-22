@@ -11,8 +11,8 @@ const routes = {
     "marquee", "headline", "card-block", "marquee", "resources", "full-bleed"],
   "/resources": ["secondary-hero", "marquee", "resources", "video-library", "full-bleed"],
   "/membership-hub": ["secondary-hero", "marquee", "hub-cards", "full-bleed"],
-  "/get-involved": ["full-bleed", "marquee", "secondary-hero", "photo-cards", "marquee", "lockup", "email-signup",
-    "marquee", "lockup", "email-signup", "marquee", "lockup", "full-bleed"],
+  "/get-involved": ["full-bleed", "marquee", "secondary-hero", "photo-cards", "marquee", "lockup", "lockup", "email-signup",
+    "marquee", "lockup", "email-signup", "marquee", "lockup", "donate-cards", "full-bleed"],
   "/newsroom": ["secondary-hero", "marquee", "news-grid", "press-grid", "full-bleed"],
   "/newsroom/archive": archive,
   "/newsroom/archive/page/2": archive,
@@ -36,3 +36,14 @@ for (const [route, blocks] of Object.entries(routes)) {
     }
   });
 }
+
+test("404 block order and recovery links", { skip: !process.env.REBUILD_TEST_CONTENT }, () => {
+  const html = readFileSync(new URL("../dist/404.html", import.meta.url), "utf8");
+  const actual = [...html.matchAll(/<[^>]+\sdata-block="([^"]+)"/g)].map(([, block]) => block);
+  assert.deepEqual(actual, ["timely-line", "nav", "secondary-hero", "marquee", "email-signup", "footer"]);
+  assert.match(html, /href="\/"[^>]*>Back to home<\/a>/);
+  assert.match(html, /href="\/resources"[^>]*>Browse resources<\/a>/);
+  assert.match(html, /lang="es"[^>]*>[\s\S]*href="\/es\/"/);
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.doesNotMatch(footer, /<a [^>]*data-language-switch/);
+});

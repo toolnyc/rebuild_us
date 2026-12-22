@@ -1,4 +1,7 @@
-import { archivePath, internalLink, localePath, type Group, type HeroSlide, type Locale, type Site } from "./v2";
+import { hasContent } from "./i18n";
+import { archivePath, internalLink, localePath, type DonateCard, type Group, type HeroSlide, type Locale, type Site } from "./v2";
+import { filterHeroFilmCta, normalizeDonateCards, playableVideos, usableExistingMembersLockup, youtubeId } from "./v2-helpers";
+export { playableVideos, usableExistingMembersLockup, youtubeId };
 import { archiveSize, latestArticles, type Route } from "./v2-routes";
 import { pageSeo } from "./v2-seo";
 import { socialLinks, ui } from "./v2-ui";
@@ -51,12 +54,12 @@ export function seoFor(site: Site, route: Route, locale: Locale) {
   return pageSeo(route.path, locale, pageTitle(site, route), seo, pageHeroImage(site, route), article, route.archive);
 }
 
-export function announcement(site: Site, route: Route, locale: Locale) {
+export function announcement(site: Site, route: Route | undefined, locale: Locale) {
   const t = ui(site.settings);
   const text = t("announcementText");
   if (!site.settings?.showAnnouncement || !text) return;
   const url = t("announcementDestination");
-  const destination = url.startsWith("#") && route.kind !== "home" ? "/" + url : url;
+  const destination = url.startsWith("#") && route?.kind !== "home" ? "/" + url : url;
   return { text, ctaLabel: destination ? t("announcementCtaLabel") : undefined, destination: internalLink(destination, locale) };
 }
 
@@ -77,19 +80,36 @@ export function carouselLabels(site: Site) {
 export const carouselPhotos = (site: Site) => (site.home?.photoCarousel ?? []).filter(Boolean).map((image) => ({ image }));
 
 export function heroSlides(site: Site, route: Route): HeroSlide[] {
-  return site.home?.heroSlides?.length ? site.home.heroSlides : [{ headline: pageTitle(site, route) }];
+  const slides = site.home?.heroSlides?.length ? site.home.heroSlides : [{ headline: pageTitle(site, route) }];
+  return filterHeroFilmCta(slides, playableVideos(site.videos).length > 0);
 }
 
 export function homeHeadline(site: Site) {
   return { statement: site.home?.headlineStatement, support: site.home?.headlineSupport };
 }
 
+function hasRichLink(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some(hasRichLink);
+  const record = value as Record<string, unknown>;
+  if (Array.isArray(record.markDefs) && record.markDefs.some((def: any) => def?._type === "link" && hasContent(def?.href))) {
+    return true;
+  }
+  return Object.values(record).some(hasRichLink);
+}
+
 export function homeGuideGroups(site: Site): Group[] {
-  const { home } = site;
+  const { home, settings } = site;
   if (!(home?.resourcesHeading || home?.featuredGuides?.length)) return [];
+  const introHasLink = hasRichLink(home?.resourcesIntro);
   return [{
-    kind: "guides", heading: home?.resourcesHeading, intro: home?.resourcesIntro,
+    kind: "guides",
+    heading: home?.resourcesHeading,
+    intro: home?.resourcesIntro,
     items: (home?.featuredGuides ?? []).filter(Boolean),
+    headerLayout: "balanced",
+    featured: true,
+    ...(!introHasLink && { cta: { label: ui(settings)("navResources", "Resources"), url: "/resources" } }),
   }];
 }
 
@@ -113,8 +133,11 @@ export function newsGroups(site: Site): { latest: Group[]; press: Group[] } {
   const press = site.articles.filter(({ stream }) => stream === "press").slice(0, 6);
   return {
     latest: [{
-      kind: "news", heading: newsroom?.latestHeading, items: latestArticles(site.articles).slice(0, 6),
-      ctaPlacement: "footer",
+      kind: "news",
+      heading: newsroom?.latestHeading,
+      items: latestArticles(site.articles).slice(0, 6),
+      headerLayout: "action",
+      listingContext: "newsroom",
       cta: { label: newsroom?.latestArchiveCtaLabel ?? ui(site.settings)("archiveLabel", "News Archive"), url: archivePath(1) },
     }],
     press: press.length || newsroom?.pressHeading ? [{ kind: "press", heading: newsroom?.pressHeading, items: press }] : [],
@@ -126,8 +149,11 @@ export function archivePage(site: Site, route: Route, locale: Locale) {
   const latest = latestArticles(site.articles);
   const t = ui(site.settings);
   const groups: Group[] = [{
-    kind: "news", heading: site.newsroom?.archiveHeading, items: latest.slice((page - 1) * archiveSize, page * archiveSize),
-    ctaPlacement: "header",
+    kind: "news",
+    heading: site.newsroom?.archiveHeading,
+    items: latest.slice((page - 1) * archiveSize, page * archiveSize),
+    headerLayout: "action",
+    listingContext: "archive",
     cta: { label: site.newsroom?.backToNewsroomLabel ?? t("navNewsroom", "Newsroom"), url: "/newsroom" },
   }];
   return {
@@ -148,15 +174,31 @@ export function hubGroups(site: Site): Group[] {
   return membership ? [{ kind: "hub", heading: membership.cardsHeading, items: membership.hubCards ?? [] }] : [];
 }
 
-export function signup(site: Site, route: Route) {
-  const { home, resources, settings } = site;
+export function normalizedDonateCards(site: Site): DonateCard[] {
+  return normalizeDonateCards(site.donate?.donateCards?.cards);
+}
+
+export function defaultSignup(site: Site) {
+  const { settings } = site;
   const t = ui(settings);
+  return {
+    heading: t("defaultSignupHeading"),
+    subcopy: t("defaultSignupSubcopy"),
+    formSrc: t("getInvolvedFormSrc"),
+    socials: socialLinks(settings),
+    frameTitle: t("signupFormLabel", "Signup form"),
+  };
+}
+
+export function signup(site: Site, route: Route) {
+  const { home, resources } = site;
+  const base = defaultSignup(site);
   const page = route.kind === "home" ? home : secondaryFor(site, route);
   return {
-    heading: page?.signupHeading ?? t("defaultSignupHeading"),
-    subcopy: page?.signupSubcopy ?? (route.kind === "resources" ? resources?.newsletterCopy : undefined) ?? t("defaultSignupSubcopy"),
+    ...base,
+    heading: page?.signupHeading ?? base.heading,
+    subcopy: page?.signupSubcopy ?? (route.kind === "resources" ? resources?.newsletterCopy : undefined) ?? base.subcopy,
     finePrint: route.kind === "resources" ? resources?.newsletterFinePrint : undefined,
-    formSrc: t("getInvolvedFormSrc"), socials: socialLinks(settings), frameTitle: t("signupFormLabel", "Signup form"),
   };
 }
 

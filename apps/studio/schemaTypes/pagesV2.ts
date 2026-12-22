@@ -168,6 +168,12 @@ export const getInvolvedPage = defineType({
     ]),
     ...textPair("membershipMarquee", "Membership marquee"),
     defineField({ name: "membershipLockup", title: "Membership lockup", type: "lockup48" }),
+    defineField({
+      name: "existingMembersLockup",
+      title: "Existing members lockup (optional)",
+      description: "Requires heading, body, and a mailto: link CTA to display.",
+      type: "lockup48",
+    }),
     defineField({ name: "membershipForm", title: "Membership form", type: "formConfig" }),
     ...textPair("volunteerMarquee", "Volunteer marquee"),
     defineField({ name: "volunteerLockup", title: "Volunteer lockup", type: "lockup48" }),

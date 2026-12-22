@@ -21,7 +21,7 @@ registerHooks({
 const { siteSettings } = await import("../../schemaTypes/siteSettings.ts");
 const { contentGroups, headingPair, textPair } = await import("../../schemaTypes/shared.ts");
 
-// Existing Settings fields plus the mobile menu's Close labels (90 fields).
+// Existing Settings fields plus the mobile menu's Close labels and Rebuild Us Fund footer links (94 fields).
 const EXPECTED_FIELD_NAMES = [
   "showAnnouncement", "announcementText", "announcementCtaLabel", "announcementDestination", "getInvolvedFormSrc",
   "instagramUrl", "facebookUrl", "youtubeUrl", "donateCampaignId", "rebuildUsCampaignId", "xUrl", "currentlyWatching",
@@ -30,7 +30,8 @@ const EXPECTED_FIELD_NAMES = [
   "navGetHelp", "navGetHelpEs", "navMembershipHub", "navMembershipHubEs", "navGetInvolved", "navGetInvolvedEs",
   "navMembership", "navMembershipEs", "navVolunteer", "navVolunteerEs", "navDonate", "navDonateEs", "navNewsroom",
   "navNewsroomEs", "navRebuildUs", "navRebuildUsEs", "footerAssociation", "footerAssociationEs", "footerRebuildUs",
-  "footerRebuildUsEs", "footerRebuildUsHome", "footerRebuildUsHomeEs", "footerCopyright", "footerGetInvolved",
+  "footerRebuildUsEs", "footerRebuildUsHome", "footerRebuildUsHomeEs", "footerFundPrivacy", "footerFundPrivacyEs",
+  "footerFundDonor", "footerFundDonorEs", "footerCopyright", "footerGetInvolved",
   "footerGetInvolvedEs", "paginationPrevious", "paginationPreviousEs", "paginationNext", "paginationNextEs",
   "paginationLabel", "paginationLabelEs", "shareLabel", "shareLabelEs", "shareCopy", "shareCopyEs", "shareCopied",
   "shareCopiedEs", "shareFailed", "shareFailedEs", "archiveLabel", "archiveLabelEs", "signupFormLabel",

@@ -9,31 +9,41 @@ import { linkAttrs } from "../../lib/links";
 interface Props {
   variant: "photo" | "logo";
   items?: { image: Image; title?: string; url?: string }[];
-  heading?: string; intro?: string; previous: string; next: string; locale?: Locale; surface?: SurfaceName;
+  heading?: string; intro?: string; previous: string; next: string;
+  locale?: Locale; surface?: SurfaceName; rails?: boolean;
 }
-const { variant, items = [], heading, intro, previous, next, locale = "en", surface = "base" } = Astro.props;
+const { variant, items = [], heading, intro, previous, next, locale = "en", surface = "base", rails = false } = Astro.props;
 const cards = items.filter((item) => item?.image?.asset?._ref);
 const logo = variant === "logo";
 ---
-{cards.length > 0 && <Section block={logo ? "logo-carousel" : "photo-carousel"} pad="tight" bleed surface={surface} data-photo-carousel>
+{cards.length > 0 && <Section block={logo ? "logo-carousel" : "photo-carousel"} pad="tight" bleed surface={surface} class:list={[rails && "railed-band"]} data-photo-carousel>
   {logo && <Container><SectionHeader heading={heading} intro={intro} /></Container>}
   <div class="relative">
-    <ul data-track data-lenis-prevent tabindex="0" aria-label={heading} class="flex snap-x snap-mandatory gap-(--grid-gutter) overflow-x-auto [scrollbar-width:none]">
+    <ul
+      data-track
+      data-lenis-prevent
+      tabindex="0"
+      aria-label={heading}
+      class="flex snap-x snap-mandatory scroll-ps-(--page-margin) gap-(--grid-gutter) overflow-x-auto px-(--page-margin) [scrollbar-width:none]"
+    >
       {cards.map(({ image, title, url }) => {
         const label = title || image.alt;
         const href = url && label ? internalLink(url, locale) : undefined;
         const Tag = href ? "a" : "div";
-        return <li class:list={["relative shrink-0 snap-start overflow-hidden rounded-[var(--radius)]", logo ? "h-[200px] w-[267px]" : "size-[400px]"]} data-surface={logo ? "soft" : undefined}>
+        return <li class:list={[
+          "relative shrink-0 snap-start overflow-hidden rounded-[var(--radius)]",
+          logo ? "h-[200px] w-[267px]" : "aspect-square w-[min(400px,calc(100vw-2*var(--page-margin)))]",
+        ]} data-surface={logo ? "card" : undefined}>
           <Tag href={href} {...linkAttrs(href)} class="block size-full">
             <EditorialImage image={image} decorative={logo && !!title} width={800} ratio={logo ? undefined : 1} class={logo ? "size-full object-contain p-5" : "size-full object-cover"} />
-            {title && <span class="ty-caption absolute inset-x-0 bottom-0 bg-veil p-2">{title}</span>}
+            {title && <span class="ty-caption absolute inset-x-0 bottom-0 bg-veil p-2 text-fg">{title}</span>}
           </Tag>
         </li>;
       })}
     </ul>
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end gap-1 p-2" data-carousel-controls hidden>
-      <button type="button" class="ty-body pointer-events-auto size-10 rounded-[var(--radius)] border bg-veil" data-scroll="-1" aria-label={previous}>←</button>
-      <button type="button" class="ty-body pointer-events-auto size-10 rounded-[var(--radius)] border bg-veil" data-scroll="1" aria-label={next}>→</button>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end gap-1 p-2 pe-(--page-margin)" data-carousel-controls hidden>
+      <button type="button" class="ty-body pointer-events-auto size-10 cursor-pointer rounded-[var(--radius)] border border-fg bg-veil text-fg" data-scroll="-1" aria-label={previous}>←</button>
+      <button type="button" class="ty-body pointer-events-auto size-10 cursor-pointer rounded-[var(--radius)] border border-fg bg-veil text-fg" data-scroll="1" aria-label={next}>→</button>
     </div>
   </div>
 </Section>}

@@ -13,10 +13,9 @@ component layer. Rationale and the decisions behind the overhaul live in
 > (ADR-0012). The V2 wireframes supply layout blocks only; see §8 and
 > [`full-site.md`](./full-site.md).
 
-Design source: Figma — Rebuild Splash
-([palette](https://www.figma.com/design/LC4ZJUQYVgnoGltxEuElHN/Rebuild-Splash?node-id=34-167),
-[typography](https://www.figma.com/design/LC4ZJUQYVgnoGltxEuElHN/Rebuild-Splash?node-id=34-146),
-[splash](https://www.figma.com/design/LC4ZJUQYVgnoGltxEuElHN/Rebuild-Splash?node-id=34-174)).
+Design source: Figma — Rebuild V2
+([Styled Components](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2143),
+[Styled Wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2624)).
 
 ---
 
@@ -127,14 +126,14 @@ token bypasses, inline color/background styles, clip paths and nonstandard radii
 
 | Primitive | Value | Role |
 | --- | --- | --- |
-| `--palette-paper` | `#fffffc` | Light background and inverse text |
-| `--palette-ink` | `#1c1b19` | Text and dark backgrounds |
-| `--palette-stone` | `#6b655c` | Muted base text |
-| `--palette-yellow` | `#eaf261` | Brand surface and highlights |
-| `--palette-sage` | `#b5c1ab` | Soft surface |
-| `--palette-orange` | `#fd683e` | Strong/alert surfaces and actions |
-| `--palette-sky` | `#dbf1fe` | Insurance document accent |
-| `--palette-rule` | `#d9d9d9` | Document icon rules |
+| `--palette-cream` | `#F5F0E7` | `base`, hero, nav, default sections, inverse text on cobalt |
+| `--palette-paper` | `#FDFCF9` | `card` surface, news body, guide, action, and donation cards |
+| `--palette-ink` | `#231E1D` | Default foreground, icons, `inverse` dark media fallback |
+| `--palette-cobalt` | `#3434F9` | `strong` with cream text, tickers, footer, primary action, light-surface links and top rules |
+| `--palette-gold` | `#F4CF6D` | `brand` / `alert` with ink, signup, timely line, rails, watching label, selected badges |
+| `--palette-lavender` | `#C2C3D2` | `soft` with ink, panels, card borders, nav divider, icon rules |
+| `--palette-green` | `#7AC051` | Fund donation top edge, quote highlight, Article tag |
+| `--palette-forest` | `#2C4C40` | Association donation top edge, article hero tag, Insurance document accent |
 | `--palette-shade` | `#000000` | Photo scrim |
 
 Components must not reference primitives. Ink on paper and paper on ink clear

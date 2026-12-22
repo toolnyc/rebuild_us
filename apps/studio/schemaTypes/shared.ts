@@ -196,6 +196,7 @@ export const heroSlide = defineType({
   groups: contentGroups,
   fields: [
     ...textPair("headline", "Headline", "string", true),
+    ...textPair("emphasis", "Emphasized span (optional)"),
     ...textPair("subcopy", "Subcopy", "text", true),
     defineField({
       name: "image",
@@ -215,10 +216,12 @@ export const surfaceCard = defineType({
   groups: contentGroups,
   fields: [
     ...textPair("title", "Title", "string", true),
+    ...textPair("emphasis", "Emphasized span (optional)"),
     ...textPair("body", "Body", "text", true),
     defineField({
       name: "surface",
       title: "Surface",
+      description: "On the Home page, cards use the uniform paper treatment regardless of this selection.",
       type: "string",
       initialValue: "white",
       options: {

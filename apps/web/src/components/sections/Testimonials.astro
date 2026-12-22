@@ -13,19 +13,40 @@ interface Props {
 const { items, previous = "Previous", next = "Next", surface = "base" } = Astro.props;
 ---
 {items.length > 0 && <Section block="testimonials" surface={surface} data-slideshow>
-  <Grid>
-    <div class={spans.headline[0]} data-animate="fade">
-      {items.map(({ quote, name, role, organization, image }, index) => <figure data-slide hidden={index > 0} class:list={["grid items-center gap-(--card-gap)", image?.asset?._ref && "lg:grid-cols-[300px_minmax(0,1fr)]"]}>
-        <EditorialImage image={image} width={600} ratio={1} class="aspect-square w-full max-w-[300px] object-cover" />
-        <div class="space-y-5">
-          <blockquote class="ty-h3 whitespace-pre-line font-normal">{quote}</blockquote>
-          <figcaption class="ty-body">
-            <p class="font-bold">{name}</p>
-            {(role || organization) && <p>{[role, organization].filter(Boolean).join(", ")}</p>}
-          </figcaption>
-        </div>
-      </figure>)}
-      <SlideshowControls labels={items.map(({ name }) => name)} previous={previous} next={next} class="mt-5" />
-    </div>
-  </Grid>
+  <div class="relative">
+    <Grid>
+      <div class:list={[spans.headline[0], "lg:px-20"]} data-animate="fade">
+        {items.map(({ quote, name, role, organization, image }, index) => {
+          const hasImage = Boolean(image?.asset?._ref);
+          const meta = [role, organization].filter(Boolean).join(", ");
+          return (
+            <figure data-slide hidden={index > 0} class="flex flex-col items-center text-center">
+              <blockquote class="ty-quote quote-first-line whitespace-pre-line">{quote}</blockquote>
+              <figcaption class="mt-10 flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:text-left">
+                {hasImage && (
+                  <EditorialImage
+                    image={image}
+                    width={360}
+                    ratio={1}
+                    class="size-[180px] shrink-0 rounded-[var(--radius)] object-cover"
+                  />
+                )}
+                <div class="ty-lead">
+                  <p class="font-bold">{name}</p>
+                  {meta && <p class="font-normal">{meta}</p>}
+                </div>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </Grid>
+    <SlideshowControls
+      variant="quote"
+      labels={items.map(({ name }) => name)}
+      previous={previous}
+      next={next}
+      class="mt-8 md:pointer-events-none md:absolute md:inset-x-0 md:top-1/2 md:mt-0 md:-translate-y-1/2 md:justify-between [&_button]:md:pointer-events-auto"
+    />
+  </div>
 </Section>}

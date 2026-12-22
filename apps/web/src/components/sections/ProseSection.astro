@@ -5,10 +5,17 @@ import type { Copy, Locale } from "../../lib/v2";
 import type { SurfaceName } from "../../lib/surfaces";
 interface Props { block: "article-body" | "prose"; body?: Copy; locale: Locale; surface?: SurfaceName }
 const { block, body, locale, surface = "base" } = Astro.props;
+const isArticle = block === "article-body";
 ---
-{(body || Astro.slots.has("default")) && <Section block={block} pad={block === "article-body" ? "tight" : "default"} surface={surface}>
-  <div class="space-y-8" data-animate="fade">
-    {body && <div class="v2-prose ty-body"><RichText value={body} locale={locale} /></div>}
-    <slot />
-  </div>
-</Section>}
+{(body || Astro.slots.has("default")) && (
+  <Section block={block} pad={isArticle ? "tight" : "default"} surface={surface}>
+    <div class={isArticle ? "space-y-10" : "space-y-12 lg:space-y-20"} data-animate="fade">
+      {body && (
+        <div class={isArticle ? "v2-article-prose ty-article-body" : "v2-prose ty-body"}>
+          <RichText value={body} locale={locale} />
+        </div>
+      )}
+      <slot />
+    </div>
+  </Section>
+)}

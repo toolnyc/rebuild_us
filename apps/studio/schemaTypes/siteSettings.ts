@@ -106,7 +106,7 @@ export const siteSettings = defineType({
     ...placed('navigation', textPair('navMembership', 'Nav "Membership" label')),
     ...placed('navigation', textPair('navVolunteer', 'Nav "Volunteer" label')),
     ...placed('navigation', textPair('navNewsroom', 'Nav "Newsroom" label')),
-    ...placed('navigation', textPair('navRebuildUs', 'Nav "Rebuild Us" label')),
+    ...placed('navigation', textPair('navRebuildUs', 'Nav "Rebuild Us Fund" label')),
     ...placed('navigation', textPair('navDonate', 'Nav "Donate" label')),
     defineField({
       name: 'englishLanguageLabel',
@@ -127,9 +127,11 @@ export const siteSettings = defineType({
 
     // Footer
     ...placed('footer', textPair('footerAssociation', 'Footer Association heading')),
-    ...placed('footer', textPair('footerRebuildUs', 'Footer Rebuild Us heading')),
-    ...placed('footer', textPair('footerRebuildUsHome', 'Footer "Rebuild Us Home" link label')),
-    ...placed('footer', textPair('footerGetInvolved', 'Footer "Get Involved" heading')),
+    ...placed('footer', textPair('footerRebuildUs', 'Footer "Rebuild Us Fund" heading')),
+    ...placed('footer', textPair('footerRebuildUsHome', 'Footer "Rebuild Us Fund" link label')),
+    ...placed('footer', textPair('footerFundPrivacy', 'Footer "RUF Privacy Policy" link label')),
+    ...placed('footer', textPair('footerFundDonor', 'Footer "RUF Donor Disclosures" link label')),
+    ...placed('footer', textPair('footerGetInvolved', 'Footer "Help us rebuild" heading')),
     ...placed('footer', headingPair('footerLegalDisclosure', 'Footer legal disclosure')),
     defineField({ name: 'footerCopyright', title: 'Footer copyright line', type: 'string', group: 'footer' }),
     spanishString('footer', 'footerCopyrightEs', 'Footer copyright line (Español)'),

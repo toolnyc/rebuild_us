@@ -1,81 +1,58 @@
 ---
 import Section from "../layout/Section.astro";
 import type { SurfaceName } from "../../lib/surfaces";
-interface Video {
-  title?: string;
-  youtubeUrl?: string;
-}
+import { playableVideos } from "../../lib/v2-view";
+import type { Video } from "../../lib/v2";
 
 interface Props {
   heading?: string;
   videos?: Video[];
   playLabel?: string;
-  emptyLabel?: string;
   surface?: SurfaceName;
 }
 
-const { heading = 'Video Library', videos = [], playLabel = 'Play video:', emptyLabel = 'No videos are available yet.', surface = 'base' } = Astro.props;
-
-const youtubeId = (url?: string): string | null => {
-  if (!url) return null;
-  const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/,
-  );
-  return match ? match[1] : null;
-};
-
-const cards = videos
-  .map((v) => ({ title: v.title, id: youtubeId(v.youtubeUrl) }))
-  .filter((v) => v.id);
+const { heading = 'Video Library', videos = [], playLabel = 'Play video:', surface = 'base' } = Astro.props;
+const cards = playableVideos(videos);
 ---
 
-{
-  videos.length > 0 && (
-    <Section
-      block="video-library"
-      surface={surface}
-      id="videos"
-      class="scroll-mt-20"
-    >
-      {heading && <h2 class="ty-h2 mb-12" data-animate="fade">{heading}</h2>}
-
-      {cards.length ? <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" data-animate-group>
-        {cards.map((video) => (
-          <div class="flex flex-col gap-3" data-animate="fade">
-            <button
-              type="button"
-              data-surface="inverse"
-              class="video-facade group relative block aspect-video w-full overflow-hidden rounded-[var(--radius)] border-surface"
-              data-video-id={video.id}
-              aria-label={`${playLabel} ${video.title}`}
-            >
-              <img
-                src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                alt=""
-                loading="lazy"
-                class="h-full w-full object-cover transition group-hover:opacity-90"
-              />
-              <span class="absolute inset-0 flex items-center justify-center">
-                <span class="flex h-14 w-14 items-center justify-center bg-action text-action-fg rounded-[var(--radius)]">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </span>
+{cards.length > 0 && (
+  <Section
+    block="video-library"
+    surface={surface}
+    id="videos"
+    class="scroll-mt-28"
+  >
+    {heading && <h2 class="ty-section mb-10" data-animate="fade">{heading}</h2>}
+    <div class="grid gap-(--card-gap) sm:grid-cols-2 lg:grid-cols-3" data-animate-group>
+      {cards.map((video) => (
+        <div class="flex flex-col gap-3" data-animate="fade">
+          <button
+            type="button"
+            data-surface="inverse"
+            class="video-facade group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-[var(--radius)] border-surface"
+            data-video-id={video.id}
+            aria-label={`${playLabel} ${video.title}`}
+          >
+            <img
+              src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
+              alt=""
+              loading="lazy"
+              class="h-full w-full object-cover transition group-hover:opacity-90"
+            />
+            <span class="absolute inset-0 flex items-center justify-center">
+              <span class="flex h-14 w-14 items-center justify-center rounded-[var(--radius)] bg-action text-action-fg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
               </span>
-            </button>
-            <p class="ty-body font-bold">{video.title}</p>
-          </div>
-        ))}
-      </div> : <p class="ty-body">{emptyLabel}</p>}
-    </Section>
-  )
-}
+            </span>
+          </button>
+          <p class="ty-lead font-medium">{video.title}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+)}
 
 <script>
   document

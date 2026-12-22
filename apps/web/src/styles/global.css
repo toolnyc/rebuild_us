@@ -6,8 +6,26 @@
 
 @utility v2-prose {
   & > * + * { @apply mt-5; }
-  & h2 { @apply ty-h2; }
+  & h2 { @apply ty-section; }
   & h3 { @apply ty-h3; }
+  & a:not([class]) { @apply underline underline-offset-2; }
+  & ul { @apply list-disc ps-6; }
+  & ol { @apply list-decimal ps-6; }
+}
+
+@utility v2-article-prose {
+  & > * + * { @apply mt-10; }
+  & > h2:first-child { @apply ty-story-intro; }
+  & h2 { @apply ty-h3; }
+  & h3 { @apply ty-h3; }
+  & a:not([class]) { @apply underline underline-offset-2; }
+  & ul { @apply list-disc ps-6; }
+  & ol { @apply list-decimal ps-6; }
+}
+
+@utility v2-feature-prose {
+  & > * + * { @apply mt-10; }
+  & h3, & > p:first-child { @apply ty-h3 font-normal; }
   & a:not([class]) { @apply underline underline-offset-2; }
   & ul { @apply list-disc ps-6; }
   & ol { @apply list-decimal ps-6; }
