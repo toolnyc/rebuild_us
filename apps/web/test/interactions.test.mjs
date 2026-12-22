@@ -11,7 +11,22 @@ import {
 } from "../src/lib/carousel-math.ts";
 
 const read = (path) => readFileSync(new URL(`../dist${path.replace(/\/$/, "")}/index.html`, import.meta.url), "utf8");
+const srcCss = (path) => readFileSync(new URL(`../src/styles/${path}`, import.meta.url), "utf8");
 const fixture = Boolean(process.env.REBUILD_TEST_CONTENT);
+
+test("legacy link-redraw and group reveal selectors are removed", () => {
+  const css = srcCss("interactions.css");
+  assert.doesNotMatch(css, /link-redraw/);
+  assert.doesNotMatch(css, /\.group[^{]*\.link-reveal/);
+  assert.match(css, /\.link-retract/);
+});
+
+test("link-main has no legacy opacity transition or hover dim", () => {
+  const typography = srcCss("typography.css");
+  const rule = typography.match(/\.link-main\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.doesNotMatch(rule, /opacity|transition/);
+  assert.doesNotMatch(typography, /\.link-main:hover/);
+});
 
 test("parseButtonLabel handles trailing, interior, variation selector, arrow-only, and forced labels", () => {
   assert.deepEqual(parseButtonLabel("Learn more →"), { text: "Learn more", hasArrow: true });
@@ -93,6 +108,11 @@ if (fixture) {
       const archiveP2 = read(`${prefix}/newsroom/archive/page/2`);
       const newsroom = read(`${prefix}/newsroom`);
 
+      // No legacy link-redraw class in built pages
+      assert.doesNotMatch(home, /link-redraw/);
+      assert.doesNotMatch(involved, /link-redraw/);
+      assert.doesNotMatch(newsroom, /link-redraw/);
+
       // No carousel control buttons anywhere
       for (const html of [home, rebuild]) {
         assert.doesNotMatch(html, /data-carousel-controls/);
@@ -114,13 +134,18 @@ if (fixture) {
       const nav = home.match(/<header\b[^>]*data-block="nav"[\s\S]*?<\/header>/)?.[0] ?? "";
       assert.equal((nav.match(/class="btn-arrow-swap"/g) ?? []).length, 1);
 
-      // Announcement remains a redraw text link without arrow swap
+      // Announcement remains a retract text link without arrow swap
       const ann = home.match(/data-announcement[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
-      assert.match(ann, /<span><a [^>]*class="link-redraw"/);
+      assert.match(ann, /<span><a [^>]*class="link-retract"/);
       assert.doesNotMatch(ann, /btn-arrow-swap/);
 
-      // Linked marquee item uses redraw underline
-      assert.match(home, /href="https:\/\/example\.com\/watch"[^>]*link-redraw/);
+      // Linked marquee item uses retract underline
+      assert.match(home, /href="https:\/\/example\.com\/watch"[^>]*link-retract/);
+
+      // FormEmbed social links use reveal underline
+      const signup = home.match(/data-block="email-signup"[\s\S]*?<\/section>/)?.[0] ?? "";
+      assert.match(signup, /<a class="link-reveal"/);
+      assert.doesNotMatch(signup, /link-redraw|link-retract/);
 
       // Suffixed text CTAs stripped trailing arrow and got swap wrapper; plain button did not
       assert.match(home, prefix ? /Más información<span class="btn-arrow-swap"/ : /Learn more<span class="btn-arrow-swap"/);
@@ -128,10 +153,16 @@ if (fixture) {
       assert.match(home, prefix ? /Botón simple<\/a>/ : /Plain button<\/a>/);
       assert.doesNotMatch(home, /Plain button<span class="btn-arrow-swap"/);
 
-      // Donation cards: link mode has decorative directional face & reveal title; checkout mode has iconOnly buttons
+      // Donation cards: link mode has decorative directional face & no title underline; checkout mode has iconOnly buttons
       assert.match(involved, /href="(?:\/es)?\/donate#association"[^>]*data-dir-trigger/);
       assert.match(involved, /href="(?:\/es)?\/donate#rebuild-us"[^>]*data-dir-trigger/);
-      assert.equal((involved.match(/class="link-reveal"/g) ?? []).length >= 2, true);
+      const donateCards = involved.match(/<a\b[^>]*href="(?:\/es)?\/donate#(?:association|rebuild-us)"[\s\S]*?<\/a>/g) ?? [];
+      assert.equal(donateCards.length, 2);
+      for (const card of donateCards) {
+        assert.doesNotMatch(card, /link-reveal/);
+        assert.doesNotMatch(card, /class="[^"]*\bgroup\b/);
+        assert.match(card, /<h3 class="ty-card-serif">[^<]+<\/h3>/);
+      }
       assert.equal((donate.match(/data-fundraise-up-campaign="[^"]+"/g) ?? []).length, 2);
       assert.match(donate, /<button\b(?=[^>]*class="dir-icon-host\b)(?=[^>]*data-dir-trigger)[^>]*data-fundraise-up-campaign="MOCK-DONATE"/);
 
@@ -141,9 +172,21 @@ if (fixture) {
       assert.match(archiveP2, /<a\b(?=[^>]*class="dir-icon-host\b)[^>]*rel="prev"/);
       assert.doesNotMatch(archiveP2, /rel="next"/);
 
-      // Newsroom titles use reveal spans inside headings
-      assert.match(newsroom, /<h3 class="ty-news-title"><span class="link-reveal">/);
-      assert.match(newsroom, /<h3 class="ty-serif-sm"><span class="link-reveal">/);
+      // Newsroom card titles have no underline spans
+      assert.doesNotMatch(newsroom, /<h3[^>]*><span class="link-reveal">/);
+      assert.match(newsroom, /<h3 class="ty-news-title">[^<]/);
+      assert.match(newsroom, /<h3 class="ty-serif-sm">[^<]/);
+
+      // PressCard uses 20x20 dual-glyph arrow swap without title underline or group
+      const pressCards = newsroom.match(/<a\b[^>]*class="btn-arrow-trigger[^"]*"[^>]*>(?:(?!<\/a>)[\s\S])*?<h3 class="ty-serif-sm">[\s\S]*?<\/a>/g) ?? [];
+      assert.ok(pressCards.length >= 1);
+      for (const card of pressCards) {
+        assert.match(card, /class="btn-arrow-swap btn-arrow-swap-card"/);
+        assert.match(card, /btn-arrow-a/);
+        assert.match(card, /btn-arrow-b/);
+        assert.match(card, /viewBox="0 0 20 20"/);
+        assert.doesNotMatch(card, /link-reveal|link-retract|group/);
+      }
     }
   });
 }

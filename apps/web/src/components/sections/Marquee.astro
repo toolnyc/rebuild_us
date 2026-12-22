@@ -14,7 +14,7 @@ const heightClass = watching ? "min-h-(--watching-h)" : "min-h-(--bar-h)";
     <div class="track flex w-max">
       {[false, true].map((duplicate) => <div class:list={["sequence flex shrink-0 items-center gap-10 py-3 pe-10", heightClass, duplicate && "copy"]} aria-hidden={duplicate ? "true" : undefined}>
         {items.map(({ text, url }) => url
-          ? <a href={url} tabindex={duplicate ? -1 : undefined} class:list={[itemClass, "shrink-0 link-redraw"]} {...linkAttrs(url)}>{text}</a>
+          ? <a href={url} tabindex={duplicate ? -1 : undefined} class:list={[itemClass, "shrink-0 link-retract"]} {...linkAttrs(url)}>{text}</a>
           : <span class:list={[itemClass, "shrink-0"]}>{text}</span>)}
       </div>)}
     </div>

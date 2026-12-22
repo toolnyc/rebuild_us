@@ -149,14 +149,19 @@
   transition: --arrow-step 0s 250ms;
   position: relative;
   display: inline-flex;
-  width: 1em;
-  height: 1em;
+  width: var(--arrow-swap-size, 1em);
+  height: var(--arrow-swap-size, 1em);
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  margin-inline-start: 8px;
+  margin-inline-start: var(--arrow-swap-margin, 8px);
   overflow: hidden;
   pointer-events: none;
+}
+
+.btn-arrow-swap-card {
+  --arrow-swap-size: 20px;
+  --arrow-swap-margin: auto;
 }
 
 .btn-arrow-glyph {
@@ -170,8 +175,8 @@
 }
 
 .btn-arrow-glyph svg {
-  width: 1em;
-  height: 1em;
+  width: 100%;
+  height: 100%;
 }
 
 .btn-arrow-a {
@@ -194,7 +199,7 @@
   }
 }
 
-/* --- 4. Underlines: Reveal (left->right in, left->right out) & Redraw (gap sweep) --- */
+/* --- 4. Underlines: Reveal (no rest underline, L->R in and out) & Retract (rest underline, erases L->R) --- */
 
 .link-reveal {
   text-decoration: none;
@@ -208,60 +213,51 @@
   transition: background-size 250ms ease-out;
 }
 
-.link-reveal:focus-visible,
-.group:focus-visible .link-reveal {
+.link-reveal:focus-visible {
   background-position: left 100%;
   background-size: 100% max(1px, 0.06em);
 }
 
 @media (hover: hover) {
-  .link-reveal:hover,
-  .group:hover .link-reveal {
+  .link-reveal:hover {
     background-position: left 100%;
     background-size: 100% max(1px, 0.06em);
   }
 }
 
-.link-redraw,
+.link-retract,
 .link-main,
 .v2-prose a:not([class]),
 .v2-article-prose a:not([class]),
 .v2-feature-prose a:not([class]) {
   text-decoration: none;
-  background-image: linear-gradient(
-    to right,
-    currentColor 0%,
-    currentColor calc(50% - 0.3em),
-    transparent calc(50% - 0.3em),
-    transparent calc(50% + 0.3em),
-    currentColor calc(50% + 0.3em),
-    currentColor 100%
-  );
+  background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
-  background-position: 0% 100%;
-  background-size: 300% max(1px, 0.06em);
+  background-position: left 100%;
+  background-size: 100% max(1px, 0.06em);
   padding-bottom: 2px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  transition: background-size 250ms ease-out;
 }
 
-.link-redraw:focus-visible,
+.link-retract:focus-visible,
 .link-main:focus-visible,
 .v2-prose a:not([class]):focus-visible,
 .v2-article-prose a:not([class]):focus-visible,
 .v2-feature-prose a:not([class]):focus-visible {
-  background-position: 100% 100%;
-  transition: background-position 250ms ease-out;
+  background-position: right 100%;
+  background-size: 0% max(1px, 0.06em);
 }
 
 @media (hover: hover) {
-  .link-redraw:hover,
+  .link-retract:hover,
   .link-main:hover,
   .v2-prose a:not([class]):hover,
   .v2-article-prose a:not([class]):hover,
   .v2-feature-prose a:not([class]):hover {
-    background-position: 100% 100%;
-    transition: background-position 250ms ease-out;
+    background-position: right 100%;
+    background-size: 0% max(1px, 0.06em);
   }
 }
 
@@ -306,18 +302,16 @@
     padding-bottom: 0;
     text-underline-offset: 2px;
   }
-  .link-reveal:focus-visible,
-  .group:focus-visible .link-reveal {
+  .link-reveal:focus-visible {
     text-decoration: underline;
   }
   @media (hover: hover) {
-    .link-reveal:hover,
-    .group:hover .link-reveal {
+    .link-reveal:hover {
       text-decoration: underline;
     }
   }
 
-  .link-redraw,
+  .link-retract,
   .link-main,
   .v2-prose a:not([class]),
   .v2-article-prose a:not([class]),
@@ -327,6 +321,22 @@
     padding-bottom: 0;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .link-retract:focus-visible,
+  .link-main:focus-visible,
+  .v2-prose a:not([class]):focus-visible,
+  .v2-article-prose a:not([class]):focus-visible,
+  .v2-feature-prose a:not([class]):focus-visible {
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .link-retract:hover,
+    .link-main:hover,
+    .v2-prose a:not([class]):hover,
+    .v2-article-prose a:not([class]):hover,
+    .v2-feature-prose a:not([class]):hover {
+      text-decoration: none;
+    }
   }
 }
 
@@ -360,18 +370,16 @@
     padding-bottom: 0;
     text-underline-offset: 2px;
   }
-  .link-reveal:focus-visible,
-  .group:focus-visible .link-reveal {
+  .link-reveal:focus-visible {
     text-decoration: underline;
   }
   @media (hover: hover) {
-    .link-reveal:hover,
-    .group:hover .link-reveal {
+    .link-reveal:hover {
       text-decoration: underline;
     }
   }
 
-  .link-redraw,
+  .link-retract,
   .link-main,
   .v2-prose a:not([class]),
   .v2-article-prose a:not([class]),
@@ -380,5 +388,21 @@
     padding-bottom: 0;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .link-retract:focus-visible,
+  .link-main:focus-visible,
+  .v2-prose a:not([class]):focus-visible,
+  .v2-article-prose a:not([class]):focus-visible,
+  .v2-feature-prose a:not([class]):focus-visible {
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .link-retract:hover,
+    .link-main:hover,
+    .v2-prose a:not([class]):hover,
+    .v2-article-prose a:not([class]):hover,
+    .v2-feature-prose a:not([class]):hover {
+      text-decoration: none;
+    }
   }
 }
