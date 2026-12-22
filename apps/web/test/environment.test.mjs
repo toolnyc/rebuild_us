@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { isIndexable, isPreview } from "../src/lib/environment.ts";
+import { isAnalyticsEnabled, isIndexable, isPreview } from "../src/lib/environment.ts";
 
 const SIMPLE_COMMENTER_SCRIPT =
   '<script src="https://www.simplecommenter.com/js/comments.min.js?id=sc_88678e1e7239434b" defer></script>';
@@ -12,6 +12,21 @@ test("only Vercel Preview is non-indexable", () => {
   for (const env of ["production", "development", ""]) {
     assert.equal(isPreview(env), false);
     assert.equal(isIndexable(env), true);
+  }
+});
+
+test("only Vercel production enables analytics", () => {
+  assert.equal(isAnalyticsEnabled("production"), true);
+  for (const env of ["preview", "development", ""]) {
+    assert.equal(isAnalyticsEnabled(env), false);
+  }
+  const previous = process.env.VERCEL_ENV;
+  delete process.env.VERCEL_ENV;
+  try {
+    assert.equal(isAnalyticsEnabled(undefined), false);
+    assert.equal(isAnalyticsEnabled(), false);
+  } finally {
+    if (previous !== undefined) process.env.VERCEL_ENV = previous;
   }
 });
 
