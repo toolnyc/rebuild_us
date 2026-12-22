@@ -26,7 +26,7 @@ const { locale, variant, section, surface = "soft", topRule = false, uniformSurf
     {props.variant === "photo" ? props.section?.cards?.map((card) => (
       <article data-surface="inverse" data-animate="fade" class:list={[spans.thirds[0], "relative flex min-h-[180px] items-end overflow-hidden rounded-[var(--radius)] p-6 lg:p-10"]}>
         <EditorialImage image={card.image} width={800} ratio={413 / 180} sizes="(min-width: 1024px) 33vw, 100vw" class="absolute inset-0 size-full object-cover" />
-        <Button variant="primary" class="relative z-10 after:absolute after:inset-0" href={internalLink(card.linkCta.url, locale)}>{card.title}</Button>
+        <Button variant="primary" class="relative z-10 after:absolute after:inset-0" href={internalLink(card.linkCta.url, locale)} label={card.title} />
       </article>
     )) : props.section?.cards?.map((card) => {
       const targetSurface = uniformSurface ?? cardSurface[card.surface];
@@ -38,7 +38,7 @@ const { locale, variant, section, surface = "soft", topRule = false, uniformSurf
         ]}>
           <h3 class="ty-h3 leading-none"><EmphasizedText text={card.title} emphasis={card.emphasis} /></h3>
           <p class="ty-lead">{card.body}</p>
-          {card.linkCta && <Button variant="primary" class="mt-auto" href={internalLink(card.linkCta.url, locale)}>{card.linkCta.label}</Button>}
+          {card.linkCta && <Button variant="primary" class="mt-auto" href={internalLink(card.linkCta.url, locale)} label={card.linkCta.label} />}
         </article>
       );
     })}

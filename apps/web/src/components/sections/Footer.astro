@@ -49,7 +49,7 @@ const logoLabel = homeLabel(locale);
           const resolvedUtility = utilityLabel(item.path);
           if (requiresUtility && !resolvedUtility) return null;
           const textLabel = "label" in item ? labelFor(item.label) : resolvedUtility;
-          return textLabel && <li><a class="hover:underline" href={localePath(item.path, locale)}>{textLabel}</a></li>;
+          return textLabel && <li><a class="link-reveal" href={localePath(item.path, locale)}>{textLabel}</a></li>;
         })}</ul>
       </div>)}
     </div>
@@ -57,10 +57,10 @@ const logoLabel = homeLabel(locale);
       <ul class="ty-meta flex flex-wrap gap-x-6 gap-y-2 font-bold">
         {footer.legal.map((path) => {
           const label = utilityLabel(path);
-          return label && <li><a class="hover:underline" href={localePath(path, locale)}>{label}</a></li>;
+          return label && <li><a class="link-reveal" href={localePath(path, locale)}>{label}</a></li>;
         })}
         {showLanguageSwitch && (
-          <li><a data-language-switch class="hover:underline" lang={other} hreflang={other} href={localePath(route, other)}>{locale === "en" ? t("spanishLanguageLabel", "Español") : t("englishLanguageLabel", "English")}</a></li>
+          <li><a data-language-switch class="link-reveal" lang={other} hreflang={other} href={localePath(route, other)}>{locale === "en" ? t("spanishLanguageLabel", "Español") : t("englishLanguageLabel", "English")}</a></li>
         )}
       </ul>
       <div class="v2-prose ty-caption"><RichText value={settings?.footerLegalDisclosure} locale={locale} /></div>

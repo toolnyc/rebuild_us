@@ -41,7 +41,7 @@ const bodyClass = resolved === "feature"
     <RichText value={body} locale={locale} />
     {linkCta && (inlineLink
       ? <p><a class="link-main" href={internalLink(linkCta.url, locale)} {...linkAttrs(linkCta.url)}>{linkCta.label}</a></p>
-      : <div class="mt-10"><Button href={internalLink(linkCta.url, locale)} variant="primary">{linkCta.label}</Button></div>)}
+      : <div class="mt-10"><Button href={internalLink(linkCta.url, locale)} variant="primary" label={linkCta.label} /></div>)}
     <slot />
   </div>
 </Grid>

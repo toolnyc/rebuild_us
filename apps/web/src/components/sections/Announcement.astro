@@ -16,9 +16,7 @@ const { text, ctaLabel, destination, surface = "alert" } = Astro.props;
   <div class="ty-meta flex min-h-(--bar-h) flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2.5 text-center font-bold leading-snug">
     <span>{text}</span>
     {ctaLabel && destination && (
-      <a href={destination} {...linkAttrs(destination)} class="underline underline-offset-2">
-        {ctaLabel}
-      </a>
+      <span><a href={destination} {...linkAttrs(destination)} class="link-redraw">{ctaLabel}</a></span>
     )}
   </div>
 </Section>

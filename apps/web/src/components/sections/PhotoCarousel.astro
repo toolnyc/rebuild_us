@@ -9,12 +9,16 @@ import { linkAttrs } from "../../lib/links";
 interface Props {
   variant: "photo" | "logo";
   items?: { image: Image; title?: string; url?: string }[];
-  heading?: string; intro?: string; previous: string; next: string;
-  locale?: Locale; surface?: SurfaceName; rails?: boolean;
+  heading?: string;
+  intro?: string;
+  locale?: Locale;
+  surface?: SurfaceName;
+  rails?: boolean;
 }
-const { variant, items = [], heading, intro, previous, next, locale = "en", surface = "base", rails = false } = Astro.props;
+const { variant, items = [], heading, intro, locale = "en", surface = "base", rails = false } = Astro.props;
 const cards = items.filter((item) => item?.image?.asset?._ref);
 const logo = variant === "logo";
+const trackLabel = heading || (logo ? (locale === "es" ? "Socios" : "Partners") : (locale === "es" ? "Fotos" : "Photos"));
 ---
 {cards.length > 0 && <Section block={logo ? "logo-carousel" : "photo-carousel"} pad="tight" bleed surface={surface} class:list={[rails && "railed-band"]} data-photo-carousel>
   {logo && <Container><SectionHeader heading={heading} intro={intro} /></Container>}
@@ -23,7 +27,7 @@ const logo = variant === "logo";
       data-track
       data-lenis-prevent
       tabindex="0"
-      aria-label={heading}
+      aria-label={trackLabel}
       class="flex snap-x snap-mandatory scroll-ps-(--page-margin) gap-(--grid-gutter) overflow-x-auto px-(--page-margin) [scrollbar-width:none]"
     >
       {cards.map(({ image, title, url }) => {
@@ -41,28 +45,9 @@ const logo = variant === "logo";
         </li>;
       })}
     </ul>
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end gap-1 p-2 pe-(--page-margin)" data-carousel-controls hidden>
-      <button type="button" class="ty-body pointer-events-auto size-10 cursor-pointer rounded-[var(--radius)] border border-fg bg-veil text-fg" data-scroll="-1" aria-label={previous}>←</button>
-      <button type="button" class="ty-body pointer-events-auto size-10 cursor-pointer rounded-[var(--radius)] border border-fg bg-veil text-fg" data-scroll="1" aria-label={next}>→</button>
-    </div>
   </div>
 </Section>}
 <script>
-  for (const section of document.querySelectorAll("[data-photo-carousel]")) {
-    const track = section.querySelector<HTMLElement>("[data-track]");
-    const controls = section.querySelector<HTMLElement>("[data-carousel-controls]");
-    if (!track || !controls) continue;
-    const update = () => {
-      controls.hidden = track.scrollWidth <= track.clientWidth + 1;
-    };
-    new ResizeObserver(update).observe(track);
-    controls.addEventListener("click", (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-scroll]");
-      const card = track.firstElementChild;
-      if (!button || !card) return;
-      const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
-      track.scrollBy({ left: Number(button.dataset.scroll) * step,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    });
-  }
+  import { setupCarousels } from "../../scripts/carousel";
+  setupCarousels();
 </script>

@@ -31,7 +31,7 @@ const { slides, locale, previous, next, surface = "base" } = Astro.props;
                 ? <h1 class="ty-hero"><EmphasizedText text={slide.headline} emphasis={slide.emphasis} accent={slide.accent} /></h1>
                 : <h2 class="ty-hero"><EmphasizedText text={slide.headline} emphasis={slide.emphasis} accent={slide.accent} /></h2>}
               {slide.subcopy && <p class="ty-hero-support">{slide.subcopy}</p>}
-              {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
+              {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)} label={slide.linkCta.label} />}
             </div>
             {hasImage && (
               <figure class="order-first w-full md:order-none">

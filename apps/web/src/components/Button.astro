@@ -1,15 +1,29 @@
 ---
 import { linkAttrs } from '../lib/links';
+import { parseButtonLabel } from '../lib/button-label';
 
 type Props = ({ href: string; fundraiseUpCampaignId?: never } |
   { href?: never; fundraiseUpCampaignId: string }) & {
   variant?: 'primary' | 'outline' | 'secondary';
   size?: 'sm' | 'base' | 'lg';
+  iconOnly?: boolean;
+  label?: string;
+  forceArrow?: boolean;
   class?: string;
   [key: string]: any;
 };
 
-const { href, fundraiseUpCampaignId, variant = 'primary', size = 'base', class: className = '', ...rest } = Astro.props;
+const {
+  href,
+  fundraiseUpCampaignId,
+  variant = 'primary',
+  size = 'base',
+  iconOnly = false,
+  label,
+  forceArrow = false,
+  class: className = '',
+  ...rest
+} = Astro.props;
 
 const base = 'inline-flex w-fit items-center justify-center text-center transition-colors duration-200'
   + ' rounded-[var(--radius)]';
@@ -27,10 +41,32 @@ const variants = {
   secondary: 'border border-action-alt bg-action-alt text-action-alt-fg hover:bg-action-invert hover:text-action-alt focus-visible:bg-action-invert focus-visible:text-action-alt',
 };
 
-const sizeClass = sizes[size];
-const variantClass = variants[variant];
+const parsed = typeof label === 'string' ? parseButtonLabel(label, forceArrow) : undefined;
+const hasArrow = Boolean(!iconOnly && parsed?.hasArrow);
+const classes = iconOnly
+  ? ['dir-icon-host', className]
+  : [base, sizes[size], variants[variant], hasArrow && 'btn-arrow-trigger', className];
+const extraAttrs = iconOnly ? { 'data-dir-trigger': '' } : {};
+const Tag = href ? 'a' : 'button';
+const attributes = href
+  ? { ...linkAttrs(href), href }
+  : { type: 'button' as const, 'data-fundraise-up-campaign': fundraiseUpCampaignId };
 ---
 
-{href
-  ? <a class:list={[base, sizeClass, variantClass, className]} {...rest} {...linkAttrs(href)} href={href}><slot /></a>
-  : fundraiseUpCampaignId && <button class:list={[base, sizeClass, variantClass, className]} {...rest} type="button" data-fundraise-up-campaign={fundraiseUpCampaignId}><slot /></button>}
+{(href || fundraiseUpCampaignId) && (
+  <Tag class:list={classes} {...rest} {...extraAttrs} {...attributes}>
+    {parsed ? (
+      <>{parsed.text}{hasArrow && (
+        <span class="btn-arrow-swap" aria-hidden="true">
+          {['a', 'b'].map((glyph) => (
+            <span class={`btn-arrow-glyph btn-arrow-${glyph}`}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M4 12 12 4M6 4h6v6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          ))}
+        </span>
+      )}</>
+    ) : <slot />}
+  </Tag>
+)}

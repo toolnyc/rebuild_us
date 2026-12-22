@@ -305,7 +305,7 @@ Keep `rounded-[var(--radius)]`, `rounded-full` and `rounded-none` only.
 | `typography.css` links / mark | `--link`; `--highlight-bg`, `--highlight-fg` |
 | `Nav.astro` header / dropdown | Surface plus `border-line` |
 | `Announcement.astro` | `alert` |
-| `Hero.astro` | `brand`; caption `bg-veil`; segment tabs use `--surface-fg` / `--surface-line-strong`; joined outline/filled arrows |
+| `Hero.astro` | `brand`; caption `bg-veil`; segment tabs use `--surface-fg` / `--surface-line-strong`; joined outlined arrows with a 350ms directional fill on hover and keyboard focus |
 | `PageHero.astro` | `brand` |
 | `Marquee.astro` | `inverse`; opaque label `bg-surface text-marquee-label` |
 | `FormEmbed.astro` | `soft` |
@@ -337,7 +337,7 @@ and `lg`. Exactly one action: a link or a Fundraise Up checkout button.
 | `outline` | transparent / surface foreground | ink / paper | surface foreground |
 | `secondary` | ink / paper | paper / ink | ink |
 
-All variants have equal height at a given size. Only colors transition, over 200ms.
+All variants have equal height at a given size. Button colors transition over 200ms. Trailing arrows and the header Donate arrow swap diagonally over 250ms without moving the button.
 
 ### Card
 
@@ -410,7 +410,7 @@ its section accent, and simulated text lines use `--doc-rule`.
 - Reduced motion disables entrance motion, Lenis, hero cross-fades/autoplay,
   nav transitions, marquee movement, and iframe height transitions. Without
   JavaScript, content remains visible, scrolling is native, and slideshow
-  controls stay hidden. Announcement and footer do not animate.
+  controls stay hidden. Announcement and footer skip entrance motion. Their links redraw or reveal underlines over 250ms on hover and keyboard focus. Reduced motion uses static states.
 
 ### Decorative patterns
 

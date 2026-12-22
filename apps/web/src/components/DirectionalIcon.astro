@@ -1,0 +1,30 @@
+---
+interface Props {
+  direction: "left" | "right";
+  class?: string;
+}
+const { direction, class: className } = Astro.props;
+const d = direction === "left"
+  ? "M13 8H3M7.5 3.5 3 8l4.5 4.5"
+  : "M3 8h10M8.5 3.5 13 8l-4.5 4.5";
+---
+<span class:list={["dir-icon-face", className]} data-dir={direction} aria-hidden="true">
+  <span class="dir-icon-clip">
+    <span class="dir-icon-base">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path d={d} stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+    <span class="dir-icon-fill" aria-hidden="true">
+      <span class="dir-icon-fill-inner">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d={d} stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </span>
+  </span>
+</span>
+<script>
+  import { setupDirectionalWipes } from "../scripts/directional-wipe";
+  setupDirectionalWipes();
+</script>
