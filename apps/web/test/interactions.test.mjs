@@ -60,6 +60,9 @@ test("manual ownership and intent helpers distinguish own writes from user input
   assert.equal(shouldTakeManualControl(100, 100.8), false);
   assert.equal(shouldTakeManualControl(100, 101.5), false);
   assert.equal(shouldTakeManualControl(100, 105), true);
+  assert.equal(shouldTakeManualControl(100, 0, 0), false);
+  assert.equal(shouldTakeManualControl(100, 40, 40), false);
+  assert.equal(shouldTakeManualControl(100, 20, 40), true);
 
   assert.equal(isHorizontalWheelIntent(12, 2, false), true);
   assert.equal(isHorizontalWheelIntent(2, 12, false), false);
@@ -113,7 +116,7 @@ if (fixture) {
 
       // Announcement remains a redraw text link without arrow swap
       const ann = home.match(/data-announcement[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
-      assert.match(ann, /class="link-redraw"/);
+      assert.match(ann, /<span><a [^>]*class="link-redraw"/);
       assert.doesNotMatch(ann, /btn-arrow-swap/);
 
       // Linked marquee item uses redraw underline

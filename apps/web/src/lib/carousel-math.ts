@@ -45,10 +45,11 @@ export function computeCarouselDrift(metrics: DriftMetrics): DriftResult {
 export function shouldTakeManualControl(
   lastWrittenOffset: number | null,
   currentScrollLeft: number,
-  tolerance = 1.5,
+  overflow = Infinity,
 ): boolean {
   if (lastWrittenOffset === null) return false;
-  return Math.abs(currentScrollLeft - lastWrittenOffset) > tolerance;
+  // The browser clamps scrollLeft before ResizeObserver reports a narrower range.
+  return Math.abs(currentScrollLeft - Math.min(lastWrittenOffset, overflow)) > 1.5;
 }
 
 /**

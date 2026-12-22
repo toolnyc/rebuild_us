@@ -116,7 +116,8 @@ function mountTrack(track: HTMLElement) {
 
   const onScroll = () => {
     if (state.manual) return;
-    if (shouldTakeManualControl(state.lastWrittenOffset, track.scrollLeft)) {
+    const current = track.scrollLeft;
+    if (shouldTakeManualControl(state.lastWrittenOffset, current, track.scrollWidth - track.clientWidth)) {
       claimManual();
     }
   };

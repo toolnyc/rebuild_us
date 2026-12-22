@@ -34,6 +34,7 @@ function bindTrigger(host: HTMLElement) {
     }
   };
 
+  sync();
   host.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "mouse" || event.pointerType === "pen") sync();
   });
