@@ -20,13 +20,18 @@ export function clamp(value: number, min: number, max: number): number {
   return value;
 }
 
+export function carouselGeometry(scrollWidth: number, clientWidth: number, firstCardWidth: number) {
+  const overflow = Math.max(0, scrollWidth - clientWidth);
+  const travel = Math.min(overflow, Math.max(0, firstCardWidth) / 2);
+  return { overflow, travel };
+}
+
 /**
  * Computes scroll-linked horizontal drift for a photo/logo strip.
  * Linear, reversible progress from track entry (top bottom) to exit (bottom top).
  */
 export function computeCarouselDrift(metrics: DriftMetrics): DriftResult {
-  const overflow = Math.max(0, metrics.scrollWidth - metrics.clientWidth);
-  const travel = Math.min(overflow, Math.max(0, metrics.firstCardWidth) / 2);
+  const { overflow, travel } = carouselGeometry(metrics.scrollWidth, metrics.clientWidth, metrics.firstCardWidth);
   const total = metrics.viewportHeight + metrics.trackHeight;
   const rawProgress = total > 0 ? (metrics.viewportHeight - metrics.trackTop) / total : 0;
   const progress = clamp(rawProgress, 0, 1);

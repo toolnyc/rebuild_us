@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  carouselGeometry,
   clamp,
   computeCarouselDrift,
   computeResumeOffset,
@@ -14,6 +15,13 @@ gsap.registerPlugin(ScrollTrigger);
 const MOTION = "(prefers-reduced-motion: no-preference)";
 const mounted = new WeakSet<HTMLElement>();
 
+let refreshTimer: number | undefined;
+
+function scheduleRefresh() {
+  window.clearTimeout(refreshTimer);
+  refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 60);
+}
+
 interface TrackState {
   manual: boolean;
   lastWrittenOffset: number | null;
@@ -22,16 +30,12 @@ interface TrackState {
   // When motion is disabled mid-page and later re-enabled on an untouched track,
   // interpolate from this anchor so the strip does not jump.
   resumeAnchor: { progress: number; offset: number } | null;
-  lastProgress: number;
-  isDragging: boolean;
 }
 
 function measure(track: HTMLElement) {
   const firstCard = track.firstElementChild as HTMLElement | null;
   const firstCardWidth = firstCard ? firstCard.getBoundingClientRect().width : 0;
-  const overflow = Math.max(0, track.scrollWidth - track.clientWidth);
-  const travel = Math.min(overflow, Math.max(0, firstCardWidth) / 2);
-  return { overflow, travel, firstCardWidth };
+  return { ...carouselGeometry(track.scrollWidth, track.clientWidth, firstCardWidth), firstCardWidth };
 }
 
 function cardStep(track: HTMLElement): number {
@@ -70,8 +74,6 @@ function mountTrack(track: HTMLElement) {
     overflow: 0,
     travel: 0,
     resumeAnchor: null,
-    lastProgress: 0,
-    isDragging: false,
   };
 
   // Respect an already restored user-selected horizontal position on load.
@@ -86,13 +88,6 @@ function mountTrack(track: HTMLElement) {
     const scrollable = m.overflow > 1;
     track.classList.toggle("is-enhanced", scrollable);
     track.classList.toggle("is-scrollable", scrollable);
-    if (track.scrollLeft > m.overflow) {
-      track.scrollLeft = m.overflow;
-      if (state.lastWrittenOffset !== null) {
-        state.lastWrittenOffset = Math.min(state.lastWrittenOffset, m.overflow);
-      }
-    }
-    return scrollable;
   };
 
   const claimManual = () => {
@@ -144,7 +139,6 @@ function mountTrack(track: HTMLElement) {
     pointerId = null;
     pointerType = "";
     dragActive = false;
-    state.isDragging = false;
     track.classList.remove("is-dragging");
   };
 
@@ -170,7 +164,6 @@ function mountTrack(track: HTMLElement) {
       claimManual();
       if (pointerType === "mouse") {
         dragActive = true;
-        state.isDragging = true;
         track.classList.add("is-dragging");
         try {
           track.setPointerCapture(event.pointerId);
@@ -247,22 +240,12 @@ function mountTrack(track: HTMLElement) {
   track.addEventListener("focusin", onFocusIn);
 
   // Resize observer keeps overflow/travel fresh without per-frame layout reads.
-  let roTimeout: number | undefined;
   const ro = new ResizeObserver(() => {
-    if (roTimeout) window.clearTimeout(roTimeout);
-    roTimeout = window.setTimeout(() => {
-      refreshMetrics();
-      ScrollTrigger.refresh();
-    }, 60);
+    refreshMetrics();
+    scheduleRefresh();
   });
   ro.observe(track);
   if (track.firstElementChild) ro.observe(track.firstElementChild);
-
-  const onOrientation = () => {
-    refreshMetrics();
-    ScrollTrigger.refresh();
-  };
-  window.addEventListener("orientationchange", onOrientation);
 
   // --- Scroll-linked drift gated by prefers-reduced-motion ---
   const mm = gsap.matchMedia();
@@ -272,7 +255,6 @@ function mountTrack(track: HTMLElement) {
     refreshMetrics();
 
     const applyProgress = (progress: number) => {
-      state.lastProgress = progress;
       if (state.manual || state.overflow <= 1 || state.travel <= 0) return;
 
       const offset = state.resumeAnchor
@@ -314,7 +296,6 @@ function mountTrack(track: HTMLElement) {
         viewportHeight: window.innerHeight,
       });
       if (!state.manual && initial.overflow > 1 && initial.travel > 0) {
-        state.lastProgress = initial.progress;
         writeScrollLeft(track, state, initial.target);
       }
     } else if (!state.manual && state.overflow > 1 && state.travel > 0) {
@@ -323,7 +304,6 @@ function mountTrack(track: HTMLElement) {
         progress: st.progress,
         offset: clamp(track.scrollLeft, 0, state.travel),
       };
-      state.lastProgress = st.progress;
     }
 
     return () => {

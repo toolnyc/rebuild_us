@@ -47,23 +47,26 @@ const classes = iconOnly
   ? ['dir-icon-host', className]
   : [base, sizes[size], variants[variant], hasArrow && 'btn-arrow-trigger', className];
 const extraAttrs = iconOnly ? { 'data-dir-trigger': '' } : {};
-const arrowPath = 'M4 12 12 4M6 4h6v6';
+const Tag = href ? 'a' : 'button';
+const attributes = href
+  ? { ...linkAttrs(href), href }
+  : { type: 'button' as const, 'data-fundraise-up-campaign': fundraiseUpCampaignId };
 ---
 
-{href
-  ? <a class:list={classes} {...rest} {...extraAttrs} {...linkAttrs(href)} href={href}>{parsed ? (
+{(href || fundraiseUpCampaignId) && (
+  <Tag class:list={classes} {...rest} {...extraAttrs} {...attributes}>
+    {parsed ? (
       <>{parsed.text}{hasArrow && (
         <span class="btn-arrow-swap" aria-hidden="true">
-          <span class="btn-arrow-glyph btn-arrow-a"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d={arrowPath} stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-          <span class="btn-arrow-glyph btn-arrow-b"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d={arrowPath} stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+          {['a', 'b'].map((glyph) => (
+            <span class={`btn-arrow-glyph btn-arrow-${glyph}`}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M4 12 12 4M6 4h6v6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          ))}
         </span>
       )}</>
-    ) : <slot />}</a>
-  : fundraiseUpCampaignId && <button class:list={classes} {...rest} {...extraAttrs} type="button" data-fundraise-up-campaign={fundraiseUpCampaignId}>{parsed ? (
-      <>{parsed.text}{hasArrow && (
-        <span class="btn-arrow-swap" aria-hidden="true">
-          <span class="btn-arrow-glyph btn-arrow-a"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d={arrowPath} stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-          <span class="btn-arrow-glyph btn-arrow-b"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d={arrowPath} stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-        </span>
-      )}</>
-    ) : <slot />}</button>}
+    ) : <slot />}
+  </Tag>
+)}

@@ -133,12 +133,12 @@ if (fixture) {
       assert.match(involved, /href="(?:\/es)?\/donate#rebuild-us"[^>]*data-dir-trigger/);
       assert.equal((involved.match(/class="link-reveal"/g) ?? []).length >= 2, true);
       assert.equal((donate.match(/data-fundraise-up-campaign="[^"]+"/g) ?? []).length, 2);
-      assert.match(donate, /class="dir-icon-host[^"]*"[^>]*data-dir-trigger[^>]*data-fundraise-up-campaign="MOCK-DONATE"/);
+      assert.match(donate, /<button\b(?=[^>]*class="dir-icon-host\b)(?=[^>]*data-dir-trigger)[^>]*data-fundraise-up-campaign="MOCK-DONATE"/);
 
       // Pagination uses directional icon controls
-      assert.match(archive, /dir-icon-host[^>]*rel="next"/);
+      assert.match(archive, /<a\b(?=[^>]*class="dir-icon-host\b)[^>]*rel="next"/);
       assert.doesNotMatch(archive, /rel="prev"/);
-      assert.match(archiveP2, /dir-icon-host[^>]*rel="prev"/);
+      assert.match(archiveP2, /<a\b(?=[^>]*class="dir-icon-host\b)[^>]*rel="prev"/);
       assert.doesNotMatch(archiveP2, /rel="next"/);
 
       // Newsroom titles use reveal spans inside headings
