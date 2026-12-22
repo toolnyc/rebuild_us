@@ -1,0 +1,382 @@
+/* Shared interaction styles: directional icon wipes, diagonal arrow swaps, and underlines.
+ * Uses semantic tokens and currentColor only (enforced by test/style-guard.test.mjs). */
+
+/* --- 1. Directional icon controls (45x40px outlined box, 350ms ease wipe) --- */
+
+.dir-icon-host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dir-icon-face {
+  position: relative;
+  display: block;
+  width: 45px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--surface-fg);
+  border-radius: 0;
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+}
+
+.dir-icon-clip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dir-icon-base {
+  display: grid;
+  place-items: center;
+  color: var(--surface-fg);
+}
+
+.dir-icon-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--surface-fg);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dir-icon-fill-inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--surface-bg);
+  will-change: transform;
+}
+
+/* Right arrow rests offscreen left, enters -> 0, exits -> +100% */
+.dir-icon-face[data-dir="right"] .dir-icon-fill {
+  transform: translateX(-100%);
+}
+.dir-icon-face[data-dir="right"] .dir-icon-fill-inner {
+  transform: translateX(100%);
+}
+
+/* Left arrow mirrors: rests offscreen right, enters -> 0, exits -> -100% */
+.dir-icon-face[data-dir="left"] .dir-icon-fill {
+  transform: translateX(100%);
+}
+.dir-icon-face[data-dir="left"] .dir-icon-fill-inner {
+  transform: translateX(-100%);
+}
+
+/* JS-coordinated directional wipe (handles hover ∪ :focus-visible and same-direction exit) */
+[data-dir-trigger][data-wipe="in"] .dir-icon-fill,
+[data-dir-trigger][data-wipe="in"] .dir-icon-fill-inner {
+  transform: translateX(0);
+  transition: transform 350ms ease;
+}
+
+[data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="right"] .dir-icon-fill {
+  transform: translateX(100%);
+  transition: transform 350ms ease;
+}
+[data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="right"] .dir-icon-fill-inner {
+  transform: translateX(-100%);
+  transition: transform 350ms ease;
+}
+
+[data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="left"] .dir-icon-fill {
+  transform: translateX(-100%);
+  transition: transform 350ms ease;
+}
+[data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="left"] .dir-icon-fill-inner {
+  transform: translateX(100%);
+  transition: transform 350ms ease;
+}
+
+/* No-JS / static-first fallback */
+[data-dir-trigger]:not([data-wipe-ready]):focus-visible .dir-icon-fill,
+[data-dir-trigger]:not([data-wipe-ready]):focus-visible .dir-icon-fill-inner {
+  transform: translateX(0);
+  transition: transform 350ms ease;
+}
+
+@media (hover: hover) {
+  [data-dir-trigger]:not([data-wipe-ready]):hover .dir-icon-fill,
+  [data-dir-trigger]:not([data-wipe-ready]):hover .dir-icon-fill-inner {
+    transform: translateX(0);
+    transition: transform 350ms ease;
+  }
+}
+
+/* --- 2. Buttonless photo and logo carousel track states --- */
+
+[data-photo-carousel] [data-track].is-enhanced {
+  scroll-snap-type: none;
+}
+
+[data-photo-carousel] [data-track].is-scrollable {
+  cursor: grab;
+}
+
+[data-photo-carousel] [data-track].is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+[data-photo-carousel] [data-track].is-dragging a,
+[data-photo-carousel] [data-track].is-dragging img {
+  pointer-events: none;
+}
+
+/* --- 3. Diagonal arrow swap on text buttons (250ms ease-out, once) --- */
+
+.btn-arrow-swap {
+  position: relative;
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.btn-arrow-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.btn-arrow-glyph svg {
+  width: 1em;
+  height: 1em;
+}
+
+.btn-arrow-a {
+  transform: translate(0, 0);
+}
+
+.btn-arrow-b {
+  transform: translate(-110%, 110%);
+}
+
+.btn-arrow-trigger:focus-visible .btn-arrow-a {
+  transform: translate(110%, -110%);
+  transition: transform 250ms ease-out;
+}
+.btn-arrow-trigger:focus-visible .btn-arrow-b {
+  transform: translate(0, 0);
+  transition: transform 250ms ease-out;
+}
+
+@media (hover: hover) {
+  .btn-arrow-trigger:hover .btn-arrow-a {
+    transform: translate(110%, -110%);
+    transition: transform 250ms ease-out;
+  }
+  .btn-arrow-trigger:hover .btn-arrow-b {
+    transform: translate(0, 0);
+    transition: transform 250ms ease-out;
+  }
+}
+
+/* --- 4. Underlines: Reveal (left->right in, left->right out) & Redraw (gap sweep) --- */
+
+.link-reveal {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: right 100%;
+  background-size: 0% max(1px, 0.06em);
+  padding-bottom: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 250ms ease-out;
+}
+
+.link-reveal:focus-visible,
+.group:focus-visible .link-reveal {
+  background-position: left 100%;
+  background-size: 100% max(1px, 0.06em);
+}
+
+@media (hover: hover) {
+  .link-reveal:hover,
+  .group:hover .link-reveal {
+    background-position: left 100%;
+    background-size: 100% max(1px, 0.06em);
+  }
+}
+
+.link-redraw,
+.link-main,
+.v2-prose a:not([class]),
+.v2-article-prose a:not([class]),
+.v2-feature-prose a:not([class]) {
+  text-decoration: none;
+  background-image: linear-gradient(
+    to right,
+    currentColor 0%,
+    currentColor calc(50% - 0.3em),
+    transparent calc(50% - 0.3em),
+    transparent calc(50% + 0.3em),
+    currentColor calc(50% + 0.3em),
+    currentColor 100%
+  );
+  background-repeat: no-repeat;
+  background-position: 0% 100%;
+  background-size: 300% max(1px, 0.06em);
+  padding-bottom: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.link-redraw:focus-visible,
+.link-main:focus-visible,
+.v2-prose a:not([class]):focus-visible,
+.v2-article-prose a:not([class]):focus-visible,
+.v2-feature-prose a:not([class]):focus-visible {
+  background-position: 100% 100%;
+  transition: background-position 250ms ease-out;
+}
+
+@media (hover: hover) {
+  .link-redraw:hover,
+  .link-main:hover,
+  .v2-prose a:not([class]):hover,
+  .v2-article-prose a:not([class]):hover,
+  .v2-feature-prose a:not([class]):hover {
+    background-position: 100% 100%;
+    transition: background-position 250ms ease-out;
+  }
+}
+
+/* --- Reduced motion: immediate endpoint states, no moving fills/arrows/lines/gaps --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-icon-fill,
+  .dir-icon-fill-inner {
+    transition: none !important;
+  }
+
+  [data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="right"] .dir-icon-fill,
+  [data-dir-trigger][data-wipe="out"] .dir-icon-face[data-dir="left"] .dir-icon-fill {
+    display: none;
+  }
+
+  [data-dir-trigger]:focus-visible .dir-icon-fill,
+  [data-dir-trigger]:focus-visible .dir-icon-fill-inner {
+    transform: translateX(0) !important;
+    transition: none !important;
+  }
+
+  @media (hover: hover) {
+    [data-dir-trigger]:hover .dir-icon-fill,
+    [data-dir-trigger]:hover .dir-icon-fill-inner {
+      transform: translateX(0) !important;
+      transition: none !important;
+    }
+  }
+
+  .btn-arrow-b {
+    display: none;
+  }
+  .btn-arrow-a {
+    transform: translate(0, 0) !important;
+    transition: none !important;
+  }
+
+  .link-reveal {
+    transition: none !important;
+    background-image: none;
+    padding-bottom: 0;
+    text-underline-offset: 2px;
+  }
+  .link-reveal:focus-visible,
+  .group:focus-visible .link-reveal {
+    text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .link-reveal:hover,
+    .group:hover .link-reveal {
+      text-decoration: underline;
+    }
+  }
+
+  .link-redraw,
+  .link-main,
+  .v2-prose a:not([class]),
+  .v2-article-prose a:not([class]),
+  .v2-feature-prose a:not([class]) {
+    transition: none !important;
+    background-image: none;
+    padding-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* --- Forced colors: retain visible icons, outlines, and native underlines --- */
+
+@media (forced-colors: active) {
+  .dir-icon-face {
+    border-color: ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  .dir-icon-fill {
+    display: none;
+  }
+
+  [data-dir-trigger]:focus-visible .dir-icon-face {
+    border-color: Highlight;
+  }
+
+  .btn-arrow-b {
+    display: none;
+  }
+  .btn-arrow-a {
+    transform: translate(0, 0) !important;
+    transition: none !important;
+  }
+
+  .link-reveal {
+    background-image: none;
+    padding-bottom: 0;
+    text-underline-offset: 2px;
+  }
+  .link-reveal:focus-visible,
+  .group:focus-visible .link-reveal {
+    text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .link-reveal:hover,
+    .group:hover .link-reveal {
+      text-decoration: underline;
+    }
+  }
+
+  .link-redraw,
+  .link-main,
+  .v2-prose a:not([class]),
+  .v2-article-prose a:not([class]),
+  .v2-feature-prose a:not([class]) {
+    background-image: none;
+    padding-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

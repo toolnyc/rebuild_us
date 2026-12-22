@@ -124,7 +124,10 @@ test("hero image keeps the shaped frame and the 45svh cap, with no inline styles
 
 test("the controls are one row with a tab group and joined arrows", () => {
   const controls = source("src/components/SlideshowControls.astro");
-  assert.match(controls, /h-\[40px\] w-\[45px\]/);
+  const interactions = source("src/styles/interactions.css");
+  assert.match(controls, /<DirectionalIcon direction="left"/);
+  assert.match(controls, /<DirectionalIcon direction="right"/);
+  assert.match(interactions, /\.dir-icon-face\s*\{[^}]*width:\s*45px;[^}]*height:\s*40px;/s);
   assert.match(controls, /h-6/);
   assert.match(controls, /-ms-px/);
   assert.doesNotMatch(controls, /bg-veil|rounded-full/);

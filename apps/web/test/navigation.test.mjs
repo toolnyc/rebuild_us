@@ -2,8 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const links = (html) => [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
-  .map(([, path, label]) => [path, label.trim().replaceAll("&amp;", "&")]);
+const links = (html) => [...html.matchAll(/<a ([^>]*href="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g)]
+  .filter(([, attrs]) => !/aria-label="Rebuild — (?:Home|Inicio)"/.test(attrs))
+  .map(([, , path, inner]) => {
+    const label = inner
+      .replace(/<svg\b[\s\S]*?<\/svg>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replaceAll("&amp;", "&")
+      .trim();
+    return [path, label];
+  })
+  .filter(([, label]) => label.length > 0);
 const headings = (html) => [...html.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(([, label]) => label);
 
 for (const prefix of ["", "/es"]) {

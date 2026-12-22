@@ -21,7 +21,11 @@ const partners = ["Partner A", "Partner B", "Partner C", "Partner D"].map((name)
 }));
 const articles = Array.from({ length: 11 }, (_, i) => ({
   _id: `latest-${String(i + 1).padStart(2, "0")}`, stream: "latest",
-  slug: `story-${i + 1}`, title: `Mock story ${i + 1}`, titleEs: i === 0 ? "Historia de prueba" : null,
+  slug: `story-${i + 1}`,
+  title: i === 1
+    ? "A deliberately long wrapping headline for testing multiline underline reveal across multiple lines"
+    : `Mock story ${i + 1}`,
+  titleEs: i === 0 ? "Historia de prueba" : i === 1 ? "Un titular largo en varias líneas para probar el subrayado animado" : null,
   publishedAt: "2026-11-22T12:00:00Z", category: "Report", author: "Fixture author", heroImage: image,
   body: [
     relativeBlock,
@@ -51,14 +55,15 @@ const guides = [
 export default {
   settings: {
     showAnnouncement: true, announcementText: "Fixture announcement", announcementTextEs: "",
-    announcementDestination: "/get-involved#membership", announcementCtaLabel: "Join",
+    announcementDestination: "/get-involved#membership", announcementCtaLabel: "Join →",
     donateCampaignId: "MOCK-DONATE", rebuildUsCampaignId: "MOCK-REBUILD-US",
-    navResourcesEs: "Recursos", navCloseEs: "Cerrar", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.", currentlyWatching: [{ text: "Weather watch", textEs: null }],
+    navResourcesEs: "Recursos", navCloseEs: "Cerrar", footerGetInvolvedEs: "Participa", footerCopyrightEs: "© Organizing Resilience, 2026. Todos los derechos reservados.",
+    currentlyWatching: [{ text: "Weather watch", textEs: null, url: "https://example.com/watch" }],
     defaultSignupHeading: "Fixture signup", getInvolvedFormSrc: "https://act.rebuild.us/web/embed", instagramUrl: "https://www.instagram.com/rebuildus",
   },
   home: {
     heroSlides: [
-      { headline: "First slide", image, subcopy: "Mock home copy", linkCta: link("/resources", "Explore resources") },
+      { headline: "First slide", image, subcopy: "Mock home copy", linkCta: { url: "/resources", label: "Learn more →", labelEs: "Más información →" } },
       { headline: "Second slide", image, subcopy: "Second slide copy", linkCta: link("/membership-hub", "Join the hub") },
       { headline: "Third slide", image, subcopy: "Third slide copy", linkCta: link("/donate", "Give today") },
       { headline: "Fourth slide", image, subcopy: "Fourth slide copy", linkCta: link("/get-involved", "Get involved") },
@@ -72,11 +77,16 @@ export default {
         ({ title, titleEs: "", image, linkCta: link(["/resources", "/membership-hub", "/donate"][i]) })),
     },
     marqueeOne: "Before highlight", marqueeOneEs: "Antes del destacado",
-    highlightBlock: { heading: "Fixture highlight", body: "The highlight details", image, linkCta: link("/newsroom") },
+    highlightBlock: { heading: "Fixture highlight", body: "The highlight details", image, linkCta: { url: "/newsroom", label: "Watch the Film →", labelEs: "Ver la película →" } },
     marqueeTwo: "Before second headline",
     secondHeadline: { heading: [block("Second fixture headline")], support: "Heading support" },
     surfaceCardsSection: { heading: "More links", intro: "Explore the site",
-      cards: ["sage", "white", "yellow"].map((surface) => ({ title: "Surface card", body: "Some details", surface })) },
+      cards: ["sage", "white", "yellow"].map((surface, i) => ({
+        title: "Surface card",
+        body: "Some details",
+        surface,
+        ...(i === 0 && { linkCta: { url: "/resources", label: "Plain button", labelEs: "Botón simple" } }),
+      })) },
     marqueeThree: "Before resources",
     resourcesHeading: "Featured resources", resourcesIntro: [richBlock, relativeBlock], featuredGuides: guides,
     midImage: image,

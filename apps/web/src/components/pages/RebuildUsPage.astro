@@ -26,12 +26,12 @@ const partners = (page?.partnersCarousel?.partners ?? [])
   <Hero slides={slides} locale={locale} {...labels} />
   <Marquee items={tagline(page?.taglineMarquee)} />
   <HeadlineSection statement={page?.introHeadline?.heading} support={page?.introHeadline?.support} rails locale={locale} />
-  <PhotoCarousel variant="photo" items={photos} rails locale={locale} {...labels} />
+  <PhotoCarousel variant="photo" items={photos} rails locale={locale} />
   <Marquee items={tagline(page?.pillarsMarquee)} />
   {page?.pillars?.map((pillar) => <ImageText {...pillar} />)}
   <FullBleedImage image={page?.midImage} />
   <HeadlineSection statement={page?.partnersHeadline?.heading} support={page?.partnersHeadline?.support} locale={locale} />
-  <PhotoCarousel variant="logo" items={partners} heading={page?.partnersCarousel?.heading} intro={page?.partnersCarousel?.intro} locale={locale} {...labels} />
+  <PhotoCarousel variant="logo" items={partners} heading={page?.partnersCarousel?.heading} intro={page?.partnersCarousel?.intro} locale={locale} />
   <Lockup48 {...page?.partnersLockup} treatment="outreach" locale={locale} />
   <Marquee items={tagline(page?.testimonialsMarquee)} />
   <Testimonials items={page?.testimonials ?? []} {...labels} />

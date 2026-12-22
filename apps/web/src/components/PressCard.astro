@@ -11,7 +11,7 @@ const surface = index % 2 === 0 ? "brand" : "soft";
     data-surface={surface}
     class="group flex min-h-[240px] flex-col justify-between gap-6 rounded-none p-6 lg:p-10"
   >
-    <h3 class="ty-serif-sm group-hover:underline">{title}</h3>
+    <h3 class="ty-serif-sm"><span class="link-reveal">{title}</span></h3>
     <div class="mt-auto flex items-end justify-between gap-4">
       {outlet && <p class="ty-lead font-medium">{outlet}</p>}
       <span class="ms-auto shrink-0" aria-hidden="true">

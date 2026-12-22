@@ -1,4 +1,5 @@
 ---
+import DirectionalIcon from "./DirectionalIcon.astro";
 interface Props {
   labels: string[];
   previous: string;
@@ -27,22 +28,20 @@ const { labels, previous, next, variant = "hero", class: className } = Astro.pro
       <button
         type="button"
         data-direction="-1"
+        data-dir-trigger
         aria-label={previous}
-        class="ty-body inline-flex h-[40px] w-[45px] cursor-pointer items-center justify-center rounded-none border border-fg bg-surface text-fg transition-colors hover:bg-fg hover:text-surface focus-visible:bg-fg focus-visible:text-surface"
+        class="dir-icon-host focus-visible:z-10"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path d="M13 8H3M7.5 3.5 3 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <DirectionalIcon direction="left" />
       </button>
       <button
         type="button"
         data-direction="1"
+        data-dir-trigger
         aria-label={next}
-        class="ty-body -ms-px inline-flex h-[40px] w-[45px] cursor-pointer items-center justify-center rounded-none border border-fg bg-fg text-surface transition-colors hover:bg-surface hover:text-fg focus-visible:bg-surface focus-visible:text-fg"
+        class="dir-icon-host -ms-px focus-visible:z-10"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <DirectionalIcon direction="right" />
       </button>
     </div>
   </div>

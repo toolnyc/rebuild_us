@@ -16,7 +16,7 @@ const src = locale === "es" ? esForm(formSrc) : formSrc;
       {heading && <h2 class="ty-section">{heading}</h2>}
       {subcopy && <p class="ty-lead">{subcopy}</p>}
       {finePrint && <p class="ty-caption">{finePrint}</p>}
-      {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="underline underline-offset-2" href={social.url} {...linkAttrs(social.url)}>{social.label}</a></li>)}</ul>}
+      {socials.length > 0 && <ul class="ty-body flex flex-wrap gap-4">{socials.map((social) => <li><a class="link-redraw" href={social.url} {...linkAttrs(social.url)}>{social.label}</a></li>)}</ul>}
     </div>
     <iframe data-st-embed scrolling="no" src={src} class:list={["min-h-[480px] w-full", spans.signup[1]]} title={heading || frameTitle} allow="payment *"></iframe>
   </Grid>

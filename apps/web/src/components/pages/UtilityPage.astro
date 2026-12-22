@@ -17,7 +17,7 @@ const { body, sections } = utilityProse(site, route);
 ---
 <PageShell {...Astro.props}>
   {cta ? <PageHero {...hero}>
-    <Button slot="aside" href={internalLink(cta.url, locale)}>{cta.label}</Button>
+    <Button slot="aside" href={internalLink(cta.url, locale)} label={cta.label} />
   </PageHero> : <PageHero {...hero} />}
   <Marquee items={tagline(utility?.taglineMarquee)} />
   <ProseSection block="prose" body={body} locale={locale}>

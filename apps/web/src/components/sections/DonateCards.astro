@@ -2,6 +2,7 @@
 import Section from "../layout/Section.astro";
 import SectionHeader from "./SectionHeader.astro";
 import Button from "../Button.astro";
+import DirectionalIcon from "../DirectionalIcon.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import { localePath, type DonateCard, type DonateEntity, type Locale } from "../../lib/v2";
 import { pages } from "../../lib/site-map";
@@ -37,6 +38,7 @@ const isLink = props.mode === "link";
             href={isLink ? `${localePath(pages.donate.path, props.locale)}#${card.entity}` : undefined}
             data-surface="card"
             data-animate="fade"
+            data-dir-trigger={isLink ? "" : undefined}
             class:list={[
               cardBase,
               isLink ? "group transition-colors hover:border-line-strong" : "scroll-mt-28",
@@ -44,25 +46,20 @@ const isLink = props.mode === "link";
             ]}
           >
             <div class="space-y-4">
-              <h3 class:list={["ty-card-serif", isLink && "group-hover:underline"]}>{card.title}</h3>
+              <h3 class="ty-card-serif">{isLink ? <span class="link-reveal">{card.title}</span> : card.title}</h3>
               {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
             </div>
             {isLink ? (
-              <span class="mt-auto self-end text-fg" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
+              <DirectionalIcon direction="right" class="mt-auto self-end" />
             ) : campaignId && (
               <Button
+                iconOnly
                 fundraiseUpCampaignId={campaignId}
                 aria-label={card.ctaLabel || card.title}
                 class="mt-auto self-end"
               >
                 <span class="sr-only">{card.ctaLabel || card.title}</span>
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <DirectionalIcon direction="right" />
               </Button>
             )}
           </Tag>

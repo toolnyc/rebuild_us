@@ -17,7 +17,7 @@ const { home } = site;
   <Hero slides={heroSlides(site, route)} locale={locale} {...carouselLabels(site)} />
   <Marquee {...watching(site, locale)} />
   <HeadlineSection {...homeHeadline(site)} rails locale={locale} />
-  <PhotoCarousel variant="photo" items={carouselPhotos(site)} rails locale={locale} {...carouselLabels(site)} />
+  <PhotoCarousel variant="photo" items={carouselPhotos(site)} rails locale={locale} />
   <CardGridSection variant="photo" section={home?.photoCardsSection} surface="soft" locale={locale} />
   <Marquee items={tagline(home?.marqueeOne)} />
   {home?.highlightBlock && <HighlightBlock {...home.highlightBlock} locale={locale} />}

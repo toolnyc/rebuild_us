@@ -26,12 +26,12 @@ const logoLabel = homeLabel(locale);
         {header.map((item) => (
           <li>
             <a
-              class:list={["hover:underline", item === "rebuildUs" && "font-bold text-action"]}
+              class:list={["link-reveal", item === "rebuildUs" && "font-bold text-action"]}
               href={localePath(pages[item].path, locale)}
             >{labelFor(pages[item].label)}</a>
           </li>
         ))}
-        <li class="nav-donate"><Button href={localePath(pages.donate.path, locale)}>{labelFor(pages.donate.label)}</Button></li>
+        <li class="nav-donate"><Button href={localePath(pages.donate.path, locale)} label={labelFor(pages.donate.label)} forceArrow /></li>
       </ul>
     </nav>
   </Container>

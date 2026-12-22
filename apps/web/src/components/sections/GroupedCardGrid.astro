@@ -31,7 +31,7 @@ const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.pr
         class="mb-10"
       >
         {group.intro && typeof group.intro !== "string" && <div class="v2-prose ty-lead"><RichText value={group.intro} locale={locale} linkStyle="main" /></div>}
-        {group.cta && <Button variant="primary" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
+        {group.cta && <Button variant="primary" href={internalLink(group.cta.url, locale)} label={group.cta.label} />}
       </SectionHeader>
       {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
       {group.kind === "hub" ? <Grid data-animate-group>
