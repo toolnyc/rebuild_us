@@ -5,13 +5,15 @@ import vm from "node:vm";
 import { isAnalyticsEnabled } from "../src/lib/environment.ts";
 
 const PLAUSIBLE_SCRIPT_SRC = "https://plausible.io/js/pa-MLtY2SNO0s2RgOd-4pUYP.js";
+const PLAUSIBLE_TRACKING_PATTERN =
+  /plausible\.io\/js\/|window\.plausible|plausible\.init|plausible\.q|plausible\(['"]404['"]\)/;
 const source = readFileSync(new URL("../src/scripts/analytics-events.js", import.meta.url), "utf8");
 
 function plain(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function makeIframe({ src = "https://act.rebuild.us/web/embed", embed = true, formName } = {}) {
+function makeIframe({ src = "https://act.rebuild.us/web/embed", tagName = "IFRAME", embed = true, formName } = {}) {
   const wrapper =
     formName === undefined
       ? null
@@ -19,6 +21,7 @@ function makeIframe({ src = "https://act.rebuild.us/web/embed", embed = true, fo
           getAttribute: (name) => (name === "data-form-name" ? formName : null),
         };
   return {
+    tagName,
     src,
     hasAttribute: (name) => (name === "data-st-embed" ? embed : false),
     closest: (selector) => (selector === "[data-form-embed]" ? wrapper : null),
@@ -31,6 +34,7 @@ function runScript({
   hasPlausible = true,
   plausibleThrows = false,
   hasFundraiseUp = true,
+  documentElement = undefined,
 } = {}) {
   const calls = [];
   const docListeners = {};
@@ -54,7 +58,7 @@ function runScript({
 
   const documentObj = {
     readyState,
-    documentElement: { lang },
+    documentElement: documentElement === undefined ? { lang } : documentElement,
     addEventListener: (type, fn) => {
       docListeners[type] = docListeners[type] || [];
       docListeners[type].push(fn);
@@ -75,7 +79,7 @@ function runScript({
   };
 }
 
-test("built HTML includes Plausible only in production and never on share pages", () => {
+test("built HTML includes Plausible and analytics-events only in production and never on share pages", () => {
   const directory = new URL("../dist/", import.meta.url);
   const files = readdirSync(directory, { recursive: true }).filter((file) => file.endsWith(".html"));
   assert.ok(files.includes("index.html") && files.includes("es/index.html") && files.includes("404.html"));
@@ -92,7 +96,8 @@ test("built HTML includes Plausible only in production and never on share pages"
     const isSharePage = file.startsWith("share/") || file.startsWith("es/share/");
 
     if (isSharePage) {
-      assert.equal(html.includes("plausible"), false, `${file} must remain untracked`);
+      assert.equal(PLAUSIBLE_TRACKING_PATTERN.test(html), false, `${file} must remain untracked`);
+      assert.equal(html.includes("bindFundraiseUp"), false, `${file} must not inline analytics-events.js`);
       continue;
     }
 
@@ -100,14 +105,41 @@ test("built HTML includes Plausible only in production and never on share pages"
       const scriptMatches = html.split(scriptNeedle).length - 1;
       assert.equal(scriptMatches, 1, `${file} should load Plausible script exactly once`);
       assert.ok(html.includes("plausible.init()"), `${file} should call plausible.init()`);
+      assert.ok(html.includes(source), `${file} should inline analytics-events.js in production`);
       if (file === "404.html") {
         assert.ok(html.includes("plausible('404')"), "404.html should track 404 event");
       } else {
         assert.equal(html.includes("plausible('404')"), false, `${file} should not track 404 event`);
       }
     } else {
-      assert.equal(html.includes("plausible"), false, `${file} should not include plausible outside production`);
+      assert.equal(
+        PLAUSIBLE_TRACKING_PATTERN.test(html),
+        false,
+        `${file} should not include Plausible tracking outside production`,
+      );
+      assert.equal(
+        html.includes("bindFundraiseUp"),
+        false,
+        `${file} should not inline analytics-events.js outside production`,
+      );
     }
+  }
+});
+
+test("Plausible tracking detector ignores prose and privacy-policy links while catching script markers", () => {
+  assert.equal(
+    PLAUSIBLE_TRACKING_PATTERN.test(
+      '<p>We use <a href="https://plausible.io/data-policy">Plausible</a> for cookieless analytics; this is plausible.</p>',
+    ),
+    false,
+  );
+  for (const marker of [
+    `<script async src="${PLAUSIBLE_SCRIPT_SRC}"></script>`,
+    "window.plausible=window.plausible||function(){}",
+    "plausible.init();",
+    "plausible('404')",
+  ]) {
+    assert.equal(PLAUSIBLE_TRACKING_PATTERN.test(marker), true, `expected tracking marker to match: ${marker}`);
   }
 });
 
@@ -145,16 +177,24 @@ test("st:embed:submitted falls back to iframe.src path when data-form-name is ab
     fireDoc("st:embed:submitted", { target: iframe });
     assert.deepEqual(calls, [{ name: "Signup", options: { props: { form: "web", locale: "es" } } }]);
   }
+
+  for (const bareSrc of ["https://act.rebuild.us/embed", "https://act.rebuild.us/embed/", "https://act.rebuild.us/"]) {
+    const { calls, fireDoc } = runScript();
+    fireDoc("st:embed:submitted", { target: makeIframe({ src: bareSrc }) });
+    assert.equal(calls.length, 0, `expected bare path ${bareSrc} to produce no form name`);
+  }
 });
 
-test("st:embed:submitted ignores non-embed iframes and non-Solidarity-Tech origins", () => {
+test("st:embed:submitted ignores non-iframe targets, non-embed iframes, and non-Solidarity-Tech origins", () => {
   const { calls, fireDoc } = runScript();
+  fireDoc("st:embed:submitted", { target: makeIframe({ tagName: "DIV", formName: "general" }) });
   fireDoc("st:embed:submitted", { target: makeIframe({ embed: false, formName: "general" }) });
   fireDoc("st:embed:submitted", {
     target: makeIframe({ src: "https://evil.example/web/embed", formName: "membership" }),
   });
   fireDoc("st:embed:submitted", { target: null });
   fireDoc("st:embed:submitted", { target: {} });
+  fireDoc("st:embed:submitted", null);
   assert.equal(calls.length, 0);
 });
 
@@ -172,14 +212,16 @@ test("Fundraise Up listeners bind on DOMContentLoaded when loading, or immediate
   }
 });
 
-test("checkoutOpen tracks Donation Started with campaign name, id fallback, or unknown", () => {
+test("checkoutOpen tracks Donation Started with trimmed campaign name, id fallback, or unknown", () => {
   const { calls, fireFu } = runScript({ readyState: "complete" });
-  fireFu("checkoutOpen", { livemode: true, campaign: { id: "FUN123", name: "Rebuild Us 501(c)(3)" } });
-  fireFu("checkoutOpen", { livemode: true, campaign: { id: "FUN456" } });
+  fireFu("checkoutOpen", { livemode: true, campaign: { id: "FUN123", name: "  Rebuild Us 501(c)(3)  " } });
+  fireFu("checkoutOpen", { livemode: true, campaign: { id: "FUN456", name: "   " } });
+  fireFu("checkoutOpen", { livemode: true, campaign: { id: "FUN789" } });
   fireFu("checkoutOpen", { livemode: true });
   assert.deepEqual(calls, [
     { name: "Donation Started", options: { props: { campaign: "Rebuild Us 501(c)(3)" } } },
     { name: "Donation Started", options: { props: { campaign: "FUN456" } } },
+    { name: "Donation Started", options: { props: { campaign: "FUN789" } } },
     { name: "Donation Started", options: { props: { campaign: "unknown" } } },
   ]);
 });
@@ -199,7 +241,7 @@ test("donationComplete sends strictly campaign and frequency without amounts or 
       employer: "Acme Corp",
     },
   });
-  fireFu("donationComplete", { livemode: true, campaign: { id: "FUN456" } });
+  fireFu("donationComplete", { livemode: true, campaign: { id: "FUN456" }, donation: { frequency: "   " } });
 
   assert.equal(calls.length, 2);
   assert.deepEqual(Object.keys(calls[0].options.props).sort(), ["campaign", "frequency"]);
@@ -224,7 +266,7 @@ test("livemode: false sends nothing for checkoutOpen or donationComplete", () =>
   assert.equal(calls.length, 0);
 });
 
-test("missing plausible, missing FundraiseUp, or throwing plausible never throws", () => {
+test("missing plausible, missing FundraiseUp, missing documentElement, or throwing plausible never throws", () => {
   const noPlausible = runScript({ readyState: "complete", hasPlausible: false });
   noPlausible.fireDoc("st:embed:submitted", { target: makeIframe({ formName: "general" }) });
   noPlausible.fireFu("checkoutOpen", { livemode: true, campaign: { name: "Test" } });
@@ -233,6 +275,10 @@ test("missing plausible, missing FundraiseUp, or throwing plausible never throws
   const noFu = runScript({ readyState: "complete", hasFundraiseUp: false });
   noFu.fireDoc("st:embed:submitted", { target: makeIframe({ formName: "general" }) });
   assert.equal(noFu.calls.length, 1);
+
+  const noDocEl = runScript({ documentElement: null });
+  noDocEl.fireDoc("st:embed:submitted", { target: makeIframe({ formName: "general" }) });
+  assert.deepEqual(noDocEl.calls, [{ name: "Signup", options: { props: { form: "general", locale: "en" } } }]);
 
   const throwing = runScript({ readyState: "complete", plausibleThrows: true });
   throwing.fireDoc("st:embed:submitted", { target: makeIframe({ formName: "general" }) });

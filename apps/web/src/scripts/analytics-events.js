@@ -11,6 +11,16 @@
     }
   }
 
+  function isEmbedIframe(el) {
+    return !!(
+      el &&
+      el.tagName &&
+      String(el.tagName).toUpperCase() === "IFRAME" &&
+      typeof el.hasAttribute === "function" &&
+      el.hasAttribute("data-st-embed")
+    );
+  }
+
   // Enforces the Solidarity Tech origin, prefers data-form-name on the
   // [data-form-embed] wrapper ("general", "membership", "volunteer"), and
   // falls back to the embed URL path ("https://act.rebuild.us/web/embed" -> "web").
@@ -21,22 +31,38 @@
       var wrapper = typeof iframe.closest === "function" ? iframe.closest("[data-form-embed]") : null;
       var named = wrapper && typeof wrapper.getAttribute === "function" ? wrapper.getAttribute("data-form-name") : null;
       if (named && named.trim()) return named.trim();
-      return url.pathname.replace(/^\/+|\/embed\/?$/g, "") || null;
+      return url.pathname.replace(/\/embed\/?$/, "").replace(/^\/+|\/+$/g, "") || null;
     } catch (e) {
       return null;
     }
   }
 
-  document.addEventListener("st:embed:submitted", function (event) {
-    var iframe = event.target;
-    if (!iframe || typeof iframe.hasAttribute !== "function" || !iframe.hasAttribute("data-st-embed")) return;
-    var form = resolveFormName(iframe);
-    if (form) track("Signup", { form: form, locale: document.documentElement.lang || "en" });
-  });
+  function readLocale() {
+    try {
+      return (document.documentElement && document.documentElement.lang) || "en";
+    } catch (e) {
+      return "en";
+    }
+  }
+
+  function onSubmit(event) {
+    try {
+      var iframe = event && event.target;
+      if (!isEmbedIframe(iframe)) return;
+      var form = resolveFormName(iframe);
+      if (form) track("Signup", { form: form, locale: readLocale() });
+    } catch (e) {
+      /* noop */
+    }
+  }
+
+  function nonEmptyString(value) {
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  }
 
   function campaign(details) {
     var c = details && details.campaign;
-    return (c && (c.name || c.id)) || "unknown";
+    return (c && (nonEmptyString(c.name) || nonEmptyString(c.id))) || "unknown";
   }
 
   // The Fundraise Up stub is defined by an Astro-bundled deferred module script,
@@ -52,16 +78,24 @@
       fu.on("donationComplete", function (details) {
         if (details && details.livemode === false) return;
         var donation = (details && details.donation) || {};
-        track("Donation Completed", { campaign: campaign(details), frequency: donation.frequency || "unknown" });
+        track("Donation Completed", {
+          campaign: campaign(details),
+          frequency: nonEmptyString(donation.frequency) || "unknown",
+        });
       });
     } catch (e) {
       /* noop */
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindFundraiseUp);
-  } else {
-    bindFundraiseUp();
+  try {
+    document.addEventListener("st:embed:submitted", onSubmit);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindFundraiseUp);
+    } else {
+      bindFundraiseUp();
+    }
+  } catch (e) {
+    /* analytics must never break the page */
   }
 })();
