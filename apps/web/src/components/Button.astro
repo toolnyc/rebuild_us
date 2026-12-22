@@ -1,4 +1,5 @@
 ---
+import ArrowSwap from "./ArrowSwap.astro";
 import { linkAttrs } from '../lib/links';
 import { parseButtonLabel } from '../lib/button-label';
 
@@ -57,15 +58,7 @@ const attributes = href
   <Tag class:list={classes} {...rest} {...extraAttrs} {...attributes}>
     {parsed ? (
       <>{parsed.text}{hasArrow && (
-        <span class="btn-arrow-swap" aria-hidden="true">
-          {['a', 'b'].map((glyph) => (
-            <span class={`btn-arrow-glyph btn-arrow-${glyph}`}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
-                <path d="M4 12 12 4M6 4h6v6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          ))}
-        </span>
+        <ArrowSwap />
       )}</>
     ) : <slot />}
   </Tag>

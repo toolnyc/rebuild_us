@@ -1,4 +1,5 @@
 ---
+import ArrowSwap from "./ArrowSwap.astro";
 import { linkAttrs } from "../lib/links";
 interface Props { title: string; outlet?: string; url?: string; index?: number }
 const { title, outlet, url, index = 0 } = Astro.props;
@@ -14,15 +15,7 @@ const surface = index % 2 === 0 ? "brand" : "soft";
     <h3 class="ty-serif-sm">{title}</h3>
     <div class="mt-auto flex items-end justify-between gap-4">
       {outlet && <p class="ty-lead font-medium">{outlet}</p>}
-      <span class="btn-arrow-swap btn-arrow-swap-card" aria-hidden="true">
-        {['a', 'b'].map((glyph) => (
-          <span class={`btn-arrow-glyph btn-arrow-${glyph}`}>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 15 15 5M7 5h8v8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        ))}
-      </span>
+      <ArrowSwap card />
     </div>
   </a>
 )}

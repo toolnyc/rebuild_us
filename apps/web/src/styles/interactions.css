@@ -26,6 +26,12 @@
   color: var(--surface-fg);
 }
 
+.dir-icon-host:not([data-direction]),
+.dir-icon-host:not([data-direction]) .dir-icon-face {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
 .dir-icon-clip {
   position: relative;
   display: grid;
@@ -137,16 +143,8 @@
 
 /* --- 3. Diagonal arrow swap on text buttons (250ms ease-out, once) --- */
 
-@property --arrow-step {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
 .btn-arrow-swap {
-  /* Delay the invisible reset so even a short hover completes the swap. */
   --arrow-step: 0;
-  transition: --arrow-step 0s 250ms;
   position: relative;
   display: inline-flex;
   width: var(--arrow-swap-size, 1em);
@@ -187,15 +185,14 @@
   transform: translate(calc(110% * (var(--arrow-step) - 1)), calc(110% * (1 - var(--arrow-step))));
 }
 
+.btn-arrow-swap[data-swapping],
 .btn-arrow-trigger:focus-visible .btn-arrow-swap {
   --arrow-step: 1;
-  transition-delay: 0s;
 }
 
 @media (hover: hover) {
   .btn-arrow-trigger:hover .btn-arrow-swap {
     --arrow-step: 1;
-    transition-delay: 0s;
   }
 }
 
@@ -322,6 +319,9 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) and (forced-colors: none) {
   .link-retract:focus-visible,
   .link-main:focus-visible,
   .v2-prose a:not([class]):focus-visible,
@@ -388,21 +388,5 @@
     padding-bottom: 0;
     text-decoration: underline;
     text-underline-offset: 2px;
-  }
-  .link-retract:focus-visible,
-  .link-main:focus-visible,
-  .v2-prose a:not([class]):focus-visible,
-  .v2-article-prose a:not([class]):focus-visible,
-  .v2-feature-prose a:not([class]):focus-visible {
-    text-decoration: none;
-  }
-  @media (hover: hover) {
-    .link-retract:hover,
-    .link-main:hover,
-    .v2-prose a:not([class]):hover,
-    .v2-article-prose a:not([class]):hover,
-    .v2-feature-prose a:not([class]):hover {
-      text-decoration: none;
-    }
   }
 }

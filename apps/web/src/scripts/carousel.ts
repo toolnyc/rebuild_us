@@ -125,8 +125,11 @@ function mountTrack(track: HTMLElement) {
   let dragActive = false;
   let suppressClick = false;
 
-  const endDrag = (event?: PointerEvent) => {
-    if (pointerId !== null && event && event.pointerId !== pointerId) return;
+  const endDrag = (event: PointerEvent) => {
+    if (event.pointerId !== pointerId) return;
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", endDrag);
+    window.removeEventListener("pointercancel", endDrag);
     if (dragActive && pointerId !== null && track.hasPointerCapture(pointerId)) {
       track.releasePointerCapture(pointerId);
     }
@@ -144,7 +147,10 @@ function mountTrack(track: HTMLElement) {
 
   const onPointerDown = (event: PointerEvent) => {
     if (state.overflow <= 1) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (pointerId !== null || !event.isPrimary || event.button !== 0) return;
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
     pointerId = event.pointerId;
     pointerType = event.pointerType;
     startX = event.clientX;
@@ -172,7 +178,7 @@ function mountTrack(track: HTMLElement) {
         }
       } else {
         // Native touch panning takes over; stop listening for this gesture.
-        pointerId = null;
+        endDrag(event);
         return;
       }
     }
@@ -219,29 +225,27 @@ function mountTrack(track: HTMLElement) {
     }
   };
 
-  const onFocusIn = (event: FocusEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (!target || target === track) return;
-    if (state.overflow <= 1) return;
+  const revealFocusedPartner = () => {
+    const target = document.activeElement;
+    if (!(target instanceof HTMLElement) || target === track || !track.contains(target)) return;
     claimManual();
-    scrollChildIntoViewHorizontal(track, target);
+    if (state.overflow > 1) scrollChildIntoViewHorizontal(track, target);
   };
 
   track.addEventListener("wheel", onWheel, { passive: true });
   track.addEventListener("scroll", onScroll, { passive: true });
   track.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointermove", onPointerMove);
-  window.addEventListener("pointerup", endDrag);
-  window.addEventListener("pointercancel", endDrag);
   track.addEventListener("lostpointercapture", endDrag);
   track.addEventListener("dragstart", onDragStart);
   track.addEventListener("click", onClickCapture, true);
   track.addEventListener("keydown", onKeyDown);
-  track.addEventListener("focusin", onFocusIn);
+  track.addEventListener("focusin", revealFocusedPartner);
+  revealFocusedPartner();
 
   // Resize observer keeps overflow/travel fresh without per-frame layout reads.
   const ro = new ResizeObserver(() => {
     refreshMetrics();
+    revealFocusedPartner();
     scheduleRefresh();
   });
   ro.observe(track);

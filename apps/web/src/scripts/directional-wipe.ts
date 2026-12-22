@@ -41,6 +41,8 @@ function bindTrigger(host: HTMLElement) {
   host.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "mouse" || event.pointerType === "pen") sync();
   });
+  host.addEventListener("keydown", sync);
+  host.addEventListener("pointerdown", () => queueMicrotask(sync));
   host.addEventListener("focus", sync);
   host.addEventListener("blur", sync);
   // Also catch focus leaving via keyboard/mouse outside without delay.

@@ -13,6 +13,59 @@ import {
 const read = (path) => readFileSync(new URL(`../dist${path.replace(/\/$/, "")}/index.html`, import.meta.url), "utf8");
 const srcCss = (path) => readFileSync(new URL(`../src/styles/${path}`, import.meta.url), "utf8");
 const fixture = Boolean(process.env.REBUILD_TEST_CONTENT);
+const source = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+
+test("standalone controls use the shared radius without rounding joined arrows", () => {
+  assert.match(srcCss("interactions.css"), /\.dir-icon-host:not\(\[data-direction\]\) \.dir-icon-face\s*\{\s*border-radius: var\(--radius\)/);
+});
+
+test("forced colors retain native underlines during activation", () => {
+  const forced = srcCss("interactions.css").split("@media (forced-colors: active)")[1];
+  assert.match(forced, /text-decoration: underline/);
+  assert.doesNotMatch(forced, /text-decoration: none/);
+});
+
+test("arrow swap resets on completion or cancellation, not an exit timer", () => {
+  const arrow = source("components/ArrowSwap.astro");
+  assert.match(arrow, /"transitionend", reset/);
+  assert.match(arrow, /"transitioncancel", reset/);
+  assert.match(srcCss("interactions.css"), /\.btn-arrow-swap\[data-swapping\]/);
+  assert.doesNotMatch(srcCss("interactions.css"), /transition: --arrow-step/);
+});
+
+test("carousel observes partner focus even before overflow and reveals it on resize", () => {
+  const script = source("scripts/carousel.ts");
+  assert.match(script, /claimManual\(\);\s*if \(state\.overflow > 1\) scrollChildIntoViewHorizontal/);
+  assert.match(script, /new ResizeObserver\(\(\) => \{\s*refreshMetrics\(\);\s*revealFocusedPartner\(\)/);
+});
+
+test("global pointer listeners are scoped to carousel gestures", () => {
+  const script = source("scripts/carousel.ts");
+  const down = script.slice(script.indexOf("const onPointerDown"), script.indexOf("const onPointerMove"));
+  for (const event of ["pointermove", "pointerup", "pointercancel"]) {
+    assert.ok(down.includes(`window.addEventListener("${event}"`));
+    assert.ok(script.includes(`window.removeEventListener("${event}"`));
+  }
+});
+
+test("keyboard input updates the wipe without a new focus event", async (t) => {
+  const { setupDirectionalWipes } = await import("../src/scripts/directional-wipe.ts");
+  let visible = false;
+  const host = Object.assign(new EventTarget(), {
+    dataset: {},
+    matches: (selector) => selector === ":focus-visible" && visible,
+    setAttribute() {},
+    querySelector: () => new EventTarget(),
+  });
+  globalThis.document = { querySelectorAll: () => [host] };
+  t.after(() => { delete globalThis.document; });
+  setupDirectionalWipes();
+  host.dispatchEvent(new Event("focus"));
+  assert.equal(host.dataset.wipe, undefined);
+  visible = true;
+  host.dispatchEvent(new Event("keydown"));
+  assert.equal(host.dataset.wipe, "in");
+});
 
 test("legacy link-redraw and group reveal selectors are removed", () => {
   const css = srcCss("interactions.css");
