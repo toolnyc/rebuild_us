@@ -1,0 +1,24 @@
+---
+interface Props { card?: boolean }
+const { card = false } = Astro.props;
+const path = card ? "M5 15 15 5M7 5h8v8" : "M4 12 12 4M6 4h6v6";
+---
+<span class:list={["btn-arrow-swap", card && "btn-arrow-swap-card"]} aria-hidden="true">
+  {["a", "b"].map((glyph) => (
+    <span class={`btn-arrow-glyph btn-arrow-${glyph}`}>
+      <svg viewBox={card ? "0 0 20 20" : "0 0 16 16"} fill="none" stroke="currentColor" stroke-width={card ? 2 : 1.75}>
+        <path d={path} stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  ))}
+</span>
+<script>
+  // Finish short hovers, but allow immediate replay once the swap completes.
+  for (const glyph of document.querySelectorAll(".btn-arrow-a")) {
+    const swap = glyph.parentElement!;
+    glyph.addEventListener("transitionrun", () => swap.setAttribute("data-swapping", ""));
+    const reset = () => swap.removeAttribute("data-swapping");
+    glyph.addEventListener("transitionend", reset);
+    glyph.addEventListener("transitioncancel", reset);
+  }
+</script>

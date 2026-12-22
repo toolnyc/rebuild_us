@@ -410,7 +410,26 @@ its section accent, and simulated text lines use `--doc-rule`.
 - Reduced motion disables entrance motion, Lenis, hero cross-fades/autoplay,
   nav transitions, marquee movement, and iframe height transitions. Without
   JavaScript, content remains visible, scrolling is native, and slideshow
-  controls stay hidden. Announcement and footer skip entrance motion. Their links redraw or reveal underlines over 250ms on hover and keyboard focus. Reduced motion uses static states.
+  controls stay hidden. Announcement and footer skip entrance motion.
+- **Underline reveal (`.link-reveal`):** standalone text links (navigation,
+  footer, form social links). No underline at rest. Underline grows
+  left-to-right on `:hover` (under `@media (hover: hover)`) and `:focus-visible`,
+  250ms ease-out. Erases left-to-right on leave.
+- **Underline retract (`.link-retract`):** inline and always-underlined text
+  (announcement CTA, marquee items, `.link-main`, classless prose links).
+  Underline present at rest. Erases left-to-right on hover and focus-visible,
+  redraws left-to-right on leave, 250ms ease-out. Opacity does not change on
+  hover.
+- **Card titles:** no underline treatment on any card. Cards change only their
+  border (`hover:border-line-strong`), and may use the arrow swap (PressCard) or
+  the directional icon wipe (DonateCards).
+- **Diagonal arrow swap (`.btn-arrow-trigger`):** 250ms ease-out single pass.
+  Used by `Button` (default 1em, 8px gap) and PressCard (20px,
+  `margin-inline-start: auto`, set via `--arrow-swap-size` and
+  `--arrow-swap-margin` through `.btn-arrow-swap-card`).
+- **Reduced motion & forced colors:** all of the above switch to instant state
+  changes under `prefers-reduced-motion: reduce`. Under `forced-colors: active`,
+  native underline is the affordance.
 
 ### Decorative patterns
 

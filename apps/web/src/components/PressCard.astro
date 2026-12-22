@@ -1,4 +1,5 @@
 ---
+import ArrowSwap from "./ArrowSwap.astro";
 import { linkAttrs } from "../lib/links";
 interface Props { title: string; outlet?: string; url?: string; index?: number }
 const { title, outlet, url, index = 0 } = Astro.props;
@@ -9,16 +10,12 @@ const surface = index % 2 === 0 ? "brand" : "soft";
     href={url}
     {...linkAttrs(url)}
     data-surface={surface}
-    class="group flex min-h-[240px] flex-col justify-between gap-6 rounded-none p-6 lg:p-10"
+    class="btn-arrow-trigger flex min-h-[240px] flex-col justify-between gap-6 rounded-none p-6 lg:p-10"
   >
-    <h3 class="ty-serif-sm"><span class="link-reveal">{title}</span></h3>
+    <h3 class="ty-serif-sm">{title}</h3>
     <div class="mt-auto flex items-end justify-between gap-4">
       {outlet && <p class="ty-lead font-medium">{outlet}</p>}
-      <span class="ms-auto shrink-0" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M5 15 15 5M7 5h8v8" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </span>
+      <ArrowSwap card />
     </div>
   </a>
 )}

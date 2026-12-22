@@ -41,12 +41,12 @@ const isLink = props.mode === "link";
             data-dir-trigger={isLink ? "" : undefined}
             class:list={[
               cardBase,
-              isLink ? "group transition-colors hover:border-line-strong" : "scroll-mt-28",
+              isLink ? "transition-colors hover:border-line-strong" : "scroll-mt-28",
               edgeClass(card.entity),
             ]}
           >
             <div class="space-y-4">
-              <h3 class="ty-card-serif">{isLink ? <span class="link-reveal">{card.title}</span> : card.title}</h3>
+              <h3 class="ty-card-serif">{card.title}</h3>
               {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
             </div>
             {isLink ? (
