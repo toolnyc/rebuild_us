@@ -54,8 +54,12 @@ test("playableVideos gates video library and removes broken /resources#videos he
   const invalidOnly = [{ title: "Bad", youtubeUrl: "https://www.youtube.com" }];
   assert.deepEqual(playableVideos(invalidOnly), []);
 
-  const slides = [{ headline: "Hero", linkCta: { label: "Watch the Film →", url: "/resources#videos" } }];
+  const slides = [
+    { headline: "Hero", linkCta: { label: "Watch the Film →", url: "/resources#videos" } },
+    { headline: "Hero Slash", linkCta: { label: "Ver el video", url: "/es/resources/#videos" } },
+  ];
   assert.equal(filterHeroFilmCta(slides, false)[0].linkCta, undefined);
+  assert.equal(filterHeroFilmCta(slides, false)[1].linkCta, undefined);
   assert.equal(filterHeroFilmCta(slides, true)[0].linkCta?.url, "/resources#videos");
 });
 

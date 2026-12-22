@@ -4,6 +4,7 @@ import type { SanityImageSource } from "@sanity/image-url";
 import type RichText from "../components/RichText.astro";
 import { localize } from "./i18n";
 import { sanityClient, urlFor } from "./sanity";
+import { deriveCategoryKey } from "./v2-helpers";
 import { SITE_ORIGIN } from "./sharePages";
 import { archivePath, articlePath, buildRoutes, type Route } from "./v2-routes";
 import type { Settings } from "./v2-ui";
@@ -12,7 +13,7 @@ export type Locale = "en" | "es";
 export type Copy = ComponentProps<typeof RichText>["value"];
 export type Image = { asset?: { _ref?: string }; alt?: string; caption?: string } & Record<string, unknown>;
 export type Link = { label: string; url: string };
-export type Lockup = { heading: string; body: Copy; headingSize?: "h2" | "h3"; bodyScale?: "lead" | "body"; linkCta?: Link };
+export type Lockup = { heading: string; body: Copy; headingSize?: "h2" | "h3"; linkCta?: Link };
 export type Embed = { heading?: string; subcopy?: string; formSrc?: string; fundraiseUpCampaignId?: string; finePrint?: string };
 export type Photo = { title: string; image: Image; linkCta: Link };
 export type Surface = { title: string; body: string; surface: "white" | "yellow" | "sage" | "orange"; linkCta?: Link; emphasis?: string };
@@ -108,7 +109,6 @@ export type Site = {
   utility: Utility[]; articles: Article[]; partners: Partner[]; guides: Guide[]; videos: Video[];
 };
 
-import { deriveCategoryKey } from "./v2-helpers";
 
 const guideFields = `..., "fileUrl": file.asset->url, "fileUrlEs": fileEs.asset->url`;
 const query = `{

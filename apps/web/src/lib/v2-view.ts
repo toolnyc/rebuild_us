@@ -1,5 +1,7 @@
 import { hasContent } from "./i18n";
 import { archivePath, internalLink, localePath, type DonateCard, type Group, type HeroSlide, type Locale, type Site } from "./v2";
+import { filterHeroFilmCta, normalizeDonateCards, playableVideos, usableExistingMembersLockup, youtubeId } from "./v2-helpers";
+export { playableVideos, usableExistingMembersLockup, youtubeId };
 import { archiveSize, latestArticles, type Route } from "./v2-routes";
 import { pageSeo } from "./v2-seo";
 import { socialLinks, ui } from "./v2-ui";
@@ -29,7 +31,7 @@ export function pageTitle(site: Site, route: Route) {
     case "resources": return site.resources?.heroHeadline ?? t("navResources", "Resources");
     case "membership-hub": return site.membership?.heroHeadline ?? t("navMembershipHub", "Membership Hub");
     case "get-involved": return site.involved?.heroHeadline ?? t("navGetInvolved", "Get Involved");
-    case "rebuild-us": return site.rebuildUs?.heroSlides?.[0]?.headline ?? "Rebuild Us";
+    case "rebuild-us": return site.rebuildUs?.heroSlides?.[0]?.headline ?? t(...pages.rebuildUs.label);
     case "donate": return site.donate?.heroHeadline ?? t(...pages.donate.label);
     case "archive": return site.newsroom?.archiveHeroHeadline ?? t("archiveLabel", "News Archive");
     case "utility": return utilityFor(site, route)?.title ?? t("navNewsroom", "Newsroom");
@@ -76,9 +78,6 @@ export function carouselLabels(site: Site) {
 }
 
 export const carouselPhotos = (site: Site) => (site.home?.photoCarousel ?? []).filter(Boolean).map((image) => ({ image }));
-
-import { filterHeroFilmCta, normalizeDonateCards, playableVideos, usableExistingMembersLockup, youtubeId } from "./v2-helpers";
-export { playableVideos, usableExistingMembersLockup, youtubeId };
 
 export function heroSlides(site: Site, route: Route): HeroSlide[] {
   const slides = site.home?.heroSlides?.length ? site.home.heroSlides : [{ headline: pageTitle(site, route) }];

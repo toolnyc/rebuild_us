@@ -80,11 +80,14 @@ test("first slide keeps the h1 and eager image, later slides use h2 and lazy ima
   assert.match(secondSlide, /<img[^>]*loading="lazy"/);
 });
 
-test("the heading precedes the image in DOM reading order", gated, () => {
+test("the heading precedes the image in the DOM, and the image sits first below md", gated, () => {
   const html = page("/");
   const [first, second] = slideTags(html);
   const firstSlide = hero(html).slice(first.index, second.index);
+  const figure = firstSlide.match(/<figure[^>]*>/)[0];
   assert.ok(firstSlide.indexOf("<h1") < firstSlide.indexOf("<figure"), "h1 must come first in the DOM");
+  assert.match(figure, /order-first/);
+  assert.match(figure, /md:order-none/);
 });
 
 test("controls start hidden until the script runs, and the live region starts off", gated, () => {

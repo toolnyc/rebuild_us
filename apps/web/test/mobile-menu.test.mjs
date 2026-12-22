@@ -58,6 +58,9 @@ test("following a link closes the overlay, and crossing 64rem closes it and rele
   assert.match(nav, /desktop\.addEventListener\("change", \(event\) => \{\s*if \(event\.matches\) setMenu\(false\);/);
 });
 
-test("nav keeps data-lenis-prevent so the overlay scrolls natively", () => {
+test("nav keeps data-lenis-prevent, overscroll containment, and an idempotent setMenu guard", () => {
   assert.match(nav, /data-site-nav data-lenis-prevent data-surface="base"/);
+  assert.match(nav, /overscroll-behavior: contain;/);
+  assert.match(nav, /if \(nav\.hasAttribute\("data-open"\) === open\) return;/);
+  assert.match(nav, /element\.getClientRects\(\)\.length > 0/);
 });

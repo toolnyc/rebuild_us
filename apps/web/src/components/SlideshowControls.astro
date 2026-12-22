@@ -49,7 +49,7 @@ const { labels, previous, next, variant = "hero", class: className } = Astro.pro
   <p data-slideshow-live aria-live="off" class="sr-only"></p>
 </>}
 {labels.length > 1 && variant === "quote" && <>
-  <div data-slideshow-controls hidden class:list={["quote-controls flex items-center justify-center gap-6", className]}>
+  <div data-slideshow-controls data-slide-labels={JSON.stringify(labels)} hidden class:list={["quote-controls flex items-center justify-center gap-6", className]}>
     <button
       type="button"
       data-direction="-1"
@@ -60,16 +60,6 @@ const { labels, previous, next, variant = "hero", class: className } = Astro.pro
         <path d="M22 3 4 25l18 22" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </button>
-    <div class="sr-only">
-      {labels.map((label, index) => (
-        <button
-          type="button"
-          data-slide-index={index}
-          aria-label={label}
-          aria-current={index === 0 ? "true" : undefined}
-        >{label}</button>
-      ))}
-    </div>
     <button
       type="button"
       data-direction="1"

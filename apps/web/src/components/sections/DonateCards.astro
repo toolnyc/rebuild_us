@@ -20,65 +20,54 @@ type Props = {
 
 const props = Astro.props;
 const { heading, intro, cards, surface = "base", rails = false } = props;
+const cardBase = "flex min-h-[300px] flex-col items-start justify-between gap-6 rounded-[var(--radius)] border border-line p-6 lg:p-10";
 const edgeClass = (entity: DonateEntity) => entity === "association" ? "donate-edge-association" : "donate-edge-rebuild-us";
+const isLink = props.mode === "link";
 ---
 {cards.length > 0 && (
   <Section block="donate-cards" surface={surface} class:list={[rails && "railed-band"]}>
     {(heading || intro) && <SectionHeader heading={heading} intro={intro} class="mb-10 lg:mb-[60px]" />}
     <div class="grid gap-[60px] md:grid-cols-2" data-animate-group>
-      {props.mode === "link"
-        ? props.cards.map((card) => (
-          <a
-            href={`${localePath(pages.donate.path, props.locale)}#${card.entity}`}
+      {props.cards.map((card) => {
+        const Tag = isLink ? "a" : "article";
+        const campaignId = !isLink ? (card as CheckoutCard).fundraiseUpCampaignId?.trim() : undefined;
+        return (
+          <Tag
+            id={!isLink ? card.entity : undefined}
+            href={isLink ? `${localePath(pages.donate.path, props.locale)}#${card.entity}` : undefined}
             data-surface="card"
             data-animate="fade"
             class:list={[
-              "group flex min-h-[300px] flex-col items-start justify-between gap-6 rounded-[var(--radius)] border border-line p-6 transition-colors hover:border-line-strong lg:p-10",
+              cardBase,
+              isLink ? "group transition-colors hover:border-line-strong" : "scroll-mt-28",
               edgeClass(card.entity),
             ]}
           >
             <div class="space-y-4">
-              <h3 class="ty-card-serif group-hover:underline">{card.title}</h3>
+              <h3 class:list={["ty-card-serif", isLink && "group-hover:underline"]}>{card.title}</h3>
               {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
             </div>
-            <span class="mt-auto self-end text-fg" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </a>
-        ))
-        : props.cards.map((card) => {
-          const campaignId = card.fundraiseUpCampaignId?.trim();
-          return (
-            <article
-              id={card.entity}
-              data-surface="card"
-              data-animate="fade"
-              class:list={[
-                "scroll-mt-28 flex min-h-[300px] flex-col items-start justify-between gap-6 rounded-[var(--radius)] border border-line p-6 lg:p-10",
-                edgeClass(card.entity),
-              ]}
-            >
-              <div class="space-y-4">
-                <h3 class="ty-card-serif">{card.title}</h3>
-                {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
-              </div>
-              {campaignId && (
-                <Button
-                  fundraiseUpCampaignId={campaignId}
-                  aria-label={card.ctaLabel || card.title}
-                  class="mt-auto self-end"
-                >
-                  <span class="sr-only">{card.ctaLabel || card.title}</span>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </Button>
-              )}
-            </article>
-          );
-        })}
+            {isLink ? (
+              <span class="mt-auto self-end text-fg" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            ) : campaignId && (
+              <Button
+                fundraiseUpCampaignId={campaignId}
+                aria-label={card.ctaLabel || card.title}
+                class="mt-auto self-end"
+              >
+                <span class="sr-only">{card.ctaLabel || card.title}</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </Button>
+            )}
+          </Tag>
+        );
+      })}
     </div>
   </Section>
 )}

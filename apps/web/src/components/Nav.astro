@@ -6,23 +6,23 @@ import Button from "./Button.astro";
 import Logo from "./Logo.astro";
 import { localePath, type Locale } from "../lib/v2";
 import { header, pages } from "../lib/site-map";
-import { ui, type Settings } from "../lib/v2-ui";
+import { homeLabel, ui, type Settings } from "../lib/v2-ui";
 interface Props { settings?: Settings; locale?: Locale; surface?: SurfaceName }
 const { settings, locale = "en", surface = "base" } = Astro.props;
 const t = ui(settings);
 const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback);
-const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
+const logoLabel = homeLabel(locale);
 ---
 <Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b-2 border-line">
   <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-2px)] flex-wrap items-center justify-between gap-4 py-2">
-    <a href={localePath(pages.home.path, locale)} aria-label={homeLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
+    <a href={localePath(pages.home.path, locale)} aria-label={logoLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
     <button type="button" data-menu-toggle class="ty-nav min-h-11 rounded-[var(--radius)] border border-fg px-4 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav data-lenis-prevent data-surface="base">
       <div class="nav-overlay-top">
-        <a href={localePath(pages.home.path, locale)} aria-label={homeLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
+        <a href={localePath(pages.home.path, locale)} aria-label={logoLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
         <button type="button" data-menu-close class="ty-nav min-h-11 rounded-[var(--radius)] border border-fg px-4 py-2">{t("navClose", "Close")}</button>
       </div>
-      <ul class="ty-nav flex flex-col items-start gap-5 py-3 lg:flex-row lg:items-center lg:py-0">
+      <ul class="nav-list ty-nav flex flex-col items-start gap-5 py-3 lg:flex-row lg:items-center lg:py-0">
         {header.map((item) => (
           <li>
             <a
@@ -46,14 +46,18 @@ const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
     [data-site-nav][data-open] {
       position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; max-height: none;
       display: flex; flex-direction: column; padding: var(--nav-header-offset, 0px) var(--nav-inset) 2rem;
-      animation: nav-fade 0.2s ease;
+      overscroll-behavior: contain; animation: nav-fade 0.2s ease;
     }
     [data-site-nav][data-open] .nav-overlay-top {
       display: flex; min-height: calc(var(--nav-h) - 2px); flex-shrink: 0;
       align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem;
     }
-    [data-site-nav][data-open] > ul { gap: 1.5rem; padding-top: 2rem; }
-    [data-site-nav][data-open] .nav-donate { padding-top: 0.5rem; }
+    [data-site-nav][data-open] .nav-list { flex: 1; min-height: 0; align-items: stretch; gap: 1.5rem; padding-block: 2rem; }
+    [data-site-nav][data-open] .nav-list li:not(.nav-donate) a {
+      font-family: var(--font-display); font-size: clamp(1.75rem, 3vw + 1rem, 3.4375rem); line-height: 1.1;
+    }
+    [data-site-nav][data-open] .nav-donate { margin-top: auto; }
+    [data-site-nav][data-open] .nav-donate > a { width: 100%; }
   }
   @keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
@@ -85,7 +89,7 @@ const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
       }
     };
     const focusables = () => [...nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])")]
-      .filter((element) => element.offsetParent !== null);
+      .filter((element) => element.getClientRects().length > 0);
     const trapFocus = (event: KeyboardEvent) => {
       const items = focusables();
       const first = items[0];
@@ -102,6 +106,7 @@ const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
       }
     };
     const setMenu = (open: boolean, returnFocus = false) => {
+      if (nav.hasAttribute("data-open") === open) return;
       if (open) {
         const headerTop = nav.closest("header")?.getBoundingClientRect().top ?? 0;
         nav.style.setProperty("--nav-header-offset", `${Math.max(0, headerTop)}px`);

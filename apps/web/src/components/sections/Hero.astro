@@ -34,7 +34,7 @@ const { slides, locale, previous, next, surface = "base" } = Astro.props;
               {slide.linkCta && <Button href={internalLink(slide.linkCta.url, locale)}>{slide.linkCta.label}</Button>}
             </div>
             {hasImage && (
-              <figure class="w-full">
+              <figure class="order-first w-full md:order-none">
                 <div class="shape-hero-mask relative aspect-[630/507] max-h-[45svh] w-full overflow-hidden rounded-[var(--radius)] md:max-h-none">
                   <EditorialImage
                     image={slide.image}

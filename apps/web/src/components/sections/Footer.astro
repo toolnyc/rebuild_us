@@ -6,7 +6,7 @@ import type { SurfaceName } from "../../lib/surfaces";
 import Logo from "../Logo.astro";
 import RichText from "../RichText.astro";
 import { localePath, type Locale, type Utility } from "../../lib/v2";
-import { socialLinks, ui, type Settings } from "../../lib/v2-ui";
+import { homeLabel, socialLinks, ui, type Settings } from "../../lib/v2-ui";
 import { footer, pages } from "../../lib/site-map";
 import { linkAttrs } from "../../lib/links";
 interface Props {
@@ -31,13 +31,13 @@ const t = ui(settings);
 const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback);
 const other = locale === "en" ? "es" : "en";
 const utilityLabel = (path: string) => utility.find((doc) => doc.path === path)?.navigationLabel;
-const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
+const logoLabel = homeLabel(locale);
 ---
 <Section as="footer" block="footer" pad={false} bleed surface={surface} class:list={["relative overflow-x-clip", hasSignup && "footer-notch"]}>
   <Container inset="nav" class="space-y-12 pt-[60px] pb-10">
     <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,582fr)_minmax(0,325fr)_minmax(0,216fr)_minmax(0,237fr)] lg:gap-0">
       <div class="lg:pe-10">
-        <a href={localePath(pages.home.path, locale)} aria-label={homeLabel} class="inline-block"><Logo size="footer" /></a>
+        <a href={localePath(pages.home.path, locale)} aria-label={logoLabel} class="inline-block"><Logo size="footer" /></a>
         <ul class="mt-6 flex flex-wrap gap-5">
           {socialLinks(settings).map(({ label, url, icon }) => <li><a href={url} aria-label={label} {...linkAttrs(url)} class="inline-flex p-1"><Icon name={`simple-icons:${icon}`} class="size-5" /></a></li>)}
         </ul>

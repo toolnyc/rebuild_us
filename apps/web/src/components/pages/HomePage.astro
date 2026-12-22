@@ -16,13 +16,13 @@ const { home } = site;
 <PageShell {...Astro.props}>
   <Hero slides={heroSlides(site, route)} locale={locale} {...carouselLabels(site)} />
   <Marquee {...watching(site, locale)} />
-  <HeadlineSection {...homeHeadline(site)} variant="statement" rails locale={locale} />
+  <HeadlineSection {...homeHeadline(site)} rails locale={locale} />
   <PhotoCarousel variant="photo" items={carouselPhotos(site)} rails locale={locale} {...carouselLabels(site)} />
   <CardGridSection variant="photo" section={home?.photoCardsSection} surface="soft" locale={locale} />
   <Marquee items={tagline(home?.marqueeOne)} />
   {home?.highlightBlock && <HighlightBlock {...home.highlightBlock} locale={locale} />}
   <Marquee items={tagline(home?.marqueeTwo)} />
-  <HeadlineSection statement={home?.secondHeadline?.heading} support={home?.secondHeadline?.support} variant="heading" rails locale={locale} />
+  <HeadlineSection statement={home?.secondHeadline?.heading} support={home?.secondHeadline?.support} rails locale={locale} />
   <CardGridSection variant="surface" section={home?.surfaceCardsSection} surface="soft" uniformSurface="card" topRule locale={locale} />
   <Marquee items={tagline(home?.marqueeThree)} />
   <GroupedCardGrid block="resources" groups={homeGuideGroups(site)} id="resources" locale={locale} />
