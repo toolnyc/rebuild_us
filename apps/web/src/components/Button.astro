@@ -11,20 +11,19 @@ type Props = ({ href: string; fundraiseUpCampaignId?: never } |
 
 const { href, fundraiseUpCampaignId, variant = 'primary', size = 'base', class: className = '', ...rest } = Astro.props;
 
-const base = 'inline-flex items-center justify-center font-bold transition-colors duration-200'
-  + ' rounded-[var(--radius)]'
-  + ' ty-body';
+const base = 'inline-flex w-fit items-center justify-center text-center transition-colors duration-200'
+  + ' rounded-[var(--radius)]';
 
 const sizes = {
-  sm: 'px-4 py-1.5',
-  base: 'px-6 py-3',
-  lg: 'px-8 py-4',
+  sm: 'ty-meta font-bold min-h-10 px-4 py-2',
+  base: 'ty-cta min-h-11 px-5 py-2.5',
+  lg: 'ty-cta min-h-12 px-6 py-3',
 };
 
 // Every variant swaps fill and text on hover and focus-visible (D9). Borders keep their colour.
 const variants = {
   primary: 'border border-action bg-action text-action-fg hover:bg-action-invert hover:text-action focus-visible:bg-action-invert focus-visible:text-action',
-  outline: 'border border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg',
+  outline: 'border border-fg text-fg hover:bg-action-alt hover:text-action-alt-fg focus-visible:bg-action-alt focus-visible:text-action-alt-fg',
   secondary: 'border border-action-alt bg-action-alt text-action-alt-fg hover:bg-action-invert hover:text-action-alt focus-visible:bg-action-invert focus-visible:text-action-alt',
 };
 

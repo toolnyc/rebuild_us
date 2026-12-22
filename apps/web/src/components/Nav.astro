@@ -11,81 +11,52 @@ interface Props { settings?: Settings; locale?: Locale; surface?: SurfaceName }
 const { settings, locale = "en", surface = "base" } = Astro.props;
 const t = ui(settings);
 const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback);
+const homeLabel = locale === "es" ? "Rebuild — Inicio" : "Rebuild — Home";
 ---
-<Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b border-line">
-  <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-1px)] flex-wrap items-center justify-between gap-4 py-2">
-    <a href={localePath(pages.home.path, locale)}><Logo /></a>
-    <button type="button" data-menu-toggle class="ty-body rounded-[var(--radius)] border px-3 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
+<Section as="header" block="nav" pad={false} bleed surface={surface} class="relative border-b-2 border-line">
+  <Container inset="nav" class="flex min-h-[calc(var(--nav-h)-2px)] flex-wrap items-center justify-between gap-4 py-2">
+    <a href={localePath(pages.home.path, locale)} aria-label={homeLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
+    <button type="button" data-menu-toggle class="ty-nav min-h-11 rounded-[var(--radius)] border border-fg px-4 py-2 lg:hidden" aria-expanded="false" aria-controls="site-navigation">{t("navMenu", "Menu")}</button>
     <nav id="site-navigation" aria-label={t("navLabel", "Main navigation")} class="w-full lg:w-auto" data-site-nav data-lenis-prevent data-surface="base">
       <div class="nav-overlay-top">
-        <a href={localePath(pages.home.path, locale)}><Logo /></a>
-        <button type="button" data-menu-close class="ty-body rounded-[var(--radius)] border px-3 py-2">{t("navClose", "Close")}</button>
+        <a href={localePath(pages.home.path, locale)} aria-label={homeLabel} class="inline-flex items-center py-1"><Logo size="header" /></a>
+        <button type="button" data-menu-close class="ty-nav min-h-11 rounded-[var(--radius)] border border-fg px-4 py-2">{t("navClose", "Close")}</button>
       </div>
-      <ul class="nav-list ty-body flex flex-col items-start gap-4 lg:flex-row lg:items-center">
-        {header.map((item, index) => typeof item === "string"
-          ? <li><a class="hover:underline" href={localePath(pages[item].path, locale)}>{labelFor(pages[item].label)}</a></li>
-          : <li class="relative" data-nav-group>
-            <button type="button" class="inline-flex cursor-pointer items-center gap-2 hover:underline" aria-expanded="false" aria-controls={"nav-group-" + index} data-nav-trigger>
-              <span>{labelFor(item.label)}</span>
-              <svg class="nav-chevron size-2.5 shrink-0" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
-            </button>
-            <span class="nav-group-label ty-caption">{labelFor(item.label)}</span>
-            <div data-nav-panel class="pt-2">
-              <ul id={"nav-group-" + index} data-surface="base" class="nav-group-list min-w-52 space-y-3 rounded-[var(--radius)] border border-line p-4 lg:shadow-sm">
-                {item.items.map((key) => <li><a class="hover:underline" href={localePath(pages[key].path, locale)}>{labelFor(pages[key].label)}</a></li>)}
-              </ul>
-            </div>
-          </li>)}
-        <li class="nav-donate"><Button href={localePath(pages.donate.path, locale)} size="sm">{labelFor(pages.donate.label)}</Button></li>
+      <ul class="ty-nav flex flex-col items-start gap-5 py-3 lg:flex-row lg:items-center lg:py-0">
+        {header.map((item) => (
+          <li>
+            <a
+              class:list={["hover:underline", item === "rebuildUs" && "font-bold text-action"]}
+              href={localePath(pages[item].path, locale)}
+            >{labelFor(pages[item].label)}</a>
+          </li>
+        ))}
+        <li class="nav-donate"><Button href={localePath(pages.donate.path, locale)}>{labelFor(pages.donate.label)}</Button></li>
       </ul>
     </nav>
   </Container>
 </Section>
 <style>
-  [data-menu-toggle], .nav-overlay-top, .nav-group-label { display: none; }
-  .nav-chevron { transition: transform 0.2s ease; }
-  [data-nav-group][data-open] .nav-chevron { transform: rotate(180deg); }
-  :global(html.menu-open) { overflow: hidden; }
-  @media (width >= 64rem) {
-    [data-nav-panel] {
-      position: absolute; top: 100%; left: 0; z-index: 10;
-      opacity: 0; visibility: hidden; transform: translateY(4px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-    }
-    [data-nav-group][data-open] > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
-    :global(:root:not(.has-nav-js)) [data-nav-group]:focus-within > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
-    :global(:root:not(.has-nav-js)) [data-nav-group]:focus-within .nav-chevron { transform: rotate(180deg); }
-  }
-  @media (width >= 64rem) and (hover: hover) and (pointer: fine) {
-    :global(:root:not(.has-nav-js)) [data-nav-group]:hover > [data-nav-panel] { opacity: 1; visibility: visible; transform: none; }
-    :global(:root:not(.has-nav-js)) [data-nav-group]:hover .nav-chevron { transform: rotate(180deg); }
-  }
+  [data-menu-toggle], .nav-overlay-top { display: none; }
   @media (width < 64rem) {
-    :global(.has-mobile-menu) [data-menu-toggle] { display: inline-flex; }
+    :global(html.menu-open) { overflow: hidden; }
+    :global(.has-mobile-menu) [data-menu-toggle] { display: inline-flex; align-items: center; }
     :global(.has-mobile-menu) [data-site-nav]:not([data-open]) { display: none; }
-    :global(.has-mobile-menu) [data-nav-trigger] { display: none; }
-    :global(.has-mobile-menu) .nav-group-label { display: block; color: var(--surface-fg-muted); }
     [data-site-nav] { max-height: 65dvh; overflow-y: auto; }
     [data-site-nav][data-open] {
       position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; max-height: none;
       display: flex; flex-direction: column; padding: var(--nav-header-offset, 0px) var(--nav-inset) 2rem;
-      overscroll-behavior: contain; animation: nav-fade 0.2s ease;
+      animation: nav-fade 0.2s ease;
     }
     [data-site-nav][data-open] .nav-overlay-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      min-height: calc(var(--nav-h) - 1px);
+      display: flex; min-height: calc(var(--nav-h) - 2px); flex-shrink: 0;
+      align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem;
     }
-    [data-site-nav][data-open] .nav-list { flex: 1; min-height: 0; align-items: stretch; gap: 1.5rem; padding-block: 2rem; }
-    [data-site-nav][data-open] .nav-list li:not(.nav-donate) a {
-      font-family: var(--font-display); font-size: clamp(1.75rem, 3vw + 1rem, 3.4375rem); line-height: 1.1;
-    }
-    [data-site-nav][data-open] .nav-group-list { border: 0; padding: 0; min-width: 0; }
-    [data-site-nav][data-open] .nav-donate { margin-top: auto; }
-    [data-site-nav][data-open] .nav-donate > a { width: 100%; }
+    [data-site-nav][data-open] > ul { gap: 1.5rem; padding-top: 2rem; }
+    [data-site-nav][data-open] .nav-donate { padding-top: 0.5rem; }
   }
   @keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    .nav-chevron, [data-nav-panel] { transition: none; }
     [data-site-nav][data-open] { animation: none; }
   }
 </style>
@@ -95,57 +66,28 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
   const closeButton = document.querySelector<HTMLButtonElement>("[data-menu-close]");
   if (nav && toggle && closeButton) {
     const root = document.documentElement;
-    root.classList.add("has-mobile-menu", "has-nav-js");
+    root.classList.add("has-mobile-menu");
     const desktop = matchMedia("(min-width: 64rem)");
-    const hover = matchMedia("(hover: hover) and (pointer: fine)");
-    const groups = [...nav.querySelectorAll<HTMLElement>("[data-nav-group]")];
-    const triggerOf = (group: HTMLElement) => group.querySelector<HTMLButtonElement>("[data-nav-trigger]");
-    const setGroup = (group: HTMLElement, open: boolean) => {
-      group.toggleAttribute("data-open", open);
-      triggerOf(group)?.setAttribute("aria-expanded", String(open));
-    };
-    const closeGroups = (except?: HTMLElement) => {
-      for (const group of groups) if (group !== except) setGroup(group, false);
-    };
-
-    // Siblings of the nav's ancestors go inert while the overlay is open, so the page behind it cannot take focus.
     let inerted: Element[] = [];
-    const setPageInert = (on: boolean) => {
-      if (!on) {
+    const setPageInert = (open: boolean) => {
+      if (open) {
+        if (inerted.length) return;
+        for (let current: HTMLElement | null = nav; current && current !== document.body; current = current.parentElement) {
+          for (const sibling of Array.from(current.parentElement?.children ?? [])) {
+            if (sibling === current || sibling.hasAttribute("inert")) continue;
+            sibling.setAttribute("inert", "");
+            inerted.push(sibling);
+          }
+        }
+      } else {
         for (const element of inerted) element.removeAttribute("inert");
         inerted = [];
-        return;
-      }
-      let node: Element = nav;
-      while (node !== document.body && node.parentElement) {
-        for (const sibling of Array.from(node.parentElement.children)) {
-          if (sibling === node || sibling.hasAttribute("inert")) continue;
-          sibling.setAttribute("inert", "");
-          inerted.push(sibling);
-        }
-        node = node.parentElement;
       }
     };
-
-    // Opening moves focus to Close; closing releases inert and the scroll lock before focus returns to Menu.
-    const setMenu = (open: boolean, returnFocus = false) => {
-      if (nav.hasAttribute("data-open") === open) return;
-      if (open) {
-        const headerTop = nav.closest("header")?.getBoundingClientRect().top ?? 0;
-        nav.style.setProperty("--nav-header-offset", `${Math.max(0, headerTop)}px`);
-      } else nav.style.removeProperty("--nav-header-offset");
-      nav.toggleAttribute("data-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      root.classList.toggle("menu-open", open);
-      setPageInert(open);
-      window.dispatchEvent(new Event(open ? "scroll:lock" : "scroll:unlock"));
-      if (open) closeButton.focus();
-      else if (returnFocus) toggle.focus();
-    };
-
+    const focusables = () => [...nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])")]
+      .filter((element) => element.offsetParent !== null);
     const trapFocus = (event: KeyboardEvent) => {
-      const items = [...nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
-        .filter((element) => element.getClientRects().length > 0);
+      const items = focusables();
       const first = items[0];
       const last = items.at(-1);
       if (!first || !last) return;
@@ -159,61 +101,38 @@ const labelFor = ([key, fallback]: readonly [string, string]) => t(key, fallback
         first.focus();
       }
     };
+    const setMenu = (open: boolean, returnFocus = false) => {
+      if (open) {
+        const headerTop = nav.closest("header")?.getBoundingClientRect().top ?? 0;
+        nav.style.setProperty("--nav-header-offset", `${Math.max(0, headerTop)}px`);
+      } else nav.style.removeProperty("--nav-header-offset");
+      nav.toggleAttribute("data-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      root.classList.toggle("menu-open", open);
+      setPageInert(open);
+      window.dispatchEvent(new Event(open ? "scroll:lock" : "scroll:unlock"));
+      if (open) closeButton.focus();
+      else if (returnFocus) toggle.focus();
+    };
 
     toggle.addEventListener("click", () => setMenu(!nav.hasAttribute("data-open")));
     closeButton.addEventListener("click", () => setMenu(false, true));
     desktop.addEventListener("change", (event) => {
       if (event.matches) setMenu(false);
     });
-
-    for (const group of groups) {
-      let timer: number | undefined;
-      triggerOf(group)?.addEventListener("click", (event) => {
-        clearTimeout(timer);
-        const open = group.hasAttribute("data-open");
-        const hoverClick = event instanceof PointerEvent && event.pointerType === "mouse"
-          && desktop.matches && hover.matches && group.matches(":hover");
-        closeGroups(group);
-        setGroup(group, !open || hoverClick);
-      });
-      group.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "mouse" || !hover.matches || !desktop.matches) return;
-        clearTimeout(timer);
-        closeGroups(group);
-        setGroup(group, true);
-      });
-      group.addEventListener("pointerleave", (event) => {
-        if (event.pointerType !== "mouse" || !hover.matches || !desktop.matches) return;
-        timer = window.setTimeout(() => setGroup(group, false), 150);
-      });
-      group.addEventListener("focusout", (event) => {
-        const next = event.relatedTarget;
-        if (!(next instanceof Node) || !group.contains(next)) setGroup(group, false);
-      });
-    }
-
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Node)) return;
-      for (const group of groups) if (!group.contains(event.target)) setGroup(group, false);
       if (!nav.contains(event.target) && !toggle.contains(event.target)) setMenu(false);
     });
     nav.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest("a")) {
-        closeGroups();
-        setMenu(false);
-      }
+      if (event.target instanceof Element && event.target.closest("a")) setMenu(false);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Tab" && nav.hasAttribute("data-open")) {
         trapFocus(event);
         return;
       }
-      if (event.key !== "Escape") return;
-      const openGroup = groups.find((group) => group.hasAttribute("data-open"));
-      if (openGroup) {
-        setGroup(openGroup, false);
-        triggerOf(openGroup)?.focus();
-      } else if (nav.hasAttribute("data-open")) {
+      if (event.key === "Escape" && nav.hasAttribute("data-open")) {
         setMenu(false, true);
       }
     });

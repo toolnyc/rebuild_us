@@ -5,16 +5,17 @@ import { spans } from "../../lib/layout";
 import type { SurfaceName } from "../../lib/surfaces";
 
 interface Props { title: string; subcopy?: string; surface?: SurfaceName }
-const { title, subcopy, surface = "brand" } = Astro.props;
+const { title, subcopy, surface = "base" } = Astro.props;
 const hasAside = Astro.slots.has("aside");
 const columns = hasAside ? spans.heroAside : spans.hero;
 ---
 <Section as="header" block="secondary-hero" pad="loose" surface={surface} data-animate="hero">
-  <Grid class="items-end">
+  <Grid class="items-start">
     <div class={columns[0]}>
       <h1 class="ty-h1">{title}</h1>
-      {subcopy && <p class="ty-lead mt-6 whitespace-pre-line">{subcopy}</p>}
+      {subcopy && <p class="ty-lead mt-10 whitespace-pre-line">{subcopy}</p>}
+      <slot />
     </div>
-    {hasAside && <div class={columns[1]}><slot name="aside" /></div>}
+    {hasAside && <div class:list={[columns[1], "md:justify-self-end"]}><slot name="aside" /></div>}
   </Grid>
 </Section>

@@ -1,42 +1,46 @@
 ---
-import Section from '../components/layout/Section.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Announcement from '../components/sections/Announcement.astro';
 import Nav from '../components/Nav.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import FormEmbed from '../components/sections/FormEmbed.astro';
 import Footer from '../components/sections/Footer.astro';
 import Motion from '../components/Motion.astro';
 import Button from '../components/Button.astro';
 import { getSite, localePath } from '../lib/v2';
+import { announcement, defaultSignup, tagline } from '../lib/v2-view';
 import { pages } from '../lib/site-map';
-const { settings, utility } = await getSite("en");
+
+const site = await getSite("en");
+const { settings, utility, resources } = site;
+const timelyLine = announcement(site, undefined, "en");
+const signupProps = defaultSignup(site);
+const marqueeText = resources?.taglineMarquee?.trim() || "We’re here for you Together we Rebuild";
 
 // Vercel serves this single page for every unmatched path, including /es/*,
 // so it is English-first with a Spanish line rather than a localized pair.
 ---
 
-<BaseLayout title="Page not found — Rebuild" canonicalUrl={false}>
-  <div class="flex min-h-screen flex-col">
-  <div class="sticky top-0 z-50">
-    <Nav settings={settings} />
-  </div>
-  <main id="main" class="flex flex-1 flex-col justify-center">
-  <Section block="not-found" pad="loose">
-    <h1 class="ty-h1">
-      This page isn't here <em>anymore.</em>
-    </h1>
-    <p class="ty-lead mt-6 text-fg-muted">
-      The link may be out of date, or the address may have a typo. Either way, you can
-      always head back to where you started.
-    </p>
-    <div class="mt-10 flex flex-wrap gap-4">
-      <Button href={pages.home.path} variant="primary" size="lg">Back to home</Button>
-      <Button href={pages.resources.path} variant="outline" size="lg">Browse resources</Button>
-    </div>
-    <p class="ty-caption mt-10 text-fg-muted" lang="es">
-      ¿Buscas la versión en español? <a href={localePath(pages.home.path, "es")} class="link-main">Ir al inicio</a>
-    </p>
-  </Section>
+<BaseLayout title="Page not found — Rebuild" canonicalUrl={false} locale="en">
+  {timelyLine && <Announcement {...timelyLine} />}
+  <div class="sticky top-0 z-50"><Nav settings={settings} locale="en" /></div>
+  <main id="main">
+    <PageHero
+      title="This page isn't here anymore."
+      subcopy="The link may be out of date, or the address may have a typo. Either way, you can always head back to where you started."
+    >
+      <div class="mt-10 flex flex-wrap gap-4">
+        <Button href={pages.home.path} variant="primary">Back to home</Button>
+        <Button href={pages.resources.path} variant="outline">Browse resources</Button>
+      </div>
+      <p class="ty-caption mt-8 text-fg-muted" lang="es">
+        ¿Buscas la versión en español? <a href={localePath(pages.home.path, "es")} class="link-main">Ir al inicio</a>
+      </p>
+    </PageHero>
+    <Marquee items={tagline(marqueeText)} />
+    <FormEmbed {...signupProps} locale="en" />
   </main>
-  <Footer settings={settings} utility={utility} route={pages.home.path} />
+  <Footer settings={settings} utility={utility} locale="en" route={pages.home.path} hasSignup={Boolean(signupProps.formSrc)} showLanguageSwitch={false} />
   <Motion />
-  </div>
 </BaseLayout>

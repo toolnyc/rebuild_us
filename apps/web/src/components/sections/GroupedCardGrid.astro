@@ -21,14 +21,17 @@ interface Props {
 const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.props;
 ---
 {(groups.length > 0 || heading || intro || Astro.slots.has("pagination")) && <Section block={block} surface={surface} id={id} class="scroll-mt-28">
-  <SectionHeader heading={heading} intro={intro} />
-  <div class="space-y-12">
+  <SectionHeader heading={heading} intro={intro} class="mb-10 lg:mb-16" />
+  <div class="space-y-16 lg:space-y-[120px]">
     {groups.map((group) => <div>
-      <SectionHeader heading={group.heading} intro={typeof group.intro === "string" ? group.intro : undefined} alignEnd={Boolean(group.cta && group.ctaPlacement !== "footer")}>
-        {group.intro && typeof group.intro !== "string" && <RichText value={group.intro} locale={locale} linkStyle="main" />}
-        {group.cta && group.ctaPlacement !== "footer" && <div class="flex md:justify-end">
-          <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>
-        </div>}
+      <SectionHeader
+        heading={group.heading}
+        intro={typeof group.intro === "string" ? group.intro : undefined}
+        layout={group.headerLayout ?? "intro"}
+        class="mb-10"
+      >
+        {group.intro && typeof group.intro !== "string" && <div class="v2-prose ty-lead"><RichText value={group.intro} locale={locale} linkStyle="main" /></div>}
+        {group.cta && <Button variant="primary" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>}
       </SectionHeader>
       {group.items.length === 0 && group.empty && <p class="ty-body text-fg-muted">{group.empty}</p>}
       {group.kind === "hub" ? <Grid data-animate-group>
@@ -36,14 +39,11 @@ const { block, groups, heading, intro, locale, id, surface = "base" } = Astro.pr
           <EditorialImage image={card.icon} width={140} class="size-[70px] shrink-0 object-contain" />
         </CompactCard></div>)}
       </Grid> : <div class="grid gap-(--card-gap) md:grid-cols-2 xl:grid-cols-3" data-animate-group>
-        {group.kind === "guides" && group.items.map((guide) => <div data-animate="fade" class="flex *:flex-1"><CompactCard title={guide.title} href={guide.fileUrl}>
-          <DocumentIcon section={guide.section} />
+        {group.kind === "guides" && group.items.map((guide) => <div data-animate="fade" class="flex *:flex-1"><CompactCard title={guide.title} href={guide.fileUrl} guide>
+          <DocumentIcon section={guide.section} featured={group.featured} />
         </CompactCard></div>)}
-        {group.kind === "news" && group.items.map((article) => <div data-animate="fade" class="flex *:flex-1"><NewsArticleCard article={article} locale={locale} /></div>)}
-        {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }) => <div data-animate="fade" class="flex *:flex-1"><PressCard title={title} outlet={outlet} url={externalUrl} /></div>)}
-      </div>}
-      {group.cta && group.ctaPlacement === "footer" && <div class="mt-8 flex justify-end">
-        <Button variant="outline" href={internalLink(group.cta.url, locale)}>{group.cta.label}</Button>
+        {group.kind === "news" && group.items.map((article) => <div data-animate="fade" class="flex *:flex-1"><NewsArticleCard article={article} locale={locale} listingContext={group.listingContext} /></div>)}
+        {group.kind === "press" && group.items.map(({ title, outlet, externalUrl }, index) => <div data-animate="fade" class="flex *:flex-1"><PressCard title={title} outlet={outlet} url={externalUrl} index={index} /></div>)}
       </div>}
     </div>)}
     <slot name="pagination" />

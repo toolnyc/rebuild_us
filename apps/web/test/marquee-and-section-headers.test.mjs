@@ -35,21 +35,21 @@ for (const prefix of ["", "/es"]) {
     assert.match(html, new RegExp(`<a href="${prefix}/resources">resources</a>`));
     assert.match(html, /<a href="\/files\/guide.pdf" target="_blank" rel="noopener">PDF guide<\/a>/);
   });
-  test(`Newsroom CTA follows the cards and Archive CTA stays in its header: ${prefix || "/"}`, { skip: !process.env.REBUILD_TEST_CONTENT }, () => {
+  test(`Newsroom and Archive CTAs sit right-aligned in their action section headers: ${prefix || "/"}`, { skip: !process.env.REBUILD_TEST_CONTENT }, () => {
     const latest = section(read(`${prefix}/newsroom`), "news-grid");
-    const header = latest.match(/<header\b[\s\S]*?<\/header>/)?.[0];
-    assert.doesNotMatch(header, /All latest stories/);
-    assert.match(latest, /class="mt-8 flex justify-end"/);
-    assert.ok(latest.indexOf("All latest stories") > latest.lastIndexOf("Mock story"));
+    const latestHeader = latest.match(/<header\b[\s\S]*?<\/header>/)?.[0];
+    assert.match(latestHeader, /items-center[\s\S]*md:justify-self-end[\s\S]*All latest stories/);
+    assert.match(latestHeader, new RegExp(`href="${prefix}/newsroom/archive"`));
     const archive = section(read(`${prefix}/newsroom/archive`), "news-grid");
-    assert.match(archive.match(/<header\b[\s\S]*?<\/header>/)?.[0], /items-end[\s\S]*flex md:justify-end[\s\S]*Back to newsroom/);
-    assert.match(archive, new RegExp(`href="${prefix}/newsroom"`));
+    const archiveHeader = archive.match(/<header\b[\s\S]*?<\/header>/)?.[0];
+    assert.match(archiveHeader, /items-center[\s\S]*md:justify-self-end[\s\S]*Back to newsroom/);
+    assert.match(archiveHeader, new RegExp(`href="${prefix}/newsroom"`));
   });
 }
 
 test("marquee uses semantic label color and fixed-gap body typography", () => {
   const marquee = readFileSync(new URL("../src/components/sections/Marquee.astro", import.meta.url), "utf8");
-  assert.match(marquee, /bg-surface[^"]*text-marquee-label/);
+  assert.match(marquee, /bg-surface[^"]*text-watching-label/);
   assert.match(marquee, /gap-10[^"]*pe-10/);
   assert.doesNotMatch(marquee, /ty-eyebrow|justify-around|min-w-\[100vw\]/);
   assert.match(marquee, /Math\.max\(2560, viewport\.clientWidth\)/);
@@ -58,13 +58,13 @@ test("marquee uses semantic label color and fixed-gap body typography", () => {
   assert.match(marquee, /\.sequence :global\(\.repeat\) \{ display: none; \}/);
 });
 
-test("marquee label's orange on ink meets AA for 16px medium text", () => {
+test("marquee label's gold on cobalt meets AA for 16px medium text", () => {
   const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
   const luminance = (name) => {
-    const hex = tokens.match(new RegExp(`--palette-${name}: #([\\da-f]{6})`))[1];
+    const hex = tokens.match(new RegExp(`--palette-${name}: #([\\da-f]{6})`, "i"))[1];
     const [r, g, b] = hex.match(/../g).map((channel) => parseInt(channel, 16) / 255)
       .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  assert.ok((luminance("orange") + 0.05) / (luminance("ink") + 0.05) >= 4.5);
+  assert.ok((luminance("gold") + 0.05) / (luminance("cobalt") + 0.05) >= 4.5);
 });

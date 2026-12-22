@@ -3,20 +3,82 @@ import Section from "../layout/Section.astro";
 import SectionHeader from "./SectionHeader.astro";
 import Button from "../Button.astro";
 import type { SurfaceName } from "../../lib/surfaces";
-interface Props {
-  heading: string; intro: string;
-  cards: { title: string; note: string; ctaLabel: string; fundraiseUpCampaignId?: string }[];
+import { localePath, type DonateCard, type DonateEntity, type Locale } from "../../lib/v2";
+import { pages } from "../../lib/site-map";
+
+type CheckoutCard = DonateCard & { fundraiseUpCampaignId?: string };
+
+type Props = {
+  heading?: string;
+  intro?: string;
   surface?: SurfaceName;
-}
-const { heading, intro, cards, surface = "base" } = Astro.props;
+  rails?: boolean;
+} & (
+  | { mode: "link"; locale: Locale; cards: DonateCard[] }
+  | { mode: "checkout"; locale?: Locale; cards: CheckoutCard[] }
+);
+
+const props = Astro.props;
+const { heading, intro, cards, surface = "base", rails = false } = props;
+const edgeClass = (entity: DonateEntity) => entity === "association" ? "donate-edge-association" : "donate-edge-rebuild-us";
 ---
-{cards.length > 0 && <Section block="donate-cards" surface={surface}>
-  <SectionHeader heading={heading} intro={intro} />
-  <div class="grid gap-[60px] md:grid-cols-2" data-animate-group>
-    {cards.map(({ title, note, ctaLabel, fundraiseUpCampaignId }) => <article data-animate="fade" class="flex min-h-[300px] flex-col items-start justify-between gap-5 rounded-[var(--radius)] border border-line p-6 lg:p-10">
-      <h3 class="ty-h3">{title}</h3>
-      <p class="ty-lead whitespace-pre-line">{note}</p>
-      {fundraiseUpCampaignId && <Button fundraiseUpCampaignId={fundraiseUpCampaignId}>{ctaLabel}</Button>}
-    </article>)}
-  </div>
-</Section>}
+{cards.length > 0 && (
+  <Section block="donate-cards" surface={surface} class:list={[rails && "railed-band"]}>
+    {(heading || intro) && <SectionHeader heading={heading} intro={intro} class="mb-10 lg:mb-[60px]" />}
+    <div class="grid gap-[60px] md:grid-cols-2" data-animate-group>
+      {props.mode === "link"
+        ? props.cards.map((card) => (
+          <a
+            href={`${localePath(pages.donate.path, props.locale)}#${card.entity}`}
+            data-surface="card"
+            data-animate="fade"
+            class:list={[
+              "group flex min-h-[300px] flex-col items-start justify-between gap-6 rounded-[var(--radius)] border border-line p-6 transition-colors hover:border-line-strong lg:p-10",
+              edgeClass(card.entity),
+            ]}
+          >
+            <div class="space-y-4">
+              <h3 class="ty-card-serif group-hover:underline">{card.title}</h3>
+              {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
+            </div>
+            <span class="mt-auto self-end text-fg" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        ))
+        : props.cards.map((card) => {
+          const campaignId = card.fundraiseUpCampaignId?.trim();
+          return (
+            <article
+              id={card.entity}
+              data-surface="card"
+              data-animate="fade"
+              class:list={[
+                "scroll-mt-28 flex min-h-[300px] flex-col items-start justify-between gap-6 rounded-[var(--radius)] border border-line p-6 lg:p-10",
+                edgeClass(card.entity),
+              ]}
+            >
+              <div class="space-y-4">
+                <h3 class="ty-card-serif">{card.title}</h3>
+                {card.note && <p class="ty-lead italic whitespace-pre-line">{card.note}</p>}
+              </div>
+              {campaignId && (
+                <Button
+                  fundraiseUpCampaignId={campaignId}
+                  aria-label={card.ctaLabel || card.title}
+                  class="mt-auto self-end"
+                >
+                  <span class="sr-only">{card.ctaLabel || card.title}</span>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </Button>
+              )}
+            </article>
+          );
+        })}
+    </div>
+  </Section>
+)}

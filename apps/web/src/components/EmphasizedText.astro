@@ -1,0 +1,27 @@
+---
+interface Props {
+  text: string;
+  emphasis?: string;
+  accent?: string;
+}
+
+const { text, emphasis, accent } = Astro.props;
+
+let before = "";
+let match = "";
+let after = "";
+let hasMatch = false;
+
+if (emphasis && emphasis.length > 0) {
+  const first = text.indexOf(emphasis);
+  if (first !== -1 && text.indexOf(emphasis, first + 1) === -1) {
+    before = text.slice(0, first);
+    match = emphasis;
+    after = text.slice(first + emphasis.length);
+    hasMatch = true;
+  }
+}
+
+const showAccent = Boolean(accent && accent.trim() && !hasMatch);
+---
+{hasMatch ? <>{before}<em>{match}</em>{after}</> : <>{text}{showAccent && <> <em>{accent}</em></>}</>}

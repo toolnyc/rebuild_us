@@ -12,9 +12,7 @@ The splash site (Phase 1) is live at `www.rebuild.us`. The project is now buildi
 
 Read `docs/full-site.md` before building any page. It holds the sitemap, the page list with proposed routes, the block order per page, the mapping from Figma layout blocks to existing components, and the open questions.
 
-Approved [V2 wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094) define page layout and copy. The sitemap slides and Styled page are stale.
-
-The wireframes are grayscale and define layout and draft copy only. Visual styling comes from `docs/design-system.md`.
+Visual styling and component defaults come from Figma [Styled Components](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2143) and [Styled Wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2624), documented in `docs/design-system.md` and `docs/full-site.md`. Earlier grayscale wireframes and sitemap slides are superseded for styling.
 
 ## Stack
 

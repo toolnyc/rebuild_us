@@ -20,7 +20,7 @@ function hero(html) {
 const heroTags = (html) => tags(hero(html));
 const slideTags = (html) => heroTags(html).filter(({ tag }) => has(tag, "data-slide"));
 const tabTags = (html) => heroTags(html).filter(({ tag }) => attr(tag, "data-slide-index") !== undefined);
-const headings = (html) => [...hero(html).replace(/<!--.*?-->/g, "").matchAll(/<h[12]\b[^>]*>([^<]*)<\/h[12]>/g)].map(([, text]) => text.trim());
+const headings = (html) => [...hero(html).replace(/<!--.*?-->/g, "").matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/g)].map(([, text]) => text.replace(/<[^>]+>/g, "").trim());
 
 test("home hero renders one slide per fixture headline", gated, () => {
   const html = page("/");
@@ -80,14 +80,11 @@ test("first slide keeps the h1 and eager image, later slides use h2 and lazy ima
   assert.match(secondSlide, /<img[^>]*loading="lazy"/);
 });
 
-test("the heading precedes the image in the DOM, and the image takes CSS order 1 below md", gated, () => {
+test("the heading precedes the image in DOM reading order", gated, () => {
   const html = page("/");
   const [first, second] = slideTags(html);
   const firstSlide = hero(html).slice(first.index, second.index);
-  const figure = firstSlide.match(/<figure[^>]*>/)[0];
   assert.ok(firstSlide.indexOf("<h1") < firstSlide.indexOf("<figure"), "h1 must come first in the DOM");
-  assert.match(figure, /\sorder-1(?=[\s"])/);
-  assert.match(firstSlide.match(/<div class="[^"]*order-2[^"]*"/)[0], /order-2/);
 });
 
 test("controls start hidden until the script runs, and the live region starts off", gated, () => {
@@ -113,26 +110,25 @@ test("crossfade is 0.4s with instant swap under reduced motion", () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-slide\] \{\s*transition: none;/);
 });
 
-test("hero image keeps the rounded frame and the 45svh cap, and carries no clip or colour styles", () => {
+test("hero image keeps the shaped frame and the 45svh cap, with no inline styles", () => {
   const hero = source("src/components/sections/Hero.astro");
+  assert.match(hero, /shape-hero-mask/);
   assert.match(hero, /max-h-\[45svh\]/);
   assert.match(hero, /rounded-\[var\(--radius\)\]/);
   assert.doesNotMatch(hero, /\sstyle="/);
-  assert.match(hero, /col-span-full row-start-1 row-span-3/);
-  assert.match(hero, /md:row-start-1 md:row-span-2/);
-  assert.match(hero, /grid-rows-subgrid/);
+  assert.match(hero, /col-span-full row-start-1/);
 });
 
 test("the controls are one row with a tab group and joined arrows", () => {
   const controls = source("src/components/SlideshowControls.astro");
-  assert.match(controls, /size-11/);
+  assert.match(controls, /h-\[40px\] w-\[45px\]/);
   assert.match(controls, /h-6/);
   assert.match(controls, /-ms-px/);
   assert.doesNotMatch(controls, /bg-veil|rounded-full/);
 });
 
 test("hero controls sit above the overlapping slide grid", () => {
-  assert.match(source("src/components/sections/Hero.astro"), /<SlideshowControls .*class="relative z-10 /);
+  assert.match(source("src/components/sections/Hero.astro"), /<div class="relative z-10 [^"]*">[\s\S]*?<SlideshowControls/);
 });
 
 test("the highlight block puts the image first below md, with desktop order unchanged", () => {

@@ -6,20 +6,46 @@
   --font-mono: "Basis Grotesque Mono Pro", ui-monospace, monospace;
 }
 :root {
-  --palette-paper: #fffffc; --palette-ink: #1c1b19; --palette-stone: #6b655c;
-  --palette-yellow: #eaf261; --palette-sage: #b5c1ab; --palette-orange: #fd683e;
-  --palette-sky: #dbf1fe; --palette-rule: #d9d9d9; --palette-shade: #000000;
-  --notch-h: 24px;
-  --shape-notch: polygon(0% 0%, 10% 0%, calc(10% + 39.5px) var(--notch-h), calc(10% + 79px) 0%, 100% 0%, 100% 100%, 0% 100%);
+  --palette-cream: #F5F0E7;
+  --palette-paper: #FDFCF9;
+  --palette-ink: #231E1D;
+  --palette-cobalt: #3434F9;
+  --palette-gold: #F4CF6D;
+  --palette-lavender: #C2C3D2;
+  --palette-green: #7AC051;
+  --palette-forest: #2C4C40;
+  --palette-shade: #000000;
+
+  --radius-guide: 4px;
+  --shape-hero-mask: polygon(
+    0% 0%,
+    100% 0%,
+    100% 46.4%,
+    96.786% 50%,
+    100% 53.6%,
+    100% 100%,
+    53.214% 100%,
+    50% 96.4%,
+    46.786% 100%,
+    0% 100%
+  );
+  --shape-footer-notch: polygon(0% 0%, 100% 0%, 50% 100%);
 }
 @theme inline {
-  --color-surface: var(--surface-bg);      --color-fg: var(--surface-fg);
+  --color-surface: var(--surface-bg);
+  --color-fg: var(--surface-fg);
   --color-fg-muted: var(--surface-fg-muted);
-  --color-line: var(--surface-line);       --color-line-strong: var(--surface-line-strong);
-  --color-action: var(--action-bg);        --color-action-fg: var(--action-fg);
-  --color-action-alt: var(--action-alt-bg); --color-action-alt-fg: var(--action-alt-fg);
-  --color-highlight: var(--highlight-bg);  --color-highlight-fg: var(--highlight-fg);
-  --color-scrim: var(--scrim);             --color-veil: var(--veil);
+  --color-line: var(--surface-line);
+  --color-line-strong: var(--surface-line-strong);
+  --color-action: var(--action-bg);
+  --color-action-fg: var(--action-fg);
+  --color-action-alt: var(--action-alt-bg);
+  --color-action-alt-fg: var(--action-alt-fg);
   --color-action-invert: var(--action-invert-bg);
-  --color-marquee-label: var(--marquee-label);
+  --color-highlight: var(--highlight-bg);
+  --color-highlight-fg: var(--highlight-fg);
+  --color-scrim: var(--scrim);
+  --color-veil: var(--veil);
+  --color-rule-accent: var(--rule-accent);
+  --color-watching-label: var(--watching-label);
 }

@@ -3,11 +3,26 @@ import Section from "../layout/Section.astro";
 import Lockup48Grid from "./Lockup48Grid.astro";
 import type { SurfaceName } from "../../lib/surfaces";
 import type { Locale, Lockup } from "../../lib/v2";
-interface Props extends Partial<Lockup> { locale: Locale; compact?: boolean; id?: string; surface?: SurfaceName }
-const { compact, id, surface = "base", ...content } = Astro.props;
+interface Props extends Partial<Lockup> {
+  locale: Locale;
+  compact?: boolean;
+  treatment?: "ruled" | "feature" | "outreach" | "compact";
+  inlineLink?: boolean;
+  id?: string;
+  surface?: SurfaceName;
+}
+const { compact, treatment, inlineLink = false, id, surface, ...content } = Astro.props;
+const resolvedTreatment = treatment ?? (compact ? "compact" : "ruled");
+const resolvedSurface: SurfaceName = surface ?? (resolvedTreatment === "outreach" ? "brand" : "base");
+const hasContent = Boolean(content.heading || content.body || id || Astro.slots.has("default"));
 ---
-{(content.heading || content.body || id || Astro.slots.has("default")) && (compact
-  ? <Lockup48Grid {...content} compact><slot /></Lockup48Grid>
-  : <Section block="lockup" surface={surface} id={id} class="scroll-mt-28">
-    <Lockup48Grid {...content}><slot /></Lockup48Grid>
+{hasContent && (resolvedTreatment === "compact"
+  ? <Lockup48Grid {...content} treatment="compact" inlineLink={inlineLink}><slot /></Lockup48Grid>
+  : <Section
+      block="lockup"
+      surface={resolvedSurface}
+      id={id}
+      class:list={["scroll-mt-28", resolvedTreatment === "ruled" && "border-t-2 border-rule-accent"]}
+    >
+    <Lockup48Grid {...content} treatment={resolvedTreatment} inlineLink={inlineLink}><slot /></Lockup48Grid>
   </Section>)}

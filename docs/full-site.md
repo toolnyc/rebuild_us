@@ -2,9 +2,7 @@
 
 Rebuild replaces the splash with a fully static site for disaster survivors.
 [ADR-0012](./adr/0012-static-full-site.md) records the static architecture.
-The [approved wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15094) define layout and draft copy.
-The sitemap slides and Styled page are superseded. Use the
-[design system](./design-system.md) for color, typography, and surfaces.
+[Styled Components](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2143) and [Styled Wireframes](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2624) define visual styling, placement, and component defaults, summarized in the [design system](./design-system.md).
 
 ## Sitemap and routes
 
@@ -38,17 +36,15 @@ indexable route. Share pages (`/share/<slug>`), the English-first `/404`,
 
 ## Navigation
 
-[Header](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15096): Logo; Get Help dropdown (Resources, Membership
-Hub); Get Involved link; Newsroom; Rebuild Us; Donate button linking to
-`/donate`.
+[Header](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2210): Vector REBUILD logo; Get Involved; Resources; Newsroom; **Rebuild Us Fund** (bold cobalt); Donate button linking to `/donate`. `/membership-hub` remains routable from the footer and internal links but is omitted from the header.
 
-[Footer](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=49-15100): Logo and configured social links, then these columns:
+[Footer](https://www.figma.com/design/EmtlSAPCMoFBiEl5noWHWZ/Rebuild---V2?node-id=84-2144): Vector cream logo and configured social links, then these columns:
 
 | Heading | Links (in order) |
 | --- | --- |
-| Rebuild: The National Disaster Survivors Association | Resources, Membership Hub, Newsroom |
-| Rebuild Us | Rebuild Us Home, Rebuild Us Privacy Policy, Donor Policy & Disclosures |
-| Get Involved | Membership (`/get-involved#membership`), Volunteer (`/get-involved#volunteer`), Donate |
+| Rebuild: The National Disaster Survivors Association | Resources, Membership Hub, Get Involved, Newsroom |
+| Rebuild Us Fund | Rebuild Us Fund (`/rebuild-us`), RUF Privacy Policy (`/rebuild-us/privacy`), RUF Donor Disclosures (`/donor-policy`) |
+| Help us rebuild | Donate (`/donate`) |
 
 The legal row lists the Association Privacy Policy, Terms of Use, Donor Policy
 & Disclosures, Accessibility, then the language switch. Policy link labels come

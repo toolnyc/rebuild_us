@@ -9,14 +9,15 @@ import { announcement, seoFor, signup, type PageProps as Props } from "../../lib
 
 const { site, route, locale } = Astro.props;
 const timelyLine = announcement(site, route, locale);
+const signupProps = signup(site, route);
 ---
 <BaseLayout {...seoFor(site, route, locale)} locale={locale}>
   {timelyLine && <Announcement {...timelyLine} />}
   <div class="sticky top-0 z-50"><Nav settings={site.settings} locale={locale} /></div>
   <main id="main">
     <slot />
-    <FormEmbed {...signup(site, route)} locale={locale} />
+    <FormEmbed {...signupProps} locale={locale} />
   </main>
-  <Footer settings={site.settings} utility={site.utility} locale={locale} route={route.path} />
+  <Footer settings={site.settings} utility={site.utility} locale={locale} route={route.path} hasSignup={Boolean(signupProps.formSrc)} />
   <Motion />
 </BaseLayout>

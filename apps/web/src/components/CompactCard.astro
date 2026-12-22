@@ -1,13 +1,29 @@
 ---
 import { linkAttrs } from "../lib/links";
-interface Props { title: string; href?: string; subtitle?: string; minHeight?: boolean }
-const { title, href, subtitle, minHeight } = Astro.props;
+interface Props {
+  title: string;
+  href?: string;
+  subtitle?: string;
+  minHeight?: boolean;
+  guide?: boolean;
+}
+const { title, href, subtitle, minHeight, guide = false } = Astro.props;
 const Tag = href ? "a" : "div";
 ---
-<Tag href={href} {...linkAttrs(href)} data-surface="base" class:list={["flex items-center gap-5 rounded-[var(--radius)] border border-line p-5", href && "transition-colors hover:border-line-strong", minHeight ? "min-h-[200px]" : "min-h-[110px]"]}>
+<Tag
+  href={href}
+  {...linkAttrs(href)}
+  data-surface="card"
+  class:list={[
+    "flex items-center gap-5 border border-line p-5",
+    guide ? "card-guide" : "rounded-[var(--radius)]",
+    href ? "transition-colors hover:border-line-strong" : "opacity-65",
+    minHeight ? "min-h-[200px]" : "min-h-[110px]",
+  ]}
+>
   <slot />
   <div>
-    <p class="ty-body font-bold">{title}</p>
-    {subtitle && <p class="ty-caption text-fg-muted">{subtitle}</p>}
+    <p class="ty-lead font-medium">{title}</p>
+    {subtitle && <p class="ty-caption mt-1 text-fg-muted">{subtitle}</p>}
   </div>
 </Tag>

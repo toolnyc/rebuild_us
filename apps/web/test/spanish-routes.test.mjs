@@ -133,7 +133,12 @@ if (fixture) {
         assert.deepEqual(campaigns, path === "/donate" ? ["MOCK-DONATE", "MOCK-REBUILD-US"] : [], prefix + path);
       }
     }
-    assert.match(html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "", /href="\/es\/donate"/);
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "";
+    assert.match(main, /href="\/es\/donate#association"/);
+    assert.match(main, /href="\/es\/donate#rebuild-us"/);
+    const donateHtml = read("/es/donate");
+    assert.equal([...donateHtml.matchAll(/id="association"/g)].length, 1);
+    assert.equal([...donateHtml.matchAll(/id="rebuild-us"/g)].length, 1);
     assert.match(read("/es/privacy"), /href="\/es\/rebuild-us\/privacy"[^>]*>Rebuild Us Privacy Policy/);
     assert.match(read("/es/rebuild-us/privacy"), /href="\/es\/privacy"[^>]*>Association Privacy Policy/);
     for (const anchor of ["membership", "volunteer", "donate"]) {
