@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import utmPersistence from '../scripts/utm-persistence.js?raw';
 import stEmbedUtm from '../scripts/st-embed-utm.js?raw';
-import { isIndexable, isPreview } from '../lib/environment';
+import analyticsEvents from '../scripts/analytics-events.js?raw';
+import { isAnalyticsEnabled, isIndexable, isPreview } from '../lib/environment';
 
 interface Props {
   title?: string;
@@ -13,6 +14,7 @@ interface Props {
   socialImage?: string;
   jsonLd?: object;
   ogType?: "website" | "article";
+  notFound?: boolean;
 }
 
 const {
@@ -24,7 +26,10 @@ const {
   socialImage,
   jsonLd,
   ogType = "website",
+  notFound = false,
 } = Astro.props;
+const analytics = isAnalyticsEnabled();
+const plausibleScriptSrc = 'https://plausible.io/js/pa-MLtY2SNO0s2RgOd-4pUYP.js';
 ---
 
 <!doctype html>
@@ -69,6 +74,13 @@ t.parentNode.insertBefore(j,t);o.s=Date.now();o.v=5;o.h=w.location.href;o.l=[];
 for(i=0;i<8;i++)o[l[i]]=o(l[i]);w[n]=o}
 })(window,document,'script','FundraiseUp','AEFYDEJU');</script>
     <!-- End Fundraise Up -->
+    {analytics && (
+      <>
+        <script is:inline async src={plausibleScriptSrc}></script>
+        <script is:inline set:html={`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init();${notFound ? "document.addEventListener('DOMContentLoaded',function(){plausible('404')});" : ""}`} />
+        <script is:inline set:html={analyticsEvents} />
+      </>
+    )}
     {isPreview() && <script is:inline src="https://www.simplecommenter.com/js/comments.min.js?id=sc_88678e1e7239434b" defer></script>}
   </head>
   <body>

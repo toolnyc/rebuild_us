@@ -54,6 +54,9 @@ _Avoid_: "Action Network" as a synonym — these are two distinct platforms.
 **Fundraise Up**:
 The payment processing platform used for donations. Integrated via an org-specific async `<script>` in `<head>` (account `AEFYDEJU`). In Phase 1 the Checkout Modal is opened programmatically via `FundraiseUp.openCheckout(campaignId, options)` after the Solidarity Tech founding-member form submits, creating a capture-then-pay flow. V2 retires the dedicated flow but keeps the generic form-to-checkout hook for configured forms (ADR-0016).
 
+**Plausible**:
+Privacy-friendly, cookieless web analytics loaded directly from `plausible.io` via its site-specific script tag in `BaseLayout.astro` only on production builds (`VERCEL_ENV === "production"`, see ADR-0018). Tracks automatic pageviews plus custom events `Signup`, `Donation Started`, `Donation Completed`, and `404` using only non-PII properties (`form`, `locale`, `campaign`, `frequency`). Unlisted **Share pages** (`/share/<slug>`, `/es/share/<slug>`) stay untracked (ADR-0011).
+
 **Phase 1 / splash**:
 The static splash site live at `www.rebuild.us` since launch: a single long-scroll home page with the Solidarity Tech founding-member form embed, plus Resources, Privacy, and share pages. No user auth or backend. The **full site** replaces its home page.
 

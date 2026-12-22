@@ -6,11 +6,11 @@ import type { SurfaceName } from "../../lib/surfaces";
 import { esForm } from "../../lib/i18n";
 import { linkAttrs } from "../../lib/links";
 import type { Embed, Locale } from "../../lib/v2";
-interface Props extends Embed { locale: Locale; socials?: { label: string; url: string }[]; id?: string; frameTitle?: string; surface?: SurfaceName }
-const { heading, subcopy, formSrc, fundraiseUpCampaignId, finePrint, locale, socials = [], id, frameTitle = "Signup form", surface = "brand" } = Astro.props;
+interface Props extends Embed { locale: Locale; socials?: { label: string; url: string }[]; id?: string; frameTitle?: string; formName?: string; surface?: SurfaceName }
+const { heading, subcopy, formSrc, fundraiseUpCampaignId, finePrint, locale, socials = [], id, frameTitle = "Signup form", formName, surface = "brand" } = Astro.props;
 const src = locale === "es" ? esForm(formSrc) : formSrc;
 ---
-{src && <Section block="email-signup" surface={surface} id={id} data-form-embed data-campaign-id={fundraiseUpCampaignId} class="scroll-mt-28">
+{src && <Section block="email-signup" surface={surface} id={id} data-form-embed data-campaign-id={fundraiseUpCampaignId} data-form-name={formName} class="scroll-mt-28">
   <Grid>
     <div class:list={["space-y-[30px]", spans.signup[0]]} data-animate="fade">
       {heading && <h2 class="ty-section">{heading}</h2>}

@@ -22,7 +22,7 @@ const marqueeText = resources?.taglineMarquee?.trim() || "We’re here for you T
 // so it is English-first with a Spanish line rather than a localized pair.
 ---
 
-<BaseLayout title="Page not found — Rebuild" canonicalUrl={false} locale="en">
+<BaseLayout title="Page not found — Rebuild" canonicalUrl={false} locale="en" notFound>
   {timelyLine && <Announcement {...timelyLine} />}
   <div class="sticky top-0 z-50"><Nav settings={settings} locale="en" /></div>
   <main id="main">
@@ -39,7 +39,7 @@ const marqueeText = resources?.taglineMarquee?.trim() || "We’re here for you T
       </p>
     </PageHero>
     <Marquee items={tagline(marqueeText)} />
-    <FormEmbed {...signupProps} locale="en" />
+    <FormEmbed {...signupProps} formName="general" locale="en" />
   </main>
   <Footer settings={settings} utility={utility} locale="en" route={pages.home.path} hasSignup={Boolean(signupProps.formSrc)} showLanguageSwitch={false} />
   <Motion />

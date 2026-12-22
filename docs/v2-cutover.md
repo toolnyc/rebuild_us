@@ -125,6 +125,7 @@ and editorial placeholders, including photos, press URLs, and Membership Hub URL
 14. Create and verify `homePage` before V2 deploys. With no Home document, the Home template has only the fallback hero titled “Rebuild”; it never reads `splashPage`.
 15. Supply the nine partner logos, three Membership Hub icons, and the approved testimonial portrait.
 16. Supply final copy, links, and photos for Home hero slides 2 to 5. Staging uses marked placeholder headlines and subcopy with distinct temporary photos.
+17. Revise the V2 privacy pages' "Cookies & Analytics" and "Your Choices" copy (`/privacy` and `/rebuild-us/privacy`, in English and Spanish) to remove references to analytics cookies and a cookie banner before V2 launch, since Plausible sets no cookies and the site has no banner (ADR-0018).
 
 ## Rollback
 
